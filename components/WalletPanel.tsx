@@ -6,7 +6,8 @@ import { formatAmount } from "@/lib/money";
 type T = { id: string; direction: string; amount: number; status: string; refCode: string };
 
 export default function WalletPanel() {
-  const { text } = useSession();
+  const { user, loading, text } = useSession();
+  const signedIn = Boolean(user);
   const [balance, setBalance] = useState(0);
   const [moves, setMoves] = useState<T[]>([]);
   const [amount, setAmount] = useState("");
@@ -19,7 +20,10 @@ export default function WalletPanel() {
       setMoves(d.transfers);
     });
 
-  useEffect(() => { load().catch(() => {}); }, []);
+  useEffect(() => {
+    if (!user) return;
+    load().catch(() => {});
+  }, [user]);
 
   async function deposit() {
     setMsg(null);
@@ -49,12 +53,14 @@ export default function WalletPanel() {
     }
   }
 
+  if (loading) return <p className="text-neutral-500">Loading…</p>;
+
   return (
     <div className="space-y-5">
       <div className="card">
         <h1 className="text-lg font-semibold">{text.walletTitle ?? "Wallet"}</h1>
         <p className="mt-3 text-3xl font-semibold tabular-nums">
-          {formatAmount(balance)} <span className="text-sm text-neutral-500">gold</span>
+          {signedIn ? formatAmount(balance) : "—"} <span className="text-sm text-neutral-500">gold</span>
         </p>
         <input
           className="mt-4"
@@ -62,24 +68,35 @@ export default function WalletPanel() {
           onChange={(e) => setAmount(e.target.value)}
           placeholder={text.walletAmountPlaceholder ?? "Amount"}
           inputMode="decimal"
+          disabled={!signedIn}
         />
         <input
           className="mt-2"
           value={txId}
           onChange={(e) => setTxId(e.target.value)}
           placeholder={text.walletTxPlaceholder ?? "In-game transaction ID (deposits only)"}
+          disabled={!signedIn}
         />
         <div className="mt-3 flex gap-2">
-          <button onClick={deposit} disabled={!amount || !txId}>
+          <button onClick={deposit} disabled={!signedIn || !amount || !txId}>
             {text.walletDeposit ?? "Deposit"}
           </button>
-          <button className="ghost" onClick={withdraw} disabled={!amount}>
+          <button className="ghost" onClick={withdraw} disabled={!signedIn || !amount}>
             {text.walletWithdraw ?? "Withdraw"}
           </button>
         </div>
-        <p className="mt-3 text-xs text-neutral-500">
-          Send deposits in-game to <strong>{process.env.NEXT_PUBLIC_HOUSE ?? "the house account"}</strong> first, then submit the ticket.
-        </p>
+        {signedIn ? (
+          <p className="mt-3 text-xs text-neutral-500">
+            Send deposits in-game to <strong>{process.env.NEXT_PUBLIC_HOUSE ?? "the house account"}</strong> first, then submit the ticket.
+          </p>
+        ) : (
+          <p className="mt-3 text-sm text-amber-400">
+            {text.walletPreviewNote ?? "This is a preview. Sign in to see your balance and history, and to deposit or withdraw."}{" "}
+            <a href="/login" className="text-gold-bright underline">
+              {text.navSignIn ?? "Sign in"}
+            </a>
+          </p>
+        )}
         {msg && <p className="mt-2 text-sm text-amber-400">{msg}</p>}
       </div>
 
@@ -94,7 +111,12 @@ export default function WalletPanel() {
               <span className="text-neutral-500">{t.refCode} · {t.status}</span>
             </li>
           ))}
-          {!moves.length && <li className="py-2 text-neutral-500">{text.walletEmpty ?? "Nothing yet."}</li>}
+          {!signedIn && (
+            <li className="py-2 text-neutral-500">
+              {text.walletHistoryPreview ?? "Sign in to see your transfer history."}
+            </li>
+          )}
+          {signedIn && !moves.length && <li className="py-2 text-neutral-500">{text.walletEmpty ?? "Nothing yet."}</li>}
         </ul>
       </div>
     </div>
