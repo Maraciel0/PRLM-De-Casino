@@ -28,9 +28,7 @@ export const DEFAULT_TEXT: Record<string, string> = {
   labelMinBet: "Minimum bet",
 
   aboutTitle: "About the house",
-  aboutBody: "The Atlantic Casino is a player-run casino built around in-game gold. Deposit with your verification code, play dice, memory, blackjack and roulette, then withdraw whenever you like.
-
-Every table pays slightly under true odds. That margin keeps the house solvent and the games running. The operator publishes treasury figures so players can see what the house holds and what it owes.",
+  aboutBody: "The Atlantic Casino is a player-run casino built around in-game gold. Deposit with your verification code, play dice, memory, blackjack and roulette, then withdraw whenever you like.\n\nEvery table pays slightly under true odds. That margin keeps the house solvent and the games running. The operator publishes treasury figures so players can see what the house holds and what it owes.",
 
   homeGreeting: "Playing as",
   homeSignOut: "Sign out",
