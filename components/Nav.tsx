@@ -2,6 +2,7 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useSession } from "./Client";
+import UtcClock from "./UtcClock";
 
 const svg = (children: ReactNode) => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
@@ -46,27 +47,30 @@ export default function Nav() {
   return (
     <>
       <Brand name={brand} />
-      <nav className="gap-1">
-        {links.map((l) => {
-          const active = path === l.href || path.startsWith(l.href + "/");
-          return (
-            <a
-              key={l.href}
-              href={l.href}
-              aria-current={active ? "page" : undefined}
-              className={`relative flex items-center gap-2 rounded-lg px-3 py-2 transition-colors ${
-                active ? "text-gold-bright" : "text-neutral-400 hover:text-gold-bright"
-              }`}
-            >
-              {l.icon}
-              <span className="hidden font-[family-name:var(--font-display)] text-xs font-medium uppercase tracking-[0.12em] sm:inline">{l.label}</span>
-              {active && (
-                <span className="absolute inset-x-3 -bottom-[0.8rem] h-px bg-gradient-to-r from-transparent via-gold to-transparent shadow-[0_0_10px_1px_rgba(217,167,40,0.7)]" />
-              )}
-            </a>
-          );
-        })}
-      </nav>
+      <div className="flex items-center gap-3">
+        <nav className="gap-1">
+          {links.map((l) => {
+            const active = path === l.href || path.startsWith(l.href + "/");
+            return (
+              <a
+                key={l.href}
+                href={l.href}
+                aria-current={active ? "page" : undefined}
+                className={`relative flex items-center gap-2 rounded-lg px-3 py-2 transition-colors ${
+                  active ? "text-gold-bright" : "text-neutral-400 hover:text-gold-bright"
+                }`}
+              >
+                {l.icon}
+                <span className="hidden font-[family-name:var(--font-display)] text-xs font-medium uppercase tracking-[0.12em] sm:inline">{l.label}</span>
+                {active && (
+                  <span className="absolute inset-x-3 -bottom-[0.8rem] h-px bg-gradient-to-r from-transparent via-gold to-transparent shadow-[0_0_10px_1px_rgba(217,167,40,0.7)]" />
+                )}
+              </a>
+            );
+          })}
+        </nav>
+        <UtcClock className="hidden lg:flex" />
+      </div>
     </>
   );
 }
