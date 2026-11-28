@@ -6,6 +6,7 @@ import { getLiability, getTreasury } from "@/lib/liability";
 import { getSettings, updateSettings } from "@/lib/settings";
 import { getAllAnnouncements } from "@/lib/announcements";
 import { getSiteText } from "@/lib/site-text";
+import { getGameStats } from "@/lib/game-stats";
 import { settingsInput, announcementInput } from "@/lib/validation";
 import { applyDelta } from "@/lib/wallet";
 import { route, json, fail } from "@/lib/http";
@@ -46,7 +47,7 @@ export const GET = route(async (_req: Request, ctx: Ctx) => {
   if (seg[0] === "content") return json({ text: await getSiteText() });
 
   if (seg[0] === "stats") {
-    const [s, t, l] = await Promise.all([getSettings(), getTreasury(), getLiability()]);
+    const [s, t, l, games] = await Promise.all([getSettings(), getTreasury(), getLiability(), getGameStats()]);
     const profit = t - l.total;
     return json({
       treasury: t,
@@ -57,6 +58,7 @@ export const GET = route(async (_req: Request, ctx: Ctx) => {
       stopLoss: s.stopLossLiability,
       bankroll: s.bankroll,
       paused: s.paused,
+      games,
     });
   }
 

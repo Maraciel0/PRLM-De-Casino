@@ -20,6 +20,9 @@ export default function Page() {
       <p className="text-sm text-neutral-500">
         The key on the left is where the text appears. Edit the box, then Save all.
       </p>
+      <p className="text-sm text-neutral-500">
+        Keys starting with <code>about</code> appear on the public About page.
+      </p>
 
       {Object.entries(text).map(([k, v]) => (
         <label key={k} className="block text-sm">

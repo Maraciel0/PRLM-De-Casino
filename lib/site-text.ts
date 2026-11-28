@@ -5,6 +5,7 @@ export const DEFAULT_TEXT: Record<string, string> = {
   brand: "The Atlatic Casino",
   navGames: "Games",
   navWallet: "Wallet",
+  navAbout: "About",
   navProfile: "Profile",
   navAdmin: "Admin",
   navSignIn: "Sign in",
@@ -26,6 +27,9 @@ export const DEFAULT_TEXT: Record<string, string> = {
   labelHeld: "Gold held by the house",
   labelMinBet: "Minimum bet",
 
+  aboutTitle: "About the house",
+  aboutBody: "The Atlantic Casino is a player-run casino built around in-game gold. Deposit with your verification code, play dice, memory, blackjack and roulette, then withdraw whenever you like.\n\nEvery table pays slightly under true odds. That margin keeps the house solvent and the games running. The operator publishes treasury figures so players can see what the house holds and what it owes.",
+
   homeGreeting: "Playing as",
   homeSignOut: "Sign out",
   homeGamesTitle: "Games",
@@ -41,6 +45,8 @@ export const DEFAULT_TEXT: Record<string, string> = {
   walletWithdraw: "Withdraw",
   walletHistory: "History",
   walletEmpty: "Nothing yet.",
+  walletPreviewNote: "This is a preview. Sign in to see your balance and history, and to deposit or withdraw.",
+  walletHistoryPreview: "Sign in to see your transfer history.",
 
   gamesTitle: "Games",
   gamesIntro: "Every table pays slightly under true odds. That margin keeps the house solvent.",
