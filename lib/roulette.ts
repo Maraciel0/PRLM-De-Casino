@@ -1,11 +1,16 @@
 /**
  * European roulette rules and wheel geometry. Pure functions only, shared by the browser and server.
  *
- * 37 pockets (0-36). Zero is green and loses even-money bets. A straight number pays 35 to 1,
- * while colour, parity and half bets pay 1 to 1. The single zero gives the house its 2.70% edge.
+ * 37 pockets (0-36). Zero is green and loses even-money bets. The payout table targets a 96%
+ * long-run return: 4.8 gold paid back for every 5 gold staked, so the house edge is 4%.
+ * Multipliers are held in basis points so even-money bets can pay a fractional multiple.
  */
 
+import { SCALE } from "./money";
+
 export const ROULETTE_POCKETS = 37;
+export const ROULETTE_RETURN_BPS = 9600;
+export const ROULETTE_HOUSE_EDGE_BPS = SCALE - ROULETTE_RETURN_BPS;
 
 /** Wheel order, clockwise from the top-left pocket. Index maps directly to the SVG sector. */
 export const ROULETTE_ORDER = [
@@ -31,25 +36,39 @@ export function rouletteColor(n: number): RouletteColor {
 export const ROULETTE_BET_TYPES = ["number", "red", "black", "odd", "even", "low", "high"] as const;
 export type RouletteBetType = (typeof ROULETTE_BET_TYPES)[number];
 
+/** Total return in basis points, including the returned stake. */
+const returnBps = (winningPockets: number) =>
+  Math.round((ROULETTE_RETURN_BPS * ROULETTE_POCKETS) / winningPockets);
+
+export const ROULETTE_MULTIPLIER_BPS: Record<RouletteBetType, number> = {
+  number: returnBps(1),
+  red: returnBps(18),
+  black: returnBps(18),
+  odd: returnBps(18),
+  even: returnBps(18),
+  low: returnBps(18),
+  high: returnBps(18),
+};
+
 /** Total return multiple, including the returned stake. */
 export const ROULETTE_MULTIPLIERS: Record<RouletteBetType, number> = {
-  number: 36, // 35 to 1
-  red: 2,
-  black: 2,
-  odd: 2,
-  even: 2,
-  low: 2,
-  high: 2,
+  number: ROULETTE_MULTIPLIER_BPS.number / SCALE,
+  red: ROULETTE_MULTIPLIER_BPS.red / SCALE,
+  black: ROULETTE_MULTIPLIER_BPS.black / SCALE,
+  odd: ROULETTE_MULTIPLIER_BPS.odd / SCALE,
+  even: ROULETTE_MULTIPLIER_BPS.even / SCALE,
+  low: ROULETTE_MULTIPLIER_BPS.low / SCALE,
+  high: ROULETTE_MULTIPLIER_BPS.high / SCALE,
 };
 
 export const ROULETTE_BET_LABELS: Record<RouletteBetType, string> = {
-  number: "Number (35 to 1)",
-  red: "Red (1 to 1)",
-  black: "Black (1 to 1)",
-  odd: "Odd (1 to 1)",
-  even: "Even (1 to 1)",
-  low: "1-18 (1 to 1)",
-  high: "19-36 (1 to 1)",
+  number: `Number (${ROULETTE_MULTIPLIERS.number}× total)`,
+  red: `Red (${ROULETTE_MULTIPLIERS.red}× total)`,
+  black: `Black (${ROULETTE_MULTIPLIERS.black}× total)`,
+  odd: `Odd (${ROULETTE_MULTIPLIERS.odd}× total)`,
+  even: `Even (${ROULETTE_MULTIPLIERS.even}× total)`,
+  low: `1-18 (${ROULETTE_MULTIPLIERS.low}× total)`,
+  high: `19-36 (${ROULETTE_MULTIPLIERS.high}× total)`,
 };
 
 export function rouletteWins(betType: RouletteBetType, pick: number | null, number: number): boolean {
@@ -65,11 +84,11 @@ export function rouletteWins(betType: RouletteBetType, pick: number | null, numb
 }
 
 export const roulettePayout = (bet: number, betType: RouletteBetType) =>
-  bet * ROULETTE_MULTIPLIERS[betType];
+  Math.floor((bet * ROULETTE_MULTIPLIER_BPS[betType]) / SCALE);
 
 /** Largest stake whose total payout still fits under the table's maxWin. */
 export const maxRouletteBet = (betType: RouletteBetType, maxWin: number) =>
-  Math.floor(maxWin / ROULETTE_MULTIPLIERS[betType]);
+  Math.floor((maxWin * SCALE) / ROULETTE_MULTIPLIER_BPS[betType]);
 
 /** Degrees the wheel must rotate to bring a pocket's centre under the top pointer. */
 export function rotationForNumber(number: number, currentRotation: number): number {

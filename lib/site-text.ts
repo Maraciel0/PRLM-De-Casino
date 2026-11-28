@@ -82,6 +82,7 @@ export const DEFAULT_TEXT: Record<string, string> = {
 
   rouletteTitle: "Roulette",
   rouletteIntro: "Bet on a pocket. European rules: 37 pockets, zero is green and loses even-money bets.",
+  rouletteReturnNote: "Long-run return: 4.8 gold back per 5 gold staked (4% house edge).",
   rouletteSpin: "Spin",
   rouletteLastSpins: "Recent spins",
   rouletteNoSpins: "No spins yet.",
