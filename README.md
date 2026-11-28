@@ -19,7 +19,7 @@ opening the tables. Default is 500 gold bankroll.
 
 ## Numbers that govern everything
 
-- `houseEdgeBps` 300 = 3%. Dice payouts are derived from it; never edit that payout table by hand. Roulette uses standard European rules, so its built-in edge is 2.70%.
+- `houseEdgeBps` 300 = 3%. Dice payouts are derived from it; never edit that payout table by hand. Roulette targets a 96% long-run return (4% edge), paid as 4.8 gold back per 5 gold staked.
 - `maxWin` caps a single payout. Per-game max bets are computed from it automatically.
 - `stopLossLiability` auto-closes the tables when total player credit reaches it.
 

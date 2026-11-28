@@ -4,6 +4,7 @@ import {
 } from "@/lib/memory";
 import { formatAmount } from "@/lib/money";
 import { BJ_DECKS } from "@/lib/blackjack";
+import { ROULETTE_HOUSE_EDGE_BPS, ROULETTE_MULTIPLIERS, ROULETTE_POCKETS } from "@/lib/roulette";
 
 export default function Odds() {
   const tiers: Difficulty[] = ["easy", "normal", "hard"];
@@ -55,6 +56,20 @@ export default function Odds() {
           Every shuffle comes from your server seed, client seed and nonce, the same as the dice, so a hand can be
           replayed and checked once the seed is revealed. Large bets are capped so the biggest possible payout stays
           under the house max win.
+        </p>
+      </div>
+
+      <div className="card space-y-2">
+        <h2 className="font-medium">Roulette</h2>
+        <ul className="space-y-1 text-sm text-neutral-400">
+          <li>{ROULETTE_POCKETS} pockets. Zero loses colour, odd/even and half bets.</li>
+          <li>Straight numbers pay {ROULETTE_MULTIPLIERS.number}× total ({ROULETTE_MULTIPLIERS.number - 1} to 1).</li>
+          <li>Colour, odd/even and half bets pay {ROULETTE_MULTIPLIERS.red}× total.</li>
+          <li>Long-run return: 4.8 gold back per 5 gold staked, a {ROULETTE_HOUSE_EDGE_BPS / 100}% house edge.</li>
+        </ul>
+        <p className="text-xs text-neutral-500">
+          Payouts are rounded down to the smallest gold unit (0.0001), so the real return sits a touch under 96% on
+          some bets.
         </p>
       </div>
 
