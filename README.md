@@ -36,6 +36,11 @@ opening the tables. Default is 500 gold bankroll.
 - The link handshake is trust-based (no profile scrape). Add one in `link/verify` when volume justifies it.
 - Rate limiting is per-instance. Move to Upstash before you promote publicly.
 
+## Probability lab
+
+The free wheel at `/probability` is a no-bets demonstration only. It uses the same 37-pocket wheel and
+shows how random results vary; it does not pay gold or affect any balance.
+
 ## Blackjack
 
 Table rules: 6 decks, dealer stands on all 17s, blackjack pays 3:2, double on any two cards, no split, insurance or surrender.
