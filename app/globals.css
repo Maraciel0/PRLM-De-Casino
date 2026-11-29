@@ -1059,7 +1059,7 @@ kbd {
     repeating-conic-gradient(from 90deg at 100% 0%, rgb(var(--bright-rgb) / 0.05) 0deg 0.8deg, transparent 0.9deg 12deg);
 }
 
-/* Geometric fan + pinstripe wash behind the page content. */
+/* Per-theme deco wash behind the page content. */
 :root:not([data-theme="chroma"]) body::after {
   content: "";
   position: fixed;
