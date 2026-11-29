@@ -6,6 +6,7 @@ import { formatAmount } from "@/lib/money";
 type Row = {
   id: string; handle: string | null; role: "player" | "operator"; profileCode: string | null;
   linkedAt: string | null; createdAt: string; balance: number; rolls: number; lastActive: string | null;
+  houseProfit: number;
 };
 type Res = {
   rows: Row[]; page: number; pageSize: number; matching: number;
@@ -74,12 +75,13 @@ export default function Page() {
       </div>
 
       <div className="card p-0 overflow-x-auto">
-        <table className="w-full min-w-[40rem] text-left text-sm">
+        <table className="w-full min-w-[46rem] text-left text-sm">
           <thead>
             <tr className="border-b border-line text-[0.68rem] uppercase tracking-[0.14em] text-neutral-500">
               <th className="px-4 py-3 font-medium">User</th>
               <th className="px-4 py-3 font-medium">Status</th>
               <th className="px-4 py-3 text-right font-medium">Balance</th>
+              <th className="px-4 py-3 text-right font-medium">House profit</th>
               <th className="px-4 py-3 text-right font-medium">Rounds</th>
               <th className="px-4 py-3 font-medium">Last active</th>
               <th className="px-4 py-3 font-medium">Joined</th>
@@ -101,16 +103,17 @@ export default function Page() {
                   </div>
                 </td>
                 <td className="px-4 py-3 text-right tabular-nums text-gold-bright">{formatAmount(r.balance)}</td>
+                <td className={`px-4 py-3 text-right tabular-nums ${r.houseProfit < 0 ? "text-red-400" : "text-emerald-400"}`}>{r.houseProfit > 0 ? "+" : ""}{formatAmount(r.houseProfit)}</td>
                 <td className="px-4 py-3 text-right tabular-nums text-neutral-300">{r.rolls}</td>
                 <td className="px-4 py-3 whitespace-nowrap text-neutral-400">{fmtDate(r.lastActive)}</td>
                 <td className="px-4 py-3 whitespace-nowrap text-neutral-400">{fmtDate(r.createdAt)}</td>
               </tr>
             ))}
             {data && data.rows.length === 0 && (
-              <tr><td colSpan={6} className="px-4 py-8 text-center text-neutral-500">No users match “{dq}”.</td></tr>
+              <tr><td colSpan={7} className="px-4 py-8 text-center text-neutral-500">No users match “{dq}”.</td></tr>
             )}
             {!data && (
-              <tr><td colSpan={6} className="px-4 py-8 text-center text-neutral-500">Loading…</td></tr>
+              <tr><td colSpan={7} className="px-4 py-8 text-center text-neutral-500">Loading…</td></tr>
             )}
           </tbody>
         </table>
