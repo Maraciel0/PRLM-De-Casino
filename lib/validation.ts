@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { parseAmount } from "./money";
 import { CHANCES_BPS } from "./dice";
+import { DISTANCES, MODIFIERS, SLOPES, SURFACES, WONDER_IDS } from "./horse-rules";
 
 const amount = z.string().trim()
   .refine((v) => { try { return parseAmount(v) > 0; } catch { return false; } }, "Bad amount")
@@ -78,4 +79,45 @@ export const rouletteSpinInput = z.object({
 
 export const chatMessageInput = z.object({
   body: z.string().trim().min(1).max(280).regex(/^[^\u0000-\u001F\u007F]+$/, "Bad characters"),
+});
+
+export const horseBetInput = z.object({
+  horseId: z.string().uuid(),
+  amount,
+  idempotencyKey: z.string().uuid(),
+});
+
+const modifier = z.number().int().refine((v) => (MODIFIERS as readonly number[]).includes(v), "Bad modifier");
+
+export const horseConfigInput = z.object({
+  tracks: z.array(z.object({
+    id: z.string().uuid(),
+    name: z.string().trim().min(1).max(60),
+    weekday: z.number().int().min(0).max(6),
+    slope: z.enum(SLOPES),
+    surface: z.enum(SURFACES),
+    distance: z.enum(DISTANCES),
+  })).length(7),
+  horses: z.array(z.object({
+    id: z.string().uuid(),
+    trackId: z.string().uuid(),
+    wonderId: z.number().int().refine((v) => WONDER_IDS.includes(v), "Bad horse number"),
+    name: z.string().trim().min(1).max(60),
+    speed: z.number().int().min(0).max(1000),
+    hilly: modifier, flat: modifier,
+    concrete: modifier, sandy: modifier, grassy: modifier, snowy: modifier,
+    long: modifier, short: modifier,
+  })).length(42),
+}).superRefine((value, ctx) => {
+  const weekdays = new Set(value.tracks.map((t) => t.weekday));
+  const trackIds = new Set(value.tracks.map((t) => t.id));
+  const horseIds = new Set(value.horses.map((h) => h.id));
+  const wonderIds = new Set(value.horses.map((h) => h.wonderId));
+  if (weekdays.size !== 7) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Each weekday needs one track" });
+  if (trackIds.size !== 7) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Duplicate track" });
+  if (horseIds.size !== 42) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Duplicate horse" });
+  if (wonderIds.size !== 42) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Duplicate horse number" });
+  if (value.horses.some((h) => !trackIds.has(h.trackId))) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Horse has an unknown track" });
+  }
 });
