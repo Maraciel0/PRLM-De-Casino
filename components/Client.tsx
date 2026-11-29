@@ -23,14 +23,24 @@ type SessionState = {
   vip: boolean;
 };
 
+const signedOut: SessionState = { loading: false, user: null, balance: 0, text: {}, vip: false };
+let pendingSession: Promise<SessionState> | null = null;
+
+// Nav, Chat and pages all ask for the session. Share one request while it is in flight.
+function loadSession(): Promise<SessionState> {
+  if (pendingSession) return pendingSession;
+  const p = api<SessionState>("/api/auth/session")
+    .then((d) => ({ loading: false, user: d.user, balance: d.balance ?? 0, text: d.text ?? {}, vip: d.vip ?? false }))
+    .catch(() => signedOut);
+  pendingSession = p;
+  void p.finally(() => { if (pendingSession === p) pendingSession = null; });
+  return p;
+}
+
 export function useSession() {
   const [s, setS] = useState<SessionState>({ loading: true, user: null, balance: 0, text: {}, vip: false });
 
-  useEffect(() => {
-    api<SessionState>("/api/auth/session")
-      .then((d) => setS({ loading: false, user: d.user, balance: d.balance ?? 0, text: d.text ?? {}, vip: d.vip ?? false }))
-      .catch(() => setS({ loading: false, user: null, balance: 0, text: {}, vip: false }));
-  }, []);
+  useEffect(() => { void loadSession().then(setS); }, []);
 
   return s;
 }
