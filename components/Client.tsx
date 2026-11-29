@@ -20,15 +20,16 @@ type SessionState = {
   user: { handle: string | null; role: string; linked: boolean } | null;
   balance: number;
   text: Record<string, string>;
+  vip: boolean;
 };
 
 export function useSession() {
-  const [s, setS] = useState<SessionState>({ loading: true, user: null, balance: 0, text: {} });
+  const [s, setS] = useState<SessionState>({ loading: true, user: null, balance: 0, text: {}, vip: false });
 
   useEffect(() => {
     api<SessionState>("/api/auth/session")
-      .then((d) => setS({ loading: false, user: d.user, balance: d.balance ?? 0, text: d.text ?? {} }))
-      .catch(() => setS({ loading: false, user: null, balance: 0, text: {} }));
+      .then((d) => setS({ loading: false, user: d.user, balance: d.balance ?? 0, text: d.text ?? {}, vip: d.vip ?? false }))
+      .catch(() => setS({ loading: false, user: null, balance: 0, text: {}, vip: false }));
   }, []);
 
   return s;

@@ -212,67 +212,91 @@
 :root[data-theme="chroma"] button.ghost:hover:not(:disabled) { background: rgba(14, 62, 130, 0.85); }
 :root[data-theme="chroma"] .pcard-face, :root[data-theme="chroma"] .pcard-back { box-shadow: 0 8px 18px -8px rgb(3 18 52 / 0.7); }
 
-/* ---------- Lagoon: deep teal, turquoise glow and coral red sparks ---------- */
-:root[data-theme="lagoon"] {
+/* ---------- Tropical Lux: turquoise, gold and crimson over dark marble ---------- */
+:root[data-theme="tropical"] {
   --scheme: dark;
-  --color-ink: #03191c;
-  --color-panel: #06262b;
-  --color-panel-2: #0a343a;
-  --color-line: #15545a;
-  --color-gold: #2ee6c5;
-  --color-gold-bright: #8ffbe6;
-  --color-gold-dim: #157f77;
-  --accent-rgb: 46 230 197;
-  --bright-rgb: 143 251 230;
+  --color-ink: #050c0c;
+  --color-panel: #0b1716;
+  --color-panel-2: #102421;
+  --color-line: #2a4b45;
+  --color-gold: #d8b56a;
+  --color-gold-bright: #ffe1a3;
+  --color-gold-dim: #7d6635;
+  --accent-rgb: 38 201 176;
+  --bright-rgb: 216 181 106;
   --hi-rgb: 255 255 255;
-  --shade-rgb: 2 20 24;
-  --text: #dffaf5;
+  --shade-rgb: 0 8 8;
+  --text: #f2f6f2;
   --text-strong: #ffffff;
-  --muted: #82b8b3;
-  --muted-2: #6fa29e;
+  --muted: #9ab4af;
+  --muted-2: #7e9a94;
   --page-bg:
-    radial-gradient(900px 420px at 10% -8%, rgb(46 230 197 / 0.28), transparent 70%),
-    radial-gradient(700px 420px at 96% 8%, rgb(255 91 91 / 0.20), transparent 70%),
-    radial-gradient(720px 480px at 50% 110%, rgb(0 180 190 / 0.24), transparent 70%),
-    linear-gradient(165deg, #062a2f 0%, #03191c 52%, #052127 100%);
-  --header-bg: rgba(3, 25, 28, 0.86);
-  --card-bg: linear-gradient(180deg, rgba(8, 46, 51, 0.92), rgba(4, 29, 33, 0.92));
-  --btn-bg: linear-gradient(120deg, #8ffbe6 0%, #2ee6c5 55%, #14b8a6 100%);
-  --btn-text: #02201d;
-  --ghost-bg: rgba(6, 38, 43, 0.85);
-  --ghost-text: #dffaf5;
-  --field-bg: rgba(2, 22, 26, 0.85);
-  --field-border: #1a6065;
-  --stat-bg: rgba(5, 40, 44, 0.72);
+    radial-gradient(900px 420px at 8% -8%, rgb(38 201 176 / 0.24), transparent 70%),
+    radial-gradient(760px 420px at 94% 2%, rgb(216 181 106 / 0.18), transparent 70%),
+    radial-gradient(720px 480px at 50% 110%, rgb(197 39 62 / 0.16), transparent 70%),
+    linear-gradient(115deg, #050c0c 0%, #0c1a18 46%, #061010 100%);
+  --header-bg: rgba(5, 12, 12, 0.88);
+  --card-bg:
+    linear-gradient(135deg, rgb(255 255 255 / 0.05), transparent 30%),
+    linear-gradient(315deg, rgb(216 181 106 / 0.05), transparent 34%),
+    linear-gradient(180deg, #10211f, #081312);
+  --btn-bg: linear-gradient(115deg, #26c9b0 0%, #d8b56a 54%, #c5273e 100%);
+  --btn-text: #06100e;
+  --ghost-bg: rgba(9, 24, 22, 0.88);
+  --ghost-text: #f2f6f2;
+  --field-bg: rgba(4, 12, 11, 0.88);
+  --field-border: #31564e;
+  --stat-bg: rgba(11, 27, 25, 0.78);
   --board-bg:
-    radial-gradient(520px 240px at 10% 0%, rgb(46 230 197 / 0.22), transparent 70%),
-    radial-gradient(520px 240px at 92% 100%, rgb(255 91 91 / 0.16), transparent 70%),
-    linear-gradient(180deg, #07363b, #032226);
-  --badge-bg: rgba(3, 25, 28, 0.88);
-  --chip-bg: radial-gradient(circle at 35% 30%, #0b454a, #032226);
-  --chip-ring: #032226;
-  --kbd-bg: rgba(2, 22, 26, 0.85);
-  --kbd-border: #1a6065;
-  --lose-border: #a03f43;
-  --push-border: #2e6d72;
-  --bust: #ff6b6b;
-  --inset-bg: rgba(2, 22, 26, 0.78);
-  --inset-bg-2: rgba(5, 40, 44, 0.72);
-  --wheel-rim: #2ee6c5;
-  --wheel-bg: #04282d;
-  --wheel-edge: #8ffbe6;
-  --wheel-hub: #06343a;
-  --wheel-hub-2: #032226;
-  --wheel-hub-line: #2ee6c5;
-  --wheel-dot: #ff5b5b;
-  --wheel-needle: #ff6b6b;
+    radial-gradient(520px 240px at 10% 0%, rgb(38 201 176 / 0.2), transparent 70%),
+    radial-gradient(520px 240px at 92% 100%, rgb(197 39 62 / 0.14), transparent 70%),
+    linear-gradient(160deg, #102520, #061010);
+  --badge-bg: rgba(5, 12, 12, 0.9);
+  --chip-bg: radial-gradient(circle at 35% 30%, #17342f, #061010);
+  --chip-ring: #061010;
+  --kbd-bg: rgba(4, 12, 11, 0.88);
+  --kbd-border: #31564e;
+  --lose-border: #c5273e;
+  --push-border: #55766e;
+  --bust: #ff6b81;
+  --inset-bg: rgba(4, 12, 11, 0.8);
+  --inset-bg-2: rgba(11, 27, 25, 0.76);
+  --wheel-rim: #d8b56a;
+  --wheel-bg: #0a1715;
+  --wheel-edge: #ffe1a3;
+  --wheel-hub: #102421;
+  --wheel-hub-2: #061010;
+  --wheel-hub-line: #26c9b0;
+  --wheel-dot: #c5273e;
+  --wheel-needle: #ffe1a3;
 }
-:root[data-theme="lagoon"] header::after {
-  background: linear-gradient(90deg, transparent, #2ee6c5 30%, #ff5b5b 70%, transparent);
-  opacity: 0.85;
+:root[data-theme="tropical"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.3;
+  background:
+    repeating-linear-gradient(118deg, transparent 0 38px, rgb(255 255 255 / 0.045) 39px 40px, transparent 41px 96px),
+    repeating-linear-gradient(67deg, transparent 0 62px, rgb(216 181 106 / 0.035) 63px 64px, transparent 65px 140px);
 }
-:root[data-theme="lagoon"] .card { border-color: rgb(46 230 197 / 0.22); }
-
+:root[data-theme="tropical"] main,
+:root[data-theme="tropical"] footer { position: relative; z-index: 1; }
+:root[data-theme="tropical"] header::after {
+  background: linear-gradient(90deg, transparent, #26c9b0 24%, #ffe1a3 50%, #c5273e 76%, transparent);
+  opacity: 0.9;
+}
+:root[data-theme="tropical"] .card {
+  border-color: rgb(216 181 106 / 0.26);
+  box-shadow: 0 0 34px -20px rgb(38 201 176 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+:root[data-theme="tropical"] .stat,
+:root[data-theme="tropical"] .chat-line {
+  background:
+    linear-gradient(135deg, rgb(255 255 255 / 0.05), transparent 42%),
+    var(--stat-bg);
+}
 /* ---------- Sunset: orange, pink and golden hour ---------- */
 :root[data-theme="sunset"] {
   --scheme: dark;

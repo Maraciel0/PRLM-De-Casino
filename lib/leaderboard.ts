@@ -133,3 +133,9 @@ export async function getLeaderboards(): Promise<Leaderboards> {
     },
   };
 }
+
+/** Player IDs sitting at rank 1 on any leaderboard. Used to unlock the VIP theme. */
+export async function getLeaderboardWinnerIds(): Promise<Set<string>> {
+  const data = await getLeaderboards();
+  return new Set(Object.values(data.boards).map((board) => board[0]?.userId).filter(Boolean) as string[]);
+}

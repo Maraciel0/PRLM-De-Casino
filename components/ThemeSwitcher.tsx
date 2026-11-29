@@ -1,6 +1,7 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { THEMES, THEME_KEY, type ThemeId } from "@/lib/themes";
+import { useSession } from "./Client";
 
 function current(): ThemeId {
   const t = typeof document !== "undefined" ? document.documentElement.dataset.theme : undefined;
@@ -8,12 +9,31 @@ function current(): ThemeId {
 }
 
 export default function ThemeSwitcher() {
+  const { user, loading, vip } = useSession();
   const [theme, setTheme] = useState<ThemeId>("gold");
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const canUseVip = user?.role === "operator" || vip;
+  const allowed = THEMES.filter((t) => t.id !== "vip" || canUseVip);
 
-  // The boot script in <head> has already applied the saved theme; just mirror it into state.
+  const apply = useCallback((id: ThemeId) => {
+    setTheme(id);
+    if (id === "gold") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", id);
+    try { localStorage.setItem(THEME_KEY, id); } catch { /* private mode: the choice just won't persist */ }
+  }, []);
+
+  // The boot script has already applied ordinary saved themes; just mirror it into state.
   useEffect(() => setTheme(current()), []);
+
+  // VIP is deliberately skipped by the boot script. Restore it only while unlocked,
+  // and clear it if a player no longer holds a leaderboard top spot.
+  useEffect(() => {
+    if (loading) return;
+    let saved: string | null = null;
+    try { saved = localStorage.getItem(THEME_KEY); } catch { /* private mode */ }
+    if (saved === "vip") apply(canUseVip ? "vip" : "gold");
+  }, [loading, canUseVip, apply]);
 
   useEffect(() => {
     if (!open) return;
@@ -25,14 +45,12 @@ export default function ThemeSwitcher() {
   }, [open]);
 
   function choose(id: ThemeId) {
-    setTheme(id);
-    if (id === "gold") document.documentElement.removeAttribute("data-theme");
-    else document.documentElement.setAttribute("data-theme", id);
-    try { localStorage.setItem(THEME_KEY, id); } catch { /* private mode: the choice just won't persist */ }
+    if (id === "vip" && !canUseVip) return;
+    apply(id);
     setOpen(false);
   }
 
-  const active = THEMES.find((t) => t.id === theme) ?? THEMES[0];
+  const active = allowed.find((t) => t.id === theme) ?? allowed[0];
 
   return (
     <div className="relative" ref={box}>
@@ -49,7 +67,7 @@ export default function ThemeSwitcher() {
       </button>
       {open && (
         <div className="theme-menu" role="radiogroup" aria-label="Theme">
-          {THEMES.map((t) => (
+          {allowed.map((t) => (
             <button
               key={t.id}
               role="radio"
