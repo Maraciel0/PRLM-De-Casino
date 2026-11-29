@@ -17,9 +17,11 @@ const FLIP_DOWN_MS = 600;
 const GATHER_MS = 800;
 const FAN_MS = 900;
 const BACK_STEPS = 4;
-const ARC_W = 8;
+const ARC_W = 9;
 const ARC_STEP = 9.5;
+const ARC_RX = ((SIZE - 1) * ARC_STEP) / 2;
 const ARC_RY = 46;
+const ARC_BASE = 72;
 const FLIP_GAP_MS = 400;
 const FLIP_BACK_MS = 1200;
 
@@ -42,6 +44,54 @@ const BLURB: Record<Difficulty, string> = {
 const identity = () => Array.from({ length: SIZE }, (_, i) => i);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+// Keep matching cards apart while they move: side by side in the arc/row, or
+// directly above and below each other in the grid.
+function adjacentPair(slots: number[], cards: number[]) {
+  const valueAt = new Map<number, number>();
+  slots.forEach((id, slot) => valueAt.set(slot, cards[id]));
+  for (let slot = 0; slot < SIZE; slot++) {
+    const value = valueAt.get(slot);
+    if (value === undefined) continue;
+    if (valueAt.get(slot + 1) === value || valueAt.get(slot + 5) === value) return true;
+  }
+  return false;
+}
+
+// Random transpositions between any two slots, rather than swapping fixed pairs.
+function transpositions<T>(arr: T[], count: number): T[] {
+  const next = [...arr];
+  for (let n = 0; n < count; n++) {
+    const i = Math.floor(Math.random() * next.length);
+    let j = Math.floor(Math.random() * (next.length - 1));
+    if (j >= i) j++;
+    [next[i], next[j]] = [next[j], next[i]];
+  }
+  return next;
+}
+
+function shuffleSlots(prev: number[], cards: number[], count: number) {
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const next = transpositions(prev, count);
+    if (next.every((v, i) => v === prev[i])) continue;
+    if (!adjacentPair(next, cards)) return next;
+  }
+  // Fallback: try every single swap and keep the first that separates the pairs.
+  for (let i = 0; i < SIZE; i++) {
+    for (let j = i + 1; j < SIZE; j++) {
+      const next = [...prev];
+      [next[i], next[j]] = [next[j], next[i]];
+      if (!adjacentPair(next, cards)) return next;
+    }
+  }
+  return prev;
+}
+
+function shuffleBacks(prev: number[], count: number) {
+  const next = transpositions(prev, count);
+  if (next.every((v, i) => v === prev[i])) [next[0], next[1]] = [next[1], next[0]];
+  return next;
+}
+
 // Small cards (deck pile and arc) are 13% x 34% of the board. Positions are the card's top-left,
 // so subtract half a card to centre things on the board's midpoint.
 const SMALL_W = 13;
@@ -58,10 +108,12 @@ function place(layout: Layout, slot: number) {
     };
   }
   if (layout === "arc") {
-    // A shallow semi-circle: even horizontal spacing keeps every card clear of its neighbours.
+    // A wide arc that reaches both ends of the board. The card size is exactly half
+    // the grid card size, so the sweep scales it evenly instead of squashing it.
     const left = (100 - ARC_W) / 2 + (slot - (SIZE - 1) / 2) * ARC_STEP;
-    const u = (left + ARC_W / 2 - 50) / 46;
-    const top = 54 - ARC_RY * Math.sqrt(Math.max(0, 1 - u * u));
+    const dx = left + ARC_W / 2 - 50;
+    const u = ARC_RX === 0 ? 0 : dx / ARC_RX;
+    const top = ARC_BASE - ARC_RY * Math.sqrt(Math.max(0, 1 - u * u));
     return { left: `${left}%`, top: `${top}%`, zIndex: 1 };
   }
   return { left: `${(slot % 5) * 20 + 1}%`, top: `${Math.floor(slot / 5) * 50 + 2}%`, zIndex: 1 };
@@ -102,28 +154,14 @@ export default function Memory() {
   const [payout, setPayout] = useState(0);
   const [err, setErr] = useState<string | null>(null);
 
-  function shufflePairs<T>(arr: T[]) {
-    const next = [...arr];
-    const pool = next.map((_, i) => i);
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-    for (let k = 0; k + 1 < pool.length && k / 2 < cfg.swaps; k += 2) {
-      const a = pool[k], b = pool[k + 1];
-      [next[a], next[b]] = [next[b], next[a]];
-    }
-    return next;
-  }
-
   function swapStep() {
-    const next = shufflePairs(slotsRef.current);
+    const next = shuffleSlots(slotsRef.current, cards, cfg.swaps);
     slotsRef.current = next;
     setSlots(next);
   }
 
   function swapFloatBacks() {
-    setBackPos((prev) => shufflePairs(prev));
+    setBackPos((prev) => shuffleBacks(prev, cfg.swaps));
   }
 
   async function start() {

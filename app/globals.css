@@ -188,7 +188,7 @@
   transition-duration: 900ms;
 }
 .mcard.small { width: 13%; height: 34%; }
-.mcard.arc-card { width: 8%; height: 16%; }
+.mcard.arc-card { width: 9%; height: 23%; perspective: none; }
 .mfloat {
   position: absolute;
   width: 18%;

@@ -39,8 +39,23 @@ function shuffleInPlace<T>(arr: T[]): T[] {
   return arr;
 }
 
+function hasAdjacentPair(deck: number[]) {
+  for (let i = 0; i < deck.length; i++) {
+    if (i + 1 < deck.length && deck[i] === deck[i + 1]) return true;
+    if (i + MEMORY_PAIRS < deck.length && deck[i] === deck[i + MEMORY_PAIRS]) return true;
+  }
+  return false;
+}
+
 export function buildDeck(): number[] {
-  return shuffleInPlace(Array.from({ length: MEMORY_CARDS }, (_, i) => Math.floor(i / 2)));
+  const base = Array.from({ length: MEMORY_CARDS }, (_, i) => Math.floor(i / 2));
+  // Reject layouts where a matching pair starts side by side or stacked.
+  // Roughly a third of shuffles qualify, so this settles almost immediately.
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const deck = shuffleInPlace([...base]);
+    if (!hasAdjacentPair(deck)) return deck;
+  }
+  return shuffleInPlace([...base]);
 }
 
 export function buildBacks(): number[] {
