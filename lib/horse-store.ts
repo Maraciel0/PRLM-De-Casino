@@ -239,6 +239,11 @@ async function syncRaces(schedule: Schedule, now: Date) {
   if (schedule.targetDate !== today) await getOrCreateRace(schedule.targetDate);
 }
 
+/** Finalise overdue real races without needing the race page to be open. */
+export async function syncHorseRaces(now = new Date()) {
+  await syncRaces(scheduleAt(now), now);
+}
+
 export async function placeBet(userId: string, horseId: string, amount: number, idempotencyKey: string, now = new Date()) {
   await ensureHorseData();
   const schedule = scheduleAt(now);
@@ -380,7 +385,7 @@ export async function runTestRace(now = new Date()) {
 export async function getHorseLeaderboards() {
   await ensureHorseData();
   const now = new Date();
-  await syncRaces(scheduleAt(now), now);
+  await syncHorseRaces(now);
   const window = weekWindow(now);
   const { trackRows, horseRows } = await configRows();
   const statRows = await db.select({

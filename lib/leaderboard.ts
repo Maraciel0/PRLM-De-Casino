@@ -192,6 +192,16 @@ export function buildLeaderboards(groups: Group[][], players: { id: string; hand
   };
 }
 
+/** Settle overdue horse races so winnings are in the same weekly snapshot as other games. */
+async function syncHorses() {
+  try {
+    const { syncHorseRaces } = await import("./horse-store");
+    await syncHorseRaces();
+  } catch (e) {
+    console.error("leaderboard: horse settlement unavailable", e);
+  }
+}
+
 /** One game failing (for example a table that has not been created yet) must not take the whole board down. */
 async function settle(name: string, load: () => Promise<Group[]>): Promise<Group[]> {
   try {
@@ -240,6 +250,7 @@ export function invalidateLeaderboards() {
 export async function getLeaderboards(maxAgeMs = CACHE_MS): Promise<Leaderboards> {
   const week = weekWindow().startKey;
   if (cache && cache.week === week && Date.now() - cache.at < maxAgeMs) return cache.data;
+  await syncHorses();
   if (!inflight || inflight.week !== week) {
     const snapshotWeek = week;
     const snapshotGeneration = generation;
