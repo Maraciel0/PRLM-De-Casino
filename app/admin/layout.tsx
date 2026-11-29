@@ -8,6 +8,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <a href="/admin/withdrawals">Withdrawals</a>
         <a href="/admin/announcements">Notices</a>
         <a href="/admin/content">Page text</a>
+        <a href="/admin/horses">Horses</a>
         <a href="/admin/settings">Settings</a>
       </nav>
       {children}

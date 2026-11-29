@@ -38,6 +38,13 @@ export default function Page() {
               <h2 className="mt-3 text-xl font-semibold">{text.rouletteTitle ?? "Roulette"}</h2>
               <p className="mt-1 text-sm text-neutral-400">Bet on a number or colour across 37 pockets. Zero is green.</p>
             </a>
+            <a href="/games/horses" className="card card-link block">
+              <span className="pill">Live</span>
+              <h2 className="mt-3 text-xl font-semibold">{text.horseTitle ?? "Horse Racing"}</h2>
+              <p className="mt-1 text-sm text-neutral-400">
+                {text.horseIntro ?? "One three-minute race a day. Pick a runner before 17:00 UTC."}
+              </p>
+            </a>
           </div>
         </>
       )}
