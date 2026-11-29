@@ -218,9 +218,7 @@ async function syncRaces(schedule: Schedule, now: Date) {
   const today = dateKey(now);
   await getOrCreateRace(today);
 
-  // A quiet site must not strand yesterday
-'
-s race.
+  // A quiet site must not strand yesterday's race.
 
   const overdue = await db.select({ raceDate: horseRaces.raceDate, status: horseRaces.status })
     .from(horseRaces)
