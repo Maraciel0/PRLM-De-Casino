@@ -91,7 +91,7 @@ export default function HorseLeaderboard() {
         <p className="eyebrow">Parlamentum · Records</p>
         <h2 className="text-lg font-semibold">{text.horseLeaderboardTitle ?? "Horse records"}</h2>
         <p className="mt-1 text-sm text-neutral-400">
-          {text.horseLeaderboardIntro ?? "Last race on each track, win rates on that track, and win rates across every track."}
+          {text.horseLeaderboardIntro ?? "Last race on each track, win rates on that track, and win rates across every track for the current UTC week."}
         </p>
         {data && (
           <div className="mt-1 text-xs text-neutral-500">
