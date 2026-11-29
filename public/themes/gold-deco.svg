@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff0b8"/><stop offset=".45" stop-color="#d9a728"/><stop offset="1" stop-color="#8a6415"/>
+    </linearGradient>
+    <pattern id="d" width="84" height="84" patternUnits="userSpaceOnUse">
+      <path d="M42 0L84 42L42 84L0 42Z" fill="none" stroke="#d9a728" stroke-opacity=".16" stroke-width="1.4"/>
+    </pattern>
+    <clipPath id="top"><rect width="1600" height="520"/></clipPath>
+  </defs>
+  <rect width="1600" height="900" fill="url(#d)" opacity=".55"/>
+  <g clip-path="url(#top)" fill="none" stroke="url(#g)" stroke-width="3" opacity=".5">
+    <circle cx="800" cy="-170" r="250"/><circle cx="800" cy="-170" r="360"/><circle cx="800" cy="-170" r="480"/><circle cx="800" cy="-170" r="610"/>
+    <path d="M800 -170 L60 520 M800 -170 L220 520 M800 -170 L380 520 M800 -170 L540 520 M800 -170 L700 520 M800 -170 L900 520 M800 -170 L1060 520 M800 -170 L1220 520 M800 -170 L1380 520 M800 -170 L1540 520"/>
+  </g>
+  <g fill="url(#g)" opacity=".22">
+    <path d="M0 0H250V44H186V90H132V138H82V188H0Z"/>
+    <path d="M1600 0H1350V44H1414V90H1468V138H1518V188H1600Z"/>
+    <path d="M0 900H300V856H380V806H460V750H540V692H620V640H980V692H1060V750H1140V806H1220V856H1300V900Z"/>
+  </g>
+  <g fill="none" stroke="url(#g)" stroke-width="2" opacity=".32">
+    <path d="M0 560H120L170 510H290L340 560H460L510 510H630L680 560H800L850 510H970L1020 560H1140L1190 510H1310L1360 560H1480L1530 510H1600"/>
+  </g>
+</svg>

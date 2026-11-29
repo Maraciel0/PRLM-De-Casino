@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#bfe3fa"/><stop offset="1" stop-color="#0a8ad0"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#g)" stroke-width="3" opacity=".46">
+    <circle cx="800" cy="120" r="150"/><circle cx="800" cy="120" r="260"/><circle cx="800" cy="120" r="380"/><circle cx="800" cy="120" r="520"/>
+    <path d="M800 120L800 -60 M800 120L620 0 M800 120L980 0 M800 120L440 60 M800 120L1160 60 M800 120L260 200 M800 120L1340 200 M800 120L120 420 M800 120L1480 420"/>
+  </g>
+  <g fill="#ffffff" opacity=".12">
+    <path d="M800 120L700 300L800 380L900 300Z"/><path d="M800 120L560 360L640 460L800 380Z"/><path d="M800 120L1040 360L960 460L800 380Z"/>
+  </g>
+  <g fill="none" stroke="#bfe3fa" stroke-width="2" opacity=".26">
+    <path d="M0 640L180 460L360 640L540 460L720 640L900 460L1080 640L1260 460L1440 640L1600 500"/>
+    <path d="M0 760L180 580L360 760L540 580L720 760L900 580L1080 760L1260 580L1440 760L1600 620"/>
+  </g>
+</svg>

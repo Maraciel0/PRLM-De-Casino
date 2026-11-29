@@ -1008,55 +1008,28 @@ kbd {
    ========================================================================== */
 :root:not([data-theme="chroma"]) {
   --font-display: var(--font-deco), "Times New Roman", serif;
-
-  /* Gold: classic sunburst over a fine diamond lattice. */
-  --deco-page-pattern:
-    repeating-conic-gradient(from 270deg at 50% 0%, rgb(var(--bright-rgb) / 0.075) 0deg 0.8deg, transparent 0.9deg 11deg),
-    repeating-linear-gradient(45deg, transparent 0 27px, rgb(var(--bright-rgb) / 0.035) 28px 29px, transparent 30px 58px),
-    repeating-linear-gradient(135deg, transparent 0 27px, rgb(var(--accent-rgb) / 0.03) 28px 29px, transparent 30px 58px);
-  --deco-panel-pattern:
-    repeating-conic-gradient(from 270deg at 0% 0%, rgb(var(--bright-rgb) / 0.06) 0deg 0.8deg, transparent 0.9deg 12deg),
-    repeating-linear-gradient(45deg, transparent 0 16px, rgb(var(--bright-rgb) / 0.025) 17px 18px, transparent 19px 34px);
-  --deco-page-mask: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.35) 45%, transparent 100%);
+  --deco-page-layer: url(/themes/gold-deco.svg) center top / cover no-repeat;
+  --deco-panel-layer: url(/themes/gold-panel.svg) center / 160px repeat;
+  --deco-page-mask: linear-gradient(180deg, rgb(0 0 0 / 0.96), rgb(0 0 0 / 0.62) 58%, rgb(0 0 0 / 0.32));
 }
 
-/* Each non-Chroma theme gets its own deco motif. */
+/* Distinct artwork for each non-Chroma theme. */
 :root[data-theme="icy"] {
-  --deco-page-pattern:
-    repeating-radial-gradient(circle at 50% -10%, transparent 0 26px, rgb(var(--bright-rgb) / 0.10) 27px 28px, transparent 29px 56px),
-    repeating-linear-gradient(60deg, transparent 0 32px, rgb(var(--bright-rgb) / 0.045) 33px 34px, transparent 35px 66px),
-    repeating-linear-gradient(-60deg, transparent 0 32px, rgb(var(--accent-rgb) / 0.035) 33px 34px, transparent 35px 66px);
-  --deco-panel-pattern:
-    repeating-radial-gradient(circle at 50% 0%, transparent 0 14px, rgb(var(--bright-rgb) / 0.08) 15px 16px, transparent 17px 30px),
-    repeating-linear-gradient(60deg, transparent 0 20px, rgb(var(--bright-rgb) / 0.03) 21px 22px, transparent 23px 40px);
+  --deco-page-layer: url(/themes/icy-deco.svg) center top / cover no-repeat;
+  --deco-panel-layer: url(/themes/icy-panel.svg) center / 150px repeat;
 }
 :root[data-theme="tropical"] {
-  --deco-page-pattern:
-    repeating-radial-gradient(ellipse 58% 42% at 50% 0%, transparent 0 30px, rgb(var(--accent-rgb) / 0.09) 31px 32px, transparent 33px 62px),
-    repeating-linear-gradient(120deg, transparent 0 34px, rgb(var(--bright-rgb) / 0.05) 35px 36px, transparent 37px 72px),
-    repeating-linear-gradient(60deg, transparent 0 34px, rgb(197 39 62 / 0.045) 35px 36px, transparent 37px 72px);
-  --deco-panel-pattern:
-    repeating-radial-gradient(ellipse 60% 120% at 50% 0%, transparent 0 18px, rgb(var(--accent-rgb) / 0.07) 19px 20px, transparent 21px 38px),
-    repeating-linear-gradient(120deg, transparent 0 22px, rgb(var(--bright-rgb) / 0.03) 23px 24px, transparent 25px 46px);
+  --deco-page-layer: url(/themes/tropical-deco.svg) center top / cover no-repeat;
+  --deco-panel-layer: url(/themes/tropical-panel.svg) center / 170px repeat;
 }
 :root[data-theme="sunset"] {
-  --deco-page-mask: linear-gradient(0deg, #000 0%, rgb(0 0 0 / 0.42) 55%, transparent 100%);
-  --deco-page-pattern:
-    radial-gradient(circle at 50% 100%, rgb(255 224 130 / 0.22) 0 120px, transparent 121px),
-    repeating-conic-gradient(from 270deg at 50% 100%, rgb(255 224 130 / 0.10) 0deg 1deg, transparent 1.2deg 9deg),
-    repeating-linear-gradient(0deg, transparent 0 38px, rgb(255 200 110 / 0.05) 39px 40px, transparent 41px 78px);
-  --deco-panel-pattern:
-    radial-gradient(circle at 50% 100%, rgb(255 224 130 / 0.16) 0 56px, transparent 57px),
-    repeating-conic-gradient(from 270deg at 50% 100%, rgb(255 224 130 / 0.08) 0deg 1deg, transparent 1.2deg 10deg);
+  --deco-page-layer: url(/themes/sunset-deco.svg) center bottom / cover no-repeat;
+  --deco-panel-layer: url(/themes/sunset-panel.svg) center bottom / 170px repeat;
+  --deco-page-mask: linear-gradient(0deg, rgb(0 0 0 / 0.96), rgb(0 0 0 / 0.58) 58%, rgb(0 0 0 / 0.3));
 }
 :root[data-theme="vip"] {
-  --deco-page-pattern:
-    repeating-linear-gradient(45deg, transparent 0 24px, rgb(var(--bright-rgb) / 0.055) 25px 26px, transparent 27px 50px),
-    repeating-linear-gradient(135deg, transparent 0 24px, rgb(174 184 204 / 0.045) 25px 26px, transparent 27px 50px),
-    repeating-conic-gradient(from 90deg at 100% 0%, rgb(var(--bright-rgb) / 0.06) 0deg 0.8deg, transparent 0.9deg 12deg);
-  --deco-panel-pattern:
-    repeating-linear-gradient(45deg, transparent 0 14px, rgb(var(--bright-rgb) / 0.04) 15px 16px, transparent 17px 30px),
-    repeating-conic-gradient(from 90deg at 100% 0%, rgb(var(--bright-rgb) / 0.05) 0deg 0.8deg, transparent 0.9deg 12deg);
+  --deco-page-layer: url(/themes/vip-deco.svg) center top / cover no-repeat;
+  --deco-panel-layer: url(/themes/vip-panel.svg) center / 150px repeat;
 }
 
 /* Per-theme deco wash behind the page content. */
@@ -1067,10 +1040,11 @@ kbd {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 50% -12%, rgb(var(--bright-rgb) / 0.16), transparent 42%),
-    var(--deco-page-pattern);
+    radial-gradient(circle at 50% -12%, rgb(var(--bright-rgb) / 0.1), transparent 46%),
+    var(--deco-page-layer);
   -webkit-mask-image: var(--deco-page-mask);
   mask-image: var(--deco-page-mask);
+  opacity: 0.92;
 }
 :root:not([data-theme="chroma"]) main,
 :root:not([data-theme="chroma"]) footer { position: relative; z-index: 1; }
@@ -1121,6 +1095,8 @@ kbd {
   isolation: isolate;
   border-radius: 0.5rem;
 }
+/* Keep the menu out of header layout; the shared panel rule must not make it relative. */
+:root:not([data-theme="chroma"]) .theme-menu { position: absolute; }
 :root:not([data-theme="chroma"]) .card::before,
 :root:not([data-theme="chroma"]) .stat::before,
 :root:not([data-theme="chroma"]) .pill::before,
@@ -1171,10 +1147,10 @@ kbd {
   pointer-events: none;
   border-radius: inherit;
   background:
-    radial-gradient(circle at 10% 0%, rgb(var(--bright-rgb) / 0.13), transparent 28%),
-    radial-gradient(circle at 90% 100%, rgb(var(--accent-rgb) / 0.12), transparent 30%),
-    var(--deco-panel-pattern);
-  opacity: 0.8;
+    radial-gradient(circle at 10% 0%, rgb(var(--bright-rgb) / 0.08), transparent 30%),
+    radial-gradient(circle at 90% 100%, rgb(var(--accent-rgb) / 0.07), transparent 32%),
+    var(--deco-panel-layer);
+  opacity: 0.55;
 }
 
 /* Buttons and fields get clipped corners and the deco face. */
