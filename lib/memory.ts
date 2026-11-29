@@ -1,4 +1,3 @@
-successfully downloaded text file (SHA: bd6ee0116a512a0a4e6de1489854ee3a00233e29)
 import { randomInt } from "node:crypto";
 import { SCALE } from "./money";
 

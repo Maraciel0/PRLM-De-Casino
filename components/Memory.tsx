@@ -1,4 +1,3 @@
-successfully downloaded text file (SHA: b575e5a959b5cf0901f6294783129e7a570df949)
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { api, useSession } from "./Client";
