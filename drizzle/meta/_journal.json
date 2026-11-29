@@ -22,6 +22,13 @@
       "when": 1795935211305,
       "tag": "0002_peaceful_chat_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795940642047,
+      "tag": "0003_royal_horse_races",
+      "breakpoints": true
     }
   ]
 }
