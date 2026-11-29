@@ -50,8 +50,22 @@ After pulling this update run `npm run db:push` to create the `blackjack_rounds`
 
 ## Themes
 
-Players pick a theme from the **Theme** button in the header: Gold (black and gold, the default), Icy (light blue and white)
-or Chroma (the full colour spectrum on deep blue). The choice is remembered per browser in `localStorage`.
+Players pick a theme from the **Theme** button in the header: Gold (black and gold, the default), Icy (light blue and white),
+Chroma (the full colour spectrum on deep blue), Tropical Lux (turquoise, gold, marble and crimson), Sunset (orange, pink and
+golden hour), or Onyx VIP (black, champagne and platinum). The choice is remembered per browser in `localStorage`.
+
+Onyx VIP is unlocked for operators and for players sitting at rank #1 on any leaderboard. A saved VIP theme is ignored once the player no longer qualifies.
 
 All colours come from CSS variables in `app/globals.css`. Each theme is one `:root[data-theme="..."]` block, so adding a new
 theme means adding a block there and an entry in `lib/themes.ts`.
+
+
+## Leaderboard
+
+`/leaderboard` is public and shows all-time player records across dice, memory, blackjack and roulette. It includes most gold wagered, most gold won, most winning rounds, biggest single win and most rounds played. Operator accounts are left out. Holding any #1 spot also unlocks the Onyx VIP theme.
+
+## Chat
+
+The floating **Chat** button opens a public window on any page. Visitors can read along; signed-in players can post messages up to 280 characters, with a short per-player cooldown. The room clears at 00:00 UTC every day, and old messages are removed from the database on the next chat request.
+
+After pulling this update run `npm run db:push` (or `npm run db:migrate`) to create the `chat_messages` table.

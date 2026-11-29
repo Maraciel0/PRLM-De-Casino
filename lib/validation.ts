@@ -75,3 +75,7 @@ export const rouletteSpinInput = z.object({
 }).refine((v) => v.betType !== "number" || v.pick !== undefined, {
   path: ["pick"], message: "Pick a number",
 });
+
+export const chatMessageInput = z.object({
+  body: z.string().trim().min(1).max(280).regex(/^[^\u0000-\u001F\u007F]+$/, "Bad characters"),
+});

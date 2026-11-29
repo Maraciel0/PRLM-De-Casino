@@ -9,6 +9,7 @@ export const DEFAULT_TEXT: Record<string, string> = {
   navProfile: "Profile",
   navAdmin: "Admin",
   navSignIn: "Sign in",
+  navLeaderboard: "Leaderboard",
 
   eyebrow: "Parlamentum · gold only",
   title: "The Atlantic Casino",
@@ -64,6 +65,23 @@ export const DEFAULT_TEXT: Record<string, string> = {
 
   gamesTitle: "Games",
   gamesIntro: "Every table pays slightly under true odds. That margin keeps the house solvent.",
+
+  leaderboardTitle: "Leaderboard",
+  leaderboardIntro: "All-time records across every table, for players only.",
+  leaderboardWagered: "Most gold wagered",
+  leaderboardReturned: "Most gold won",
+  leaderboardWins: "Most winning rounds",
+  leaderboardBest: "Biggest single win",
+  leaderboardRounds: "Most rounds played",
+  leaderboardEmpty: "No results yet.",
+  chatToggle: "Chat",
+  chatTitle: "Players' chat",
+  chatReset: "Resets 00:00 UTC",
+  chatEmpty: "No messages yet today.",
+  chatPlaceholder: "Say something…",
+  chatSend: "Send",
+  chatSignIn: "Sign in to chat",
+  chatOperator: "House",
 
   diceTitle: "Dice",
   diceRoll: "Roll",
