@@ -310,63 +310,63 @@
 /* ---------- Sunset: orange, pink and golden hour ---------- */
 :root[data-theme="sunset"] {
   --scheme: dark;
-  --color-ink: #180a16;
-  --color-panel: #2a1024;
-  --color-panel-2: #3a1730;
-  --color-line: #6a2f50;
-  --color-gold: #ffb45c;
-  --color-gold-bright: #ffd89b;
-  --color-gold-dim: #b0643f;
-  --accent-rgb: 255 180 92;
-  --bright-rgb: 255 216 155;
+  --color-ink: #1b0c08;
+  --color-panel: #33160d;
+  --color-panel-2: #46200f;
+  --color-line: #7a3d1f;
+  --color-gold: #ffc857;
+  --color-gold-bright: #ffe6a3;
+  --color-gold-dim: #b9742a;
+  --accent-rgb: 255 168 66;
+  --bright-rgb: 255 224 135;
   --hi-rgb: 255 255 255;
-  --shade-rgb: 60 12 42;
-  --text: #fff1e6;
-  --text-strong: #fffaf5;
-  --muted: #cfa2b8;
-  --muted-2: #b98ba4;
+  --shade-rgb: 94 34 8;
+  --text: #fff4e4;
+  --text-strong: #fffaf0;
+  --muted: #e6b98f;
+  --muted-2: #cf9d72;
   --page-bg:
-    radial-gradient(900px 420px at 8% -6%, rgb(255 122 156 / 0.30), transparent 70%),
-    radial-gradient(760px 420px at 96% 4%, rgb(255 180 92 / 0.26), transparent 70%),
-    radial-gradient(720px 480px at 50% 110%, rgb(255 211 107 / 0.20), transparent 70%),
-    linear-gradient(165deg, #3b1232 0%, #1f0b1c 52%, #2d0f1f 100%);
-  --header-bg: rgba(24, 10, 22, 0.86);
-  --card-bg: linear-gradient(180deg, rgba(64, 22, 48, 0.92), rgba(35, 12, 30, 0.92));
-  --btn-bg: linear-gradient(115deg, #ff7a9c 0%, #ff9f68 45%, #ffd36b 100%);
-  --btn-text: #2b0d1c;
-  --ghost-bg: rgba(58, 23, 48, 0.85);
-  --ghost-text: #fff1e6;
-  --field-bg: rgba(24, 10, 22, 0.85);
-  --field-border: #7d3c61;
-  --stat-bg: rgba(58, 23, 48, 0.72);
+    radial-gradient(900px 420px at 8% -6%, rgb(255 122 92 / 0.34), transparent 70%),
+    radial-gradient(760px 420px at 96% 4%, rgb(255 190 74 / 0.34), transparent 70%),
+    radial-gradient(720px 480px at 50% 110%, rgb(255 224 130 / 0.24), transparent 70%),
+    linear-gradient(165deg, #7a2b12 0%, #3d1509 52%, #2a0e07 100%);
+  --header-bg: rgba(32, 13, 7, 0.86);
+  --card-bg: linear-gradient(180deg, rgba(90, 38, 14, 0.92), rgba(48, 18, 8, 0.92));
+  --btn-bg: linear-gradient(115deg, #ff9f5a 0%, #ffc857 45%, #ffe6a3 100%);
+  --btn-text: #351406;
+  --ghost-bg: rgba(75, 31, 13, 0.86);
+  --ghost-text: #fff4e4;
+  --field-bg: rgba(32, 13, 7, 0.86);
+  --field-border: #9b5a2a;
+  --stat-bg: rgba(75, 31, 13, 0.75);
   --board-bg:
-    radial-gradient(520px 240px at 10% 0%, rgb(255 122 156 / 0.22), transparent 70%),
-    radial-gradient(520px 240px at 92% 100%, rgb(255 211 107 / 0.18), transparent 70%),
-    linear-gradient(180deg, #4a1838, #210c1e);
-  --badge-bg: rgba(24, 10, 22, 0.88);
-  --chip-bg: radial-gradient(circle at 35% 30%, #562146, #210c1e);
-  --chip-ring: #210c1e;
-  --kbd-bg: rgba(24, 10, 22, 0.85);
-  --kbd-border: #7d3c61;
-  --lose-border: #c45570;
-  --push-border: #8a5570;
-  --bust: #ff7a9c;
-  --inset-bg: rgba(24, 10, 22, 0.78);
-  --inset-bg-2: rgba(58, 23, 48, 0.72);
-  --wheel-rim: #ffb45c;
-  --wheel-bg: #2a1024;
-  --wheel-edge: #ffd89b;
-  --wheel-hub: #3a1730;
-  --wheel-hub-2: #210c1e;
-  --wheel-hub-line: #ff9f68;
-  --wheel-dot: #ff7a9c;
-  --wheel-needle: #ffd36b;
+    radial-gradient(520px 240px at 10% 0%, rgb(255 159 90 / 0.24), transparent 70%),
+    radial-gradient(520px 240px at 92% 100%, rgb(255 224 130 / 0.20), transparent 70%),
+    linear-gradient(180deg, #7a2f13, #351207);
+  --badge-bg: rgba(32, 13, 7, 0.88);
+  --chip-bg: radial-gradient(circle at 35% 30%, #8a4118, #351207);
+  --chip-ring: #351207;
+  --kbd-bg: rgba(32, 13, 7, 0.86);
+  --kbd-border: #9b5a2a;
+  --lose-border: #d46442;
+  --push-border: #b98a55;
+  --bust: #ff8a5c;
+  --inset-bg: rgba(32, 13, 7, 0.78);
+  --inset-bg-2: rgba(75, 31, 13, 0.72);
+  --wheel-rim: #ffc857;
+  --wheel-bg: #33160d;
+  --wheel-edge: #ffe6a3;
+  --wheel-hub: #46200f;
+  --wheel-hub-2: #351207;
+  --wheel-hub-line: #ff9f5a;
+  --wheel-dot: #ffb45c;
+  --wheel-needle: #ffe6a3;
 }
 :root[data-theme="sunset"] header::after {
-  background: linear-gradient(90deg, #ff7a9c, #ff9f68, #ffd36b, #ff7a9c);
+  background: linear-gradient(90deg, #ff9f5a, #ffc857, #ffe6a3, #ff9f5a);
   opacity: 0.9;
 }
-:root[data-theme="sunset"] .card { border-color: rgb(255 180 92 / 0.22); }
+:root[data-theme="sunset"] .card { border-color: rgb(255 200 110 / 0.26); }
 
 /* ---------- Onyx VIP: provisional premium black, champagne and platinum ---------- */
 :root[data-theme="vip"] {
@@ -1008,6 +1008,55 @@ kbd {
    ========================================================================== */
 :root:not([data-theme="chroma"]) {
   --font-display: var(--font-deco), "Times New Roman", serif;
+
+  /* Gold: classic sunburst over a fine diamond lattice. */
+  --deco-page-pattern:
+    repeating-conic-gradient(from 270deg at 50% 0%, rgb(var(--bright-rgb) / 0.075) 0deg 0.8deg, transparent 0.9deg 11deg),
+    repeating-linear-gradient(45deg, transparent 0 27px, rgb(var(--bright-rgb) / 0.035) 28px 29px, transparent 30px 58px),
+    repeating-linear-gradient(135deg, transparent 0 27px, rgb(var(--accent-rgb) / 0.03) 28px 29px, transparent 30px 58px);
+  --deco-panel-pattern:
+    repeating-conic-gradient(from 270deg at 0% 0%, rgb(var(--bright-rgb) / 0.06) 0deg 0.8deg, transparent 0.9deg 12deg),
+    repeating-linear-gradient(45deg, transparent 0 16px, rgb(var(--bright-rgb) / 0.025) 17px 18px, transparent 19px 34px);
+  --deco-page-mask: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.35) 45%, transparent 100%);
+}
+
+/* Each non-Chroma theme gets its own deco motif. */
+:root[data-theme="icy"] {
+  --deco-page-pattern:
+    repeating-radial-gradient(circle at 50% -10%, transparent 0 26px, rgb(var(--bright-rgb) / 0.10) 27px 28px, transparent 29px 56px),
+    repeating-linear-gradient(60deg, transparent 0 32px, rgb(var(--bright-rgb) / 0.045) 33px 34px, transparent 35px 66px),
+    repeating-linear-gradient(-60deg, transparent 0 32px, rgb(var(--accent-rgb) / 0.035) 33px 34px, transparent 35px 66px);
+  --deco-panel-pattern:
+    repeating-radial-gradient(circle at 50% 0%, transparent 0 14px, rgb(var(--bright-rgb) / 0.08) 15px 16px, transparent 17px 30px),
+    repeating-linear-gradient(60deg, transparent 0 20px, rgb(var(--bright-rgb) / 0.03) 21px 22px, transparent 23px 40px);
+}
+:root[data-theme="tropical"] {
+  --deco-page-pattern:
+    repeating-radial-gradient(ellipse 58% 42% at 50% 0%, transparent 0 30px, rgb(var(--accent-rgb) / 0.09) 31px 32px, transparent 33px 62px),
+    repeating-linear-gradient(120deg, transparent 0 34px, rgb(var(--bright-rgb) / 0.05) 35px 36px, transparent 37px 72px),
+    repeating-linear-gradient(60deg, transparent 0 34px, rgb(197 39 62 / 0.045) 35px 36px, transparent 37px 72px);
+  --deco-panel-pattern:
+    repeating-radial-gradient(ellipse 60% 120% at 50% 0%, transparent 0 18px, rgb(var(--accent-rgb) / 0.07) 19px 20px, transparent 21px 38px),
+    repeating-linear-gradient(120deg, transparent 0 22px, rgb(var(--bright-rgb) / 0.03) 23px 24px, transparent 25px 46px);
+}
+:root[data-theme="sunset"] {
+  --deco-page-mask: linear-gradient(0deg, #000 0%, rgb(0 0 0 / 0.42) 55%, transparent 100%);
+  --deco-page-pattern:
+    radial-gradient(circle at 50% 100%, rgb(255 224 130 / 0.22) 0 120px, transparent 121px),
+    repeating-conic-gradient(from 270deg at 50% 100%, rgb(255 224 130 / 0.10) 0deg 1deg, transparent 1.2deg 9deg),
+    repeating-linear-gradient(0deg, transparent 0 38px, rgb(255 200 110 / 0.05) 39px 40px, transparent 41px 78px);
+  --deco-panel-pattern:
+    radial-gradient(circle at 50% 100%, rgb(255 224 130 / 0.16) 0 56px, transparent 57px),
+    repeating-conic-gradient(from 270deg at 50% 100%, rgb(255 224 130 / 0.08) 0deg 1deg, transparent 1.2deg 10deg);
+}
+:root[data-theme="vip"] {
+  --deco-page-pattern:
+    repeating-linear-gradient(45deg, transparent 0 24px, rgb(var(--bright-rgb) / 0.055) 25px 26px, transparent 27px 50px),
+    repeating-linear-gradient(135deg, transparent 0 24px, rgb(174 184 204 / 0.045) 25px 26px, transparent 27px 50px),
+    repeating-conic-gradient(from 90deg at 100% 0%, rgb(var(--bright-rgb) / 0.06) 0deg 0.8deg, transparent 0.9deg 12deg);
+  --deco-panel-pattern:
+    repeating-linear-gradient(45deg, transparent 0 14px, rgb(var(--bright-rgb) / 0.04) 15px 16px, transparent 17px 30px),
+    repeating-conic-gradient(from 90deg at 100% 0%, rgb(var(--bright-rgb) / 0.05) 0deg 0.8deg, transparent 0.9deg 12deg);
 }
 
 /* Geometric fan + pinstripe wash behind the page content. */
@@ -1019,11 +1068,9 @@ kbd {
   pointer-events: none;
   background:
     radial-gradient(circle at 50% -12%, rgb(var(--bright-rgb) / 0.16), transparent 42%),
-    repeating-conic-gradient(from 250deg at 50% 0%, rgb(var(--bright-rgb) / 0.045) 0deg 0.7deg, transparent 0.8deg 10deg),
-    repeating-linear-gradient(90deg, transparent 0 47px, rgb(var(--bright-rgb) / 0.035) 48px 49px, transparent 50px 96px),
-    repeating-linear-gradient(0deg, transparent 0 47px, rgb(var(--accent-rgb) / 0.03) 48px 49px, transparent 50px 96px);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.35) 45%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.35) 45%, transparent 100%);
+    var(--deco-page-pattern);
+  -webkit-mask-image: var(--deco-page-mask);
+  mask-image: var(--deco-page-mask);
 }
 :root:not([data-theme="chroma"]) main,
 :root:not([data-theme="chroma"]) footer { position: relative; z-index: 1; }
@@ -1126,8 +1173,7 @@ kbd {
   background:
     radial-gradient(circle at 10% 0%, rgb(var(--bright-rgb) / 0.13), transparent 28%),
     radial-gradient(circle at 90% 100%, rgb(var(--accent-rgb) / 0.12), transparent 30%),
-    repeating-conic-gradient(from 225deg at 10% 0%, rgb(var(--bright-rgb) / 0.06) 0deg 0.8deg, transparent 0.9deg 9deg),
-    repeating-linear-gradient(90deg, transparent 0 23px, rgb(var(--bright-rgb) / 0.03) 24px 25px, transparent 26px 48px);
+    var(--deco-panel-pattern);
   opacity: 0.8;
 }
 
