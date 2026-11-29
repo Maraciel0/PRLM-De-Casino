@@ -62,8 +62,8 @@ export default function ThemeSwitcher() {
         aria-label={`Theme: ${active.name}. Change theme`}
         title="Change theme"
       >
-        <span className="swatch" style={{ background: active.swatch }} />
-        <span className="hidden sm:inline">Theme</span>
+        <span className="swatch" data-deco={active.id !== "chroma" ? "true" : undefined} style={{ background: active.swatch }} />
+        <span className="theme-label hidden sm:inline">Theme</span>
       </button>
       {open && (
         <div className="theme-menu" role="radiogroup" aria-label="Theme">
@@ -75,9 +75,9 @@ export default function ThemeSwitcher() {
               className="themeopt"
               onClick={() => choose(t.id)}
             >
-              <span className="swatch" style={{ background: t.swatch }} />
+              <span className="swatch" data-deco={t.id !== "chroma" ? "true" : undefined} style={{ background: t.swatch }} />
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold">{t.name}</span>
+                <span className="theme-name block text-sm">{t.name}</span>
                 <span className="block text-xs text-neutral-400">{t.blurb}</span>
               </span>
               {t.id === theme && (
