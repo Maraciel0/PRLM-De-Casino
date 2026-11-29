@@ -30,6 +30,7 @@ export const GET = route(async (_req: Request, ctx: Ctx) => {
         { slug: "memory", name: "Memory", live: true },
         { slug: "blackjack", name: "Blackjack", live: true },
         { slug: "roulette", name: "Roulette", live: true },
+        { slug: "horses", name: "Horse Racing", live: true },
       ],
       paused: s.paused,
     });
