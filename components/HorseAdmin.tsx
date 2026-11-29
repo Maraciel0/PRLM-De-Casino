@@ -156,7 +156,7 @@ export default function HorseAdmin() {
                   <input type="number" value={h.speed} min={0} max={1000} onChange={(e) => updateHorse(h.id, { speed: Number(e.target.value) })} aria-label="Speed" />
                   {STAT_KEYS.map((k: StatKey) => (
                     <input key={k} type="number" value={h[k]}
-                      onChange={(e) => updateHorse(h.id, { [k]: Number(e.target.value) } as Pick<Horse, StatKey>)}
+                      onChange={(e) => updateHorse(h.id, { [k]: Number(e.target.value) } as Partial<Horse>)}
                       aria-label={k} />
                   ))}
                 </div>
