@@ -1,6 +1,6 @@
 import { db } from "./db";
 import { chatMessages, users } from "./db/schema";
-import { desc, eq, gte, lt } from "drizzle-orm";
+import { desc, eq, gte, lt, sql } from "drizzle-orm";
 
 export type ChatMessage = {
   id: string;
@@ -11,6 +11,30 @@ export type ChatMessage = {
 };
 
 let cleanedDay = "";
+let tableReady: Promise<void> | null = null;
+
+/**
+ * Creates the chat table on first use, so chat works even if the 0002 migration was never run.
+ * Safe to call on every request: it only touches the database once per server instance.
+ */
+export function ensureChatTable(): Promise<void> {
+  if (!tableReady) {
+    tableReady = (async () => {
+      await db.execute(sql`
+        CREATE TABLE IF NOT EXISTS chat_messages (
+          id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+          user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          body text NOT NULL,
+          created_at timestamptz NOT NULL DEFAULT now()
+        )`);
+      await db.execute(sql`CREATE INDEX IF NOT EXISTS chat_created_idx ON chat_messages (created_at)`);
+    })().catch((e) => {
+      tableReady = null; // try again on the next request
+      throw e;
+    });
+  }
+  return tableReady;
+}
 
 export function utcDayStart(now = new Date()) {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
@@ -28,6 +52,7 @@ async function pruneOldMessages(now: Date) {
 }
 
 export async function getChatMessages() {
+  await ensureChatTable();
   const now = new Date();
   try { await pruneOldMessages(now); } catch (e) { console.error("chat cleanup", e); }
   const rows = await db.select({
@@ -48,6 +73,7 @@ export async function getChatMessages() {
 }
 
 export async function addChatMessage(userId: string, body: string) {
+  await ensureChatTable();
   const [row] = await db.insert(chatMessages).values({ userId, body })
     .returning({ id: chatMessages.id, createdAt: chatMessages.createdAt });
   return row;
