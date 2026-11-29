@@ -76,7 +76,7 @@ race opens at 19:00 UTC the evening before. The race uses the track assigned to 
 There are seven tracks and six runners on each, for 42 runners in total.
 
 A runner's score is `x + y + z + speed + Wonder1 + Wonder2`. `x`, `y` and `z` are the runner's
-stats for the chosen slope, surface and distance; they accept -10, -5, 0, 5 or 10. `speed` is a separate
+stats for the chosen slope, surface and distance; they accept -15, -10, -5, 0, 5, 10 or 15. `speed` is a separate
 stat. Operators set every value at
 `/admin/horses`, and the track decides which stats apply. `Wonder1` is half the gold staked on that runner,
 and `Wonder2` is 75 for the one hidden number picked at race start. Hidden numbers come from 11-17, 21-27,

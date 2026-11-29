@@ -89,7 +89,7 @@ export const horseBetInput = z.object({
 
 const modifier = z.number().int().refine(
   (v) => (MODIFIERS as readonly number[]).includes(v),
-  "Modifier must be a multiple of 5 from -10 to 10",
+  "Modifier must be a multiple of 5 from -15 to 15",
 );
 
 export const horseConfigInput = z.object({
