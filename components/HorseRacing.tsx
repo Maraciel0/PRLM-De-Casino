@@ -7,7 +7,7 @@ import HorseLeaderboard from "./HorseLeaderboard";
 
 const TEST_MS = 12_000;
 
-type Result = { position: number; horseId: string; horseName: string; score: number; won: boolean };
+type Result = { position: number; horseId: string; horseName: string; won: boolean };
 type Race = {
   id: string; raceDate: string | null; status: string; isTest: boolean;
   startedAt: string | null; finishedAt: string | null;
@@ -50,14 +50,13 @@ function ResultTable({ results }: { results: Result[] }) {
   if (!results.length) return null;
   return (
     <div className="horse-results">
-      <div className="horse-result-row horse-result-head">
-        <span>#</span><span>Horse</span><span className="text-right">Score</span>
+      <div className="horse-result-row horse-result-row-compact horse-result-head">
+        <span>#</span><span>Horse</span>
       </div>
       {results.map((r) => (
-        <div key={r.horseId} className={`horse-result-row ${r.won ? "horse-winner" : ""}`}>
+        <div key={r.horseId} className={`horse-result-row horse-result-row-compact ${r.won ? "horse-winner" : ""}`}>
           <span className="tabular-nums">{r.position}</span>
           <span>{r.horseName}{r.won ? <span className="ml-2 text-xs text-gold-bright">Winner</span> : null}</span>
-          <span className="text-right tabular-nums">{r.score}</span>
         </div>
       ))}
     </div>

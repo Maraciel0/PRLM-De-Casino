@@ -936,6 +936,7 @@ kbd {
   border-top: 1px solid var(--color-line); font-size: 0.82rem;
 }
 .horse-result-row:first-child { border-top: 0; }
+.horse-result-row-compact { grid-template-columns: 2rem minmax(0, 1fr); }
 .horse-result-head {
   background: var(--inset-bg); font-size: 0.68rem;
   text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted);

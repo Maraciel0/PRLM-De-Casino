@@ -3,14 +3,19 @@ import { useCallback, useEffect, useState } from "react";
 import { api, useSession } from "./Client";
 import { formatAmount } from "@/lib/money";
 
-type Result = { position: number; horseId: string; horseName: string; score: number; won: boolean };
+type Result = { position: number; horseId: string; horseName: string; won: boolean };
 type Rate = { horseId: string; horseName: string; starts: number; wins: number; winRate: number };
 type LastRace = { raceDate: string | null; winnerName: string | null; totalPool: number; results: Result[] } | null;
 type TrackBoard = { trackId: string; trackName: string; lastRace: LastRace; horses: Rate[] };
-type Data = { generatedAt: string; tracks: TrackBoard[]; overall: Rate[] };
+type Data = { generatedAt: string; weekStart: string; weekEnd: string; tracks: TrackBoard[]; overall: Rate[] };
 
 const byRate = (a: Rate, b: Rate) =>
   b.winRate - a.winRate || b.wins - a.wins || a.horseName.localeCompare(b.horseName);
+
+function weekLabel(start: string, end: string) {
+  const fmt = (key: string) => new Date(`${key}T00:00:00.000Z`).toLocaleDateString(undefined, { timeZone: "UTC" });
+  return `${fmt(start)} – ${fmt(end)}`;
+}
 
 function RateTable({ rows, text }: { rows: Rate[]; text: Record<string, string> }) {
   if (rows.length === 0) return <p className="text-sm text-neutral-500">No runners.</p>;
@@ -49,10 +54,9 @@ function LastRace({ race, text }: { race: LastRace; text: Record<string, string>
       {race.results.length > 0 && (
         <div className="horse-results">
           {race.results.slice(0, 3).map((r) => (
-            <div key={r.horseId} className={`horse-result-row ${r.won ? "horse-winner" : ""}`}>
+            <div key={r.horseId} className={`horse-result-row horse-result-row-compact ${r.won ? "horse-winner" : ""}`}>
               <span className="tabular-nums">{r.position}</span>
               <span className="truncate">{r.horseName}</span>
-              <span className="text-right tabular-nums">{r.score}</span>
             </div>
           ))}
         </div>
@@ -89,7 +93,13 @@ export default function HorseLeaderboard() {
         <p className="mt-1 text-sm text-neutral-400">
           {text.horseLeaderboardIntro ?? "Last race on each track, win rates on that track, and win rates across every track."}
         </p>
-        {data && <p className="mt-1 text-xs text-neutral-500">Updated {new Date(data.generatedAt).toLocaleTimeString()}</p>}
+        {data && (
+          <div className="mt-1 text-xs text-neutral-500">
+            <p>{text.leaderboardWeek ?? "Ranking week"}: {weekLabel(data.weekStart, data.weekEnd)}</p>
+            <p>{text.horseWeekReset ?? "Records reset Sunday 00:00 UTC"}</p>
+            <p>Updated {new Date(data.generatedAt).toLocaleTimeString()}</p>
+          </div>
+        )}
       </div>
 
       {err && <p className="text-sm text-red-400">{err}</p>}
