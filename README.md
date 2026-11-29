@@ -47,3 +47,11 @@ Table rules: 6 decks, dealer stands on all 17s, blackjack pays 3:2, double on an
 The shoe is shuffled from the player's server seed, client seed and nonce (see `lib/blackjack-server.ts`), and only the
 first 52 cards are stored in `blackjack_rounds`. The browser never sees the shoe or the dealer's hole card until the hand ends.
 After pulling this update run `npm run db:push` to create the `blackjack_rounds` table.
+
+## Themes
+
+Players pick a theme from the **Theme** button in the header: Gold (black and gold, the default), Icy (light blue and white)
+or Chroma (the full colour spectrum on deep blue). The choice is remembered per browser in `localStorage`.
+
+All colours come from CSS variables in `app/globals.css`. Each theme is one `:root[data-theme="..."]` block, so adding a new
+theme means adding a block there and an entry in `lib/themes.ts`.

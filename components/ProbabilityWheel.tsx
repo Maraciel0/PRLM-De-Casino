@@ -90,33 +90,33 @@ export default function ProbabilityWheel() {
                 <div className="h-0 w-0 border-l-[12px] border-r-[12px] border-t-[24px] border-l-transparent border-r-transparent border-t-gold-bright drop-shadow-lg" />
               </div>
               <div
-                className="absolute inset-2 rounded-full border-[9px] border-[#9a7626] bg-[#12151d] p-1 shadow-[0_0_35px_rgba(0,0,0,.65)]"
+                className="absolute inset-2 rounded-full border-[9px] border-[var(--wheel-rim)] bg-[var(--wheel-bg)] p-1 shadow-[0_0_35px_rgb(var(--shade-rgb)/.65)]"
                 style={{ transform: `rotate(${rotation}deg)`, transition: spinning ? "transform 4.3s cubic-bezier(.08,.72,.12,1)" : "none" }}
               >
                 <svg viewBox="0 0 360 360" className="h-full w-full" role="img" aria-label="European-style number wheel with numbers zero to thirty-six">
-                  <circle cx="180" cy="180" r="165" fill="#9a7626" />
+                  <circle cx="180" cy="180" r="165" style={{ fill: "var(--wheel-rim)" }} />
                   {ORDER.map((number, index) => {
                     const step = 360 / ORDER.length;
                     const mid = -90 + (index + 0.5) * step;
                     const [tx, ty] = point(180, 180, 116, mid);
                     return (
                       <g key={number}>
-                        <path d={sectorPath(index)} fill={COLORS[colorOf(number) as keyof typeof COLORS]} stroke="#d0a84a" strokeWidth="1.2" />
+                        <path d={sectorPath(index)} fill={COLORS[colorOf(number) as keyof typeof COLORS]} style={{ stroke: "var(--wheel-edge)" }} strokeWidth="1.2" />
                         <text x={tx} y={ty} textAnchor="middle" dominantBaseline="middle" fill="#fff" fontSize="10" fontWeight="700" transform={`rotate(${mid + 90} ${tx} ${ty})`}>{number}</text>
                       </g>
                     );
                   })}
-                  <circle cx="180" cy="180" r="67" fill="#171b24" stroke="#d0a84a" strokeWidth="5" />
-                  <circle cx="180" cy="180" r="48" fill="#0b0e17" stroke="#7f6122" strokeWidth="2" />
-                  <circle cx="180" cy="180" r="9" fill="#e4b83f" />
-                  <path d="M180 132 L190 180 L180 228 L170 180 Z" fill="#d9a728" opacity=".7" />
+                  <circle cx="180" cy="180" r="67" style={{ fill: "var(--wheel-hub)", stroke: "var(--wheel-edge)" }} strokeWidth="5" />
+                  <circle cx="180" cy="180" r="48" style={{ fill: "var(--wheel-hub-2)", stroke: "var(--wheel-hub-line)" }} strokeWidth="2" />
+                  <circle cx="180" cy="180" r="9" style={{ fill: "var(--wheel-dot)" }} />
+                  <path d="M180 132 L190 180 L180 228 L170 180 Z" style={{ fill: "var(--wheel-needle)" }} opacity=".7" />
                 </svg>
               </div>
             </div>
           </div>
 
           <div className="space-y-3">
-            <div className="rounded-xl border border-[var(--color-line)] bg-[#090c13] p-4 text-center">
+            <div className="rounded-xl border border-[var(--color-line)] bg-[var(--inset-bg)] p-4 text-center">
               <p className="stat-label">Latest result</p>
               <div className={`mx-auto mt-2 flex h-20 w-20 items-center justify-center rounded-full border-2 text-4xl font-bold ${resultStyle}`}>
                 {result === null ? "—" : result}
@@ -167,7 +167,7 @@ export default function ProbabilityWheel() {
           {showStats && (
             <div className="max-h-32 overflow-y-auto rounded-lg border border-[var(--color-line)] p-2">
               <div className="grid grid-cols-6 gap-1">
-                {ORDER.map((n) => <div key={n} className="rounded bg-[#11151e] px-1 py-1 text-center text-xs text-neutral-300">{n}: {counts.get(n) ?? 0}</div>)}
+                {ORDER.map((n) => <div key={n} className="rounded bg-[var(--inset-bg-2)] px-1 py-1 text-center text-xs text-neutral-300">{n}: {counts.get(n) ?? 0}</div>)}
               </div>
             </div>
           )}

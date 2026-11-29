@@ -3,6 +3,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useSession } from "./Client";
 import UtcClock from "./UtcClock";
+import ThemeSwitcher from "./ThemeSwitcher";
 
 const svg = (children: ReactNode) => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
@@ -20,7 +21,7 @@ const icons = {
 function Brand({ name }: { name: string }) {
   return (
     <a href="/" className="flex items-center gap-2.5">
-      <span className="grid h-7 w-7 place-items-center rounded-full border border-gold bg-ink text-gold shadow-[0_0_14px_-2px_rgba(217,167,40,0.6)]">
+      <span className="grid h-7 w-7 place-items-center rounded-full border border-gold bg-ink text-gold shadow-[0_0_14px_-2px_rgb(var(--accent-rgb)/0.6)]">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.6L18.4 21 12 17.2 5.6 21l1.7-6.8L2 9.6 9 9z" /></svg>
       </span>
       <span className="font-[family-name:var(--font-display)] text-lg font-semibold uppercase tracking-[0.12em] text-gold-bright">{name}</span>
@@ -33,7 +34,7 @@ export default function Nav() {
   const path = usePathname() ?? "/";
   const brand = text.brand ?? "The Atlantic Casino";
 
-  if (loading) return <Brand name={brand} />;
+  if (loading) return <><Brand name={brand} /><ThemeSwitcher /></>;
 
   const links: { href: string; label: string; icon: ReactNode }[] = [
     { href: "/games", label: text.navGames ?? "Games", icon: icons.games },
@@ -63,12 +64,13 @@ export default function Nav() {
                 {l.icon}
                 <span className="hidden font-[family-name:var(--font-display)] text-xs font-medium uppercase tracking-[0.12em] sm:inline">{l.label}</span>
                 {active && (
-                  <span className="absolute inset-x-3 -bottom-[0.8rem] h-px bg-gradient-to-r from-transparent via-gold to-transparent shadow-[0_0_10px_1px_rgba(217,167,40,0.7)]" />
+                  <span className="absolute inset-x-3 -bottom-[0.8rem] h-px bg-gradient-to-r from-transparent via-gold to-transparent shadow-[0_0_10px_1px_rgb(var(--accent-rgb)/0.7)]" />
                 )}
               </a>
             );
           })}
         </nav>
+        <ThemeSwitcher />
         <UtcClock className="hidden lg:flex" />
       </div>
     </>

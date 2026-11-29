@@ -33,7 +33,7 @@ export default function UtcClock({ className = "" }: { className?: string }) {
       title={label}
       aria-label={label}
     >
-      <span className="h-1.5 w-1.5 rounded-full bg-gold shadow-[0_0_8px_1px_rgba(242,193,74,0.7)]" />
+      <span className="h-1.5 w-1.5 rounded-full bg-gold shadow-[0_0_8px_1px_rgb(var(--bright-rgb)/0.7)]" />
       <span>{time ?? "--:--:--"}</span>
       <span className="text-gold">UTC</span>
     </span>
