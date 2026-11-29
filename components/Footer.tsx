@@ -6,6 +6,7 @@ export default function Footer() {
       <div className="mx-auto flex max-w-[52rem] flex-wrap items-center gap-5 text-xs text-neutral-500">
         <a href="/odds" className="hover:text-gold-bright">Odds &amp; rules</a>
         <a href="/games" className="hover:text-gold-bright">Games</a>
+        <a href="/leaderboard" className="hover:text-gold-bright">Leaderboard</a>
         <div className="ml-auto"><UtcClock className="lg:hidden" /></div>
       </div>
     </footer>
