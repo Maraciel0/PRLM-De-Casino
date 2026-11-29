@@ -5,7 +5,7 @@ export const DEFAULT_TEXT: Record<string, string> = {
   brand: "The Atlatic Casino",
   navGames: "Games",
   navWallet: "Wallet",
-  navAbout: "About",
+  navInfo: "Info",
   navProfile: "Profile",
   navAdmin: "Admin",
   navSignIn: "Sign in",

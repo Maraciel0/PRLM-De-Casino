@@ -7,6 +7,7 @@ export default function Footer() {
         <a href="/odds" className="hover:text-gold-bright">Odds &amp; rules</a>
         <a href="/games" className="hover:text-gold-bright">Games</a>
         <a href="/leaderboard" className="hover:text-gold-bright">Leaderboard</a>
+        <a href="/about" className="hover:text-gold-bright">Support</a>
         <div className="ml-auto"><UtcClock className="lg:hidden" /></div>
       </div>
     </footer>

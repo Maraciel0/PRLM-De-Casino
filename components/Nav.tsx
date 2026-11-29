@@ -12,7 +12,7 @@ const svg = (children: ReactNode) => (
 const icons = {
   games: svg(<><rect x="3" y="3" width="18" height="18" rx="4" /><circle cx="8.5" cy="8.5" r="1" /><circle cx="15.5" cy="15.5" r="1" /><circle cx="12" cy="12" r="1" /></>),
   wallet: svg(<path d="M6 3h12l4 6-10 12L2 9z" />),
-  about: svg(<><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></>),
+  info: svg(<><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></>),
   profile: svg(<><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5" /><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.4 3.5 5.2" /></>),
   admin: svg(<><path d="M12 3v18M7 21h10M5 7h14" /><path d="M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z" /></>),
   signin: svg(<><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><path d="M10 17l5-5-5-5M15 12H3" /></>),
@@ -40,9 +40,9 @@ export default function Nav() {
   const links: { href: string; label: string; icon: ReactNode }[] = [
     { href: "/games", label: text.navGames ?? "Games", icon: icons.games },
     { href: "/wallet", label: text.navWallet ?? "Wallet", icon: icons.wallet },
-    { href: "/about", label: text.navAbout ?? "About", icon: icons.about },
     { href: "/leaderboard", label: text.navLeaderboard ?? "Leaderboard", icon: icons.leaderboard },
     ...(user ? [{ href: "/profile", label: text.navProfile ?? "Profile", icon: icons.profile }] : []),
+    { href: "/about", label: text.navInfo ?? "Info", icon: icons.info },
     ...(user?.role === "operator" ? [{ href: "/admin", label: text.navAdmin ?? "Admin", icon: icons.admin }] : []),
     ...(!user ? [{ href: "/login", label: text.navSignIn ?? "Sign in", icon: icons.signin }] : []),
   ];
