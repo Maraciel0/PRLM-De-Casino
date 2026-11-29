@@ -1,7 +1,7 @@
 # The House
 
 A Parlamentum-gold casino. Manual treasury, operator queues, dice with a live house edge,
-provably fair rolls, bankroll stop-loss.
+provably fair rolls, a daily horse race, bankroll stop-loss.
 
 ## Deploy
 
@@ -32,7 +32,7 @@ opening the tables. Default is 500 gold bankroll.
 
 ## Not built yet
 
-- Games live: dice, memory (three difficulty tiers), blackjack and European roulette. Coin flip is next.
+- Games live: dice, memory (three difficulty tiers), blackjack, European roulette and daily horse racing. Coin flip is next.
 - The link handshake is trust-based (no profile scrape). Add one in `link/verify` when volume justifies it.
 - Rate limiting is per-instance. Move to Upstash before you promote publicly.
 
@@ -69,3 +69,23 @@ theme means adding a block there and an entry in `lib/themes.ts`.
 The floating **Chat** button opens a public window on any page. Visitors can read along; signed-in players can post messages up to 280 characters, with a short per-player cooldown. The room clears at 00:00 UTC every day, and old messages are removed from the database on the next chat request.
 
 After pulling this update run `npm run db:push` (or `npm run db:migrate`) to create the `chat_messages` table.
+## Horse racing
+
+`/games/horses` runs one race each day at 17:00 UTC; the race lasts three minutes and betting for the next
+race opens at 19:00 UTC the evening before. The race uses the track assigned to that same UTC weekday.
+There are seven tracks and six runners on each, for 42 runners in total.
+
+A runner's score is `x + y + z + speed + Wonder1 + Wonder2`. `x`, `y` and `z` are the runner's
+stats for the chosen slope, surface and distance; `speed` is a separate stat. Operators set every value at
+`/admin/horses`, and the track decides which stats apply. `Wonder1` is half the gold staked on that runner,
+and `Wonder2` is 75 for the one hidden number picked at race start. Hidden numbers come from 11-17, 21-27,
+31-37, 41-47, 51-57 and 61-67. Those numbers and the stat table are operator-only and never appear on the
+public page.
+
+The house takes 10% of the total race pool. The remaining 90% is split between bettors on the winning
+runner in proportion to their share of that runner's pool. The minimum bet is 5 gold. The race page
+leaderboard shows the last result on each track, win rates on that track, and win rates across all runners.
+
+The operator test-race button runs a public dry run with fake stakes. It takes no bets, pays nothing and
+never changes the records. After pulling this update run `npm run db:push` (or `npm run db:migrate`) to create
+the horse tables.

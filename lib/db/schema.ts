@@ -1,5 +1,5 @@
 import {
-  pgTable, pgEnum, uuid, text, bigint, integer, timestamp, jsonb, boolean, index,
+  pgTable, pgEnum, uuid, text, bigint, integer, timestamp, jsonb, boolean, index, uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 export const role = pgEnum("role", ["player", "operator"]);
@@ -163,6 +163,86 @@ export const chatMessages = pgTable("chat_messages", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("chat_created_idx").on(t.createdAt)]);
 
+export const horseTracks = pgTable("horse_tracks", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  weekday: integer("weekday").notNull(),
+  slope: text("slope").notNull(),
+  surface: text("surface").notNull(),
+  distance: text("distance").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex("horse_tracks_weekday_key").on(t.weekday)]);
+
+export const horses = pgTable("horses", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  trackId: uuid("track_id").notNull().references(() => horseTracks.id, { onDelete: "cascade" }),
+  wonderId: integer("wonder_id").notNull(),
+  name: text("name").notNull(),
+  hilly: integer("hilly").notNull().default(0),
+  flat: integer("flat").notNull().default(0),
+  concrete: integer("concrete").notNull().default(0),
+  sandy: integer("sandy").notNull().default(0),
+  grassy: integer("grassy").notNull().default(0),
+  snowy: integer("snowy").notNull().default(0),
+  long: integer("long").notNull().default(0),
+  short: integer("short").notNull().default(0),
+  speed: integer("speed").notNull().default(0),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index("horses_track_idx").on(t.trackId),
+  uniqueIndex("horses_wonder_id_key").on(t.wonderId),
+]);
+
+export const horseRaces = pgTable("horse_races", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  raceDate: text("race_date"),
+  trackId: uuid("track_id").notNull().references(() => horseTracks.id),
+  isTest: boolean("is_test").notNull().default(false),
+  status: text("status").notNull().default("scheduled"),
+  wonderId: integer("wonder_id"),
+  serverSeed: text("server_seed").notNull(),
+  serverSeedHash: text("server_seed_hash").notNull(),
+  nonce: integer("nonce").notNull().default(0),
+  winnerHorseId: uuid("winner_horse_id").references(() => horses.id, { onDelete: "set null" }),
+  totalPool: bigint("total_pool", { mode: "number" }).notNull().default(0),
+  winningPool: bigint("winning_pool", { mode: "number" }).notNull().default(0),
+  houseCut: bigint("house_cut", { mode: "number" }).notNull().default(0),
+  startedAt: timestamp("started_at", { withTimezone: true }),
+  finishedAt: timestamp("finished_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex("horse_races_date_key").on(t.raceDate),
+  index("horse_races_track_idx").on(t.trackId, t.createdAt),
+]);
+
+export const horseBets = pgTable("horse_bets", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  raceId: uuid("race_id").notNull().references(() => horseRaces.id, { onDelete: "cascade" }),
+  horseId: uuid("horse_id").notNull().references(() => horses.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  amount: bigint("amount", { mode: "number" }).notNull(),
+  idempotencyKey: text("idempotency_key").notNull().unique(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index("horse_bets_race_idx").on(t.raceId),
+  index("horse_bets_user_idx").on(t.userId, t.createdAt),
+  index("horse_bets_horse_idx").on(t.raceId, t.horseId),
+]);
+
+export const horseResults = pgTable("horse_results", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  raceId: uuid("race_id").notNull().references(() => horseRaces.id, { onDelete: "cascade" }),
+  horseId: uuid("horse_id").notNull().references(() => horses.id, { onDelete: "cascade" }),
+  position: integer("position").notNull(),
+  baseScore: integer("base_score").notNull(),
+  wonder1: bigint("wonder1", { mode: "number" }).notNull().default(0),
+  wonder2: integer("wonder2").notNull().default(0),
+  score: bigint("score", { mode: "number" }).notNull(),
+  won: boolean("won").notNull().default(false),
+}, (t) => [
+  uniqueIndex("horse_results_race_horse_key").on(t.raceId, t.horseId),
+  index("horse_results_horse_idx").on(t.horseId),
+]);
 export const siteText = pgTable("site_text", {
   key: text("key").primaryKey(),
   value: text("value").notNull(),
