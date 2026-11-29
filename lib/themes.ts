@@ -4,7 +4,7 @@ export const THEME_KEY = "theme";
 export const THEMES = [
   { id: "gold", name: "Gold", blurb: "Black and gold", swatch: "linear-gradient(135deg, #07090f 0 46%, #d9a728 47% 100%)" },
   { id: "icy", name: "Icy", blurb: "Light blue and white", swatch: "linear-gradient(135deg, #ffffff 0 42%, #bfe3fa 43% 70%, #0a8ad0 71% 100%)" },
-  { id: "chroma", name: "Chroma", blurb: "Full spectrum", swatch: "conic-gradient(from 200deg, #34e5c4, #8be58d, #ffd470, #ffab5e, #1f8cff, #34e5c4)" },
+  { id: "chroma", name: "Chroma", blurb: "Dark grey with rainbow ribbons", swatch: "linear-gradient(135deg, #17181c 0 30%, transparent 30%), conic-gradient(from 200deg, #ff4d8d, #ffab5e, #ffd470, #8be58d, #34e5c4, #3b82f6, #8b5cf6, #ff4d8d)" },
   { id: "tropical", name: "Tropical Lux", blurb: "Turquoise, gold, marble and crimson", swatch: "linear-gradient(135deg, #050c0c 0 22%, #f4efe2 23% 29%, #26c9b0 30% 54%, #d8b56a 55% 78%, #c5273e 79% 100%)" },
   { id: "sunset", name: "Sunset", blurb: "Orange, pink and golden hour", swatch: "linear-gradient(135deg, #ff7a9c 0%, #ff9f68 48%, #ffd36b 100%)" },
   { id: "vip", name: "Onyx VIP", blurb: "Unlocked for operators and leaderboard leaders", swatch: "linear-gradient(135deg, #07080c 0 40%, #e8d3a0 41% 74%, #aeb8cc 75% 100%)" },
