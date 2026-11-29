@@ -10,7 +10,7 @@ import { THEME_BOOT } from "@/lib/themes";
 const oswald = Oswald({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-oswald", display: "swap" });
 const barlow = Barlow({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-barlow", display: "swap" });
 
-export const metadata: Metadata = { title: "The Seville Casino", description: "Parlamentum Player-Run Casino" };
+export const metadata: Metadata = { title: "Chroma Noir", description: "Parlamentum Player-Run Casino" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
