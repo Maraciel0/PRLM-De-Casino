@@ -11,6 +11,7 @@ import {
   type Difficulty,
 } from "@/lib/memory";
 import { getSettings } from "@/lib/settings";
+import { invalidateLeaderboards } from "@/lib/leaderboard";
 import { applyDelta } from "@/lib/wallet";
 import { route, json, fail } from "@/lib/http";
 import { limit } from "@/lib/rate-limit";
@@ -95,6 +96,7 @@ export const POST = route(async (req: Request, ctx: Ctx) => {
       return { round: row, balance: w?.b ?? 0 };
     });
 
+    invalidateLeaderboards();
     return json(result);
   }
 
@@ -161,6 +163,7 @@ export const POST = route(async (req: Request, ctx: Ctx) => {
       };
     });
 
+    invalidateLeaderboards();
     return json(out);
   }
 
