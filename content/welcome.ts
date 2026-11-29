@@ -1,6 +1,6 @@
 export const welcome = {
   eyebrow: "Parlamentum · gold only",
-  title: "The Atlantic Casino",
+  title: "Chroma Noir",
   intro:
     "A player-run casino. Deposit in-game gold, play dice, blackjack and roulette, withdraw whenever you like.",
   steps: [
