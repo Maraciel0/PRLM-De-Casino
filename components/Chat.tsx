@@ -1,0 +1,118 @@
+"use client";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { api, useSession } from "@/components/Client";
+
+type Message = { id: string; handle: string; role: "player" | "operator"; body: string; createdAt: string };
+type Data = { messages: Message[]; resetAt: string };
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const clock = (iso: string) => {
+  const d = new Date(iso);
+  return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+};
+const utcDay = () => new Date().toISOString().slice(0, 10);
+
+export default function Chat() {
+  const { user, loading, text } = useSession();
+  const [open, setOpen] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [draft, setDraft] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const day = useRef<string | null>(null);
+  const list = useRef<HTMLDivElement>(null);
+
+  const load = useCallback(async () => {
+    const today = utcDay();
+    if (day.current !== null && day.current !== today) setMessages([]);
+    day.current = today;
+    try {
+      const data = await api<Data>("/api/chat");
+      setMessages(data.messages);
+      setErr(null);
+    } catch (e) {
+      setErr((e as Error).message);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    void load();
+    const i = setInterval(() => void load(), 10_000);
+    return () => clearInterval(i);
+  }, [open, load]);
+
+  useEffect(() => {
+    if (open && list.current) list.current.scrollTop = list.current.scrollHeight;
+  }, [messages, open]);
+
+  async function send(e: FormEvent) {
+    e.preventDefault();
+    const body = draft.trim();
+    if (!body || busy) return;
+    setBusy(true);
+    setErr(null);
+    try {
+      const { message } = await api<{ message: Message }>("/api/chat", {
+        method: "POST",
+        body: JSON.stringify({ body }),
+      });
+      setMessages((m) => [...m, message].slice(-200));
+      setDraft("");
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!open) return (
+    <button className="chat-fab" onClick={() => setOpen(true)} aria-label={text.chatToggle ?? "Open chat"}>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M21 12a8 8 0 0 1-8 8H7l-4 3v-6.3A8 8 0 1 1 21 12z" />
+      </svg>
+      <span>{text.chatToggle ?? "Chat"}</span>
+    </button>
+  );
+
+  return (
+    <div className="chat-shell" role="dialog" aria-label={text.chatTitle ?? "Players' chat"}>
+      <div className="chat-head">
+        <div className="chat-head-text">
+          <p className="eyebrow">{text.chatReset ?? "Resets 00:00 UTC"}</p>
+          <h2 className="text-sm font-semibold">{text.chatTitle ?? "Players' chat"}</h2>
+        </div>
+        <button className="ghost px-2.5 py-1" onClick={() => setOpen(false)} aria-label="Close chat">×</button>
+      </div>
+      <div ref={list} className="chat-list" role="log" aria-live="polite">
+        {messages.length === 0 && <p className="chat-note">{text.chatEmpty ?? "No messages yet today."}</p>}
+        {messages.map((m) => (
+          <div key={m.id} className="chat-line">
+            <div className="chat-meta">
+              <span className="chat-handle">
+                {m.handle}
+                {m.role === "operator" && <span className="chat-badge">{text.chatOperator ?? "House"}</span>}
+              </span>
+              <span className="tabular-nums">{clock(m.createdAt)}</span>
+            </div>
+            <div className="chat-body">{m.body}</div>
+          </div>
+        ))}
+      </div>
+      {err && <p className="px-3 py-1 text-xs text-red-400">{err}</p>}
+      <form onSubmit={send} className="chat-form">
+        {loading || !user ? (
+          <a href="/login" className="chat-note">{text.chatSignIn ?? "Sign in to chat"}</a>
+        ) : (
+          <>
+            <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={280}
+              placeholder={text.chatPlaceholder ?? "Say something…"}
+              aria-label={text.chatPlaceholder ?? "Chat message"} />
+            <button disabled={busy || !draft.trim()}>{text.chatSend ?? "Send"}</button>
+          </>
+        )}
+      </form>
+    </div>
+  );
+}
