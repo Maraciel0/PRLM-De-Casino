@@ -62,7 +62,7 @@ theme means adding a block there and an entry in `lib/themes.ts`.
 
 ## Leaderboard
 
-`/leaderboard` is public and shows all-time player records across dice, memory, blackjack and roulette. It includes most gold wagered, most gold won, most winning rounds, biggest single win and most rounds played. Operator accounts are left out. Holding any #1 spot also unlocks the Onyx VIP theme.
+`/leaderboard` is public and shows player records across dice, memory, blackjack, roulette and horse betting for the current UTC week. It includes most gold wagered, most gold won, most winning rounds, biggest single win and most rounds played. Rankings reset at 00:00 UTC every Sunday. Operator accounts are left out. Holding any #1 spot also unlocks the Onyx VIP theme.
 
 ## Chat
 
@@ -85,6 +85,8 @@ public page.
 The house takes 10% of the total race pool. The remaining 90% is split between bettors on the winning
 runner in proportion to their share of that runner's pool. The minimum bet is 5 gold. The race page
 leaderboard shows the last result on each track, win rates on that track, and win rates across all runners.
+Horse records use the same weekly window as the player leaderboard and reset at 00:00 UTC every Sunday.
+Scores are private: public screens show the finishing order and the winner only.
 
 The operator test-race button runs a public dry run with fake stakes. It takes no bets, pays nothing and
 never changes the records. After pulling this update run `npm run db:push` (or `npm run db:migrate`) to create

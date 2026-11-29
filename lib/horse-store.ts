@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, lt, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, lt, ne, sql } from "drizzle-orm";
 import { db } from "./db";
 import { audit, horseBets, horseRaces, horseResults, horseTracks, horses, wallets } from "./db/schema";
 import { HttpError } from "./auth";
@@ -6,12 +6,14 @@ import { assertCanBet } from "./liability";
 import { formatAmount } from "./money";
 import { hashSeed, newSeed, rollFloat } from "./fair";
 import { applyDelta } from "./wallet";
+import { invalidateLeaderboards } from "./leaderboard";
 import {
   DEFAULT_HORSES, DEFAULT_TRACKS, HORSE_MIN_BET, WONDER_BONUS, WONDER_IDS,
   baseScore, dateKey, finalScore, houseCut, payoutFor, raceEnd, raceStart,
   scheduleAt, weekdayOf,
   type Distance, type Schedule, type Slope, type Surface,
 } from "./horse-rules";
+import { weekWindow, type WeekWindow } from "./week";
 
 type TrackRow = typeof horseTracks.$inferSelect;
 type HorseRow = typeof horses.$inferSelect;
@@ -212,6 +214,7 @@ async function settleRace(key: string, now: Date) {
     }
     await tx.update(horseRaces).set({ status: "finished", finishedAt: now }).where(eq(horseRaces.id, race.id));
   });
+  invalidateLeaderboards();
 }
 
 async function syncRaces(schedule: Schedule, now: Date) {
@@ -236,6 +239,11 @@ async function syncRaces(schedule: Schedule, now: Date) {
   if (schedule.targetDate !== today) await getOrCreateRace(schedule.targetDate);
 }
 
+/** Finalise overdue real races without needing the race page to be open. */
+export async function syncHorseRaces(now = new Date()) {
+  await syncRaces(scheduleAt(now), now);
+}
+
 export async function placeBet(userId: string, horseId: string, amount: number, idempotencyKey: string, now = new Date()) {
   await ensureHorseData();
   const schedule = scheduleAt(now);
@@ -250,7 +258,7 @@ export async function placeBet(userId: string, horseId: string, amount: number, 
   const race = await getOrCreateRace(schedule.targetDate);
   if (race.status !== "scheduled") throw new HttpError(409, "Betting is closed");
 
-  return db.transaction(async (tx) => {
+  const out = await db.transaction(async (tx) => {
     const [inserted] = await tx.insert(horseBets).values({
       raceId: race.id, horseId, userId, amount, idempotencyKey,
     }).onConflictDoNothing().returning();
@@ -263,6 +271,8 @@ export async function placeBet(userId: string, horseId: string, amount: number, 
     const [w] = await tx.select({ b: wallets.balance }).from(wallets).where(eq(wallets.userId, userId)).limit(1);
     return { bet: inserted, balance: w?.b ?? 0, duplicate: false };
   });
+  invalidateLeaderboards();
+  return out;
 }
 
 async function resultsFor(raceId: string, secrets = false) {
@@ -273,7 +283,7 @@ async function resultsFor(raceId: string, secrets = false) {
   }).from(horseResults).innerJoin(horses, eq(horses.id, horseResults.horseId))
     .where(eq(horseResults.raceId, raceId)).orderBy(asc(horseResults.position));
   return rows.map((r) => secrets ? { ...r, horseName: r.name } : {
-    position: r.position, horseId: r.horseId, horseName: r.name, score: r.score, won: r.won,
+    position: r.position, horseId: r.horseId, horseName: r.name, won: r.won,
   });
 }
 
@@ -285,9 +295,18 @@ function racePublic(r: RaceRow) {
   };
 }
 
-async function lastRaceFor(trackId: string) {
+async function lastRaceFor(trackId: string, window?: WeekWindow) {
+  const conditions = [
+    eq(horseRaces.trackId, trackId),
+    eq(horseRaces.isTest, false),
+    eq(horseRaces.status, "finished"),
+  ];
+  if (window) {
+    conditions.push(gte(horseRaces.raceDate, window.startKey));
+    conditions.push(lt(horseRaces.raceDate, window.endKey));
+  }
   const [race] = await db.select().from(horseRaces)
-    .where(and(eq(horseRaces.trackId, trackId), eq(horseRaces.isTest, false), eq(horseRaces.status, "finished")))
+    .where(and(...conditions))
     .orderBy(desc(horseRaces.raceDate)).limit(1);
   if (!race) return null;
   const results = await resultsFor(race.id);
@@ -365,6 +384,9 @@ export async function runTestRace(now = new Date()) {
 
 export async function getHorseLeaderboards() {
   await ensureHorseData();
+  const now = new Date();
+  await syncHorseRaces(now);
+  const window = weekWindow(now);
   const { trackRows, horseRows } = await configRows();
   const statRows = await db.select({
     horseId: horseResults.horseId,
@@ -372,7 +394,12 @@ export async function getHorseLeaderboards() {
     wins: sql<number>`coalesce(sum(case when ${horseResults.won} then 1 else 0 end), 0)::int`,
   }).from(horseResults)
     .innerJoin(horseRaces, eq(horseRaces.id, horseResults.raceId))
-    .where(and(eq(horseRaces.isTest, false), eq(horseRaces.status, "finished")))
+    .where(and(
+      eq(horseRaces.isTest, false),
+      eq(horseRaces.status, "finished"),
+      gte(horseRaces.raceDate, window.startKey),
+      lt(horseRaces.raceDate, window.endKey),
+    ))
     .groupBy(horseResults.horseId);
   const stats = new Map(statRows.map((r) => [r.horseId, r]));
 
@@ -393,13 +420,15 @@ export async function getHorseLeaderboards() {
   for (const track of trackRows) {
     tracks.push({
       trackId: track.id, trackName: track.name,
-      lastRace: await lastRaceFor(track.id),
+      lastRace: await lastRaceFor(track.id, window),
       horses: horseRows.filter((h) => h.trackId === track.id).map(rate),
     });
   }
 
   return {
     generatedAt: new Date().toISOString(),
+    weekStart: window.startKey,
+    weekEnd: window.endKey,
     tracks,
     overall: horseRows.map(rate).sort((a, b) => b.winRate - a.winRate || b.wins - a.wins || a.horseName.localeCompare(b.horseName)),
   };

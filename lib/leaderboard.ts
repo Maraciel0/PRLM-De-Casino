@@ -1,6 +1,10 @@
 import { db } from "./db";
-import { users, rounds, memoryRounds, blackjackRounds, rouletteRounds } from "./db/schema";
-import { and, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
+import {
+  users, rounds, memoryRounds, blackjackRounds, rouletteRounds,
+  horseBets, horseRaces, ledger,
+} from "./db/schema";
+import { weekWindow, type WeekWindow } from "./week";
+import { and, eq, gte, inArray, isNotNull, lt, ne, sql } from "drizzle-orm";
 import { DIFFICULTIES, type Difficulty } from "./memory";
 import { ensureBlackjackTable } from "./blackjack-server";
 import { ensureRouletteTable } from "./roulette-server";
@@ -8,6 +12,8 @@ import { ensureRouletteTable } from "./roulette-server";
 export type LeaderEntry = { rank: number; userId: string; handle: string; value: number; rounds: number };
 export type Leaderboards = {
   generatedAt: string;
+  weekStart: string;
+  weekEnd: string;
   boards: {
     wagered: LeaderEntry[];
     returned: LeaderEntry[];
@@ -30,7 +36,7 @@ function add(into: Totals, from: Totals) {
   into.best = Math.max(into.best, from.best);
 }
 
-async function dice(): Promise<Group[]> {
+async function dice(window: WeekWindow): Promise<Group[]> {
   const rows = await db.select({
     userId: rounds.userId,
     count: sql<number>`count(*)::int`,
@@ -38,14 +44,18 @@ async function dice(): Promise<Group[]> {
     returned: sql<number>`coalesce(sum(${rounds.payout}), 0)::bigint`,
     wins: sql<number>`coalesce(sum(case when ${rounds.won} then 1 else 0 end), 0)::int`,
     best: sql<number>`coalesce(max(${rounds.payout}), 0)::bigint`,
-  }).from(rounds).where(eq(rounds.game, "dice")).groupBy(rounds.userId);
+  }).from(rounds).where(and(
+    eq(rounds.game, "dice"),
+    gte(rounds.createdAt, window.start),
+    lt(rounds.createdAt, window.end),
+  )).groupBy(rounds.userId);
   return rows.map((r) => ({ userId: r.userId, totals: {
     wagered: Number(r.wagered), returned: Number(r.returned), wins: Number(r.wins),
     rounds: Number(r.count), best: Number(r.best),
   } }));
 }
 
-async function memory(): Promise<Group[]> {
+async function memory(window: WeekWindow): Promise<Group[]> {
   const rows = await db.select({
     userId: memoryRounds.userId,
     difficulty: memoryRounds.difficulty,
@@ -53,7 +63,11 @@ async function memory(): Promise<Group[]> {
     returned: sql<number>`coalesce(sum(${memoryRounds.payout}), 0)::bigint`,
     wins: sql<number>`coalesce(sum(case when ${memoryRounds.status} = 'won' then 1 else 0 end), 0)::int`,
     best: sql<number>`coalesce(max(${memoryRounds.payout}), 0)::bigint`,
-  }).from(memoryRounds).where(inArray(memoryRounds.status, ["won", "lost"]))
+  }).from(memoryRounds).where(and(
+    inArray(memoryRounds.status, ["won", "lost"]),
+    gte(memoryRounds.createdAt, window.start),
+    lt(memoryRounds.createdAt, window.end),
+  ))
     .groupBy(memoryRounds.userId, memoryRounds.difficulty);
   return rows.map((r) => {
     const cfg = DIFFICULTIES[r.difficulty as Difficulty] ?? DIFFICULTIES.normal;
@@ -65,7 +79,7 @@ async function memory(): Promise<Group[]> {
   });
 }
 
-async function blackjack(): Promise<Group[]> {
+async function blackjack(window: WeekWindow): Promise<Group[]> {
   const rows = await db.select({
     userId: blackjackRounds.userId,
     count: sql<number>`count(*)::int`,
@@ -73,14 +87,18 @@ async function blackjack(): Promise<Group[]> {
     returned: sql<number>`coalesce(sum(${blackjackRounds.payout}), 0)::bigint`,
     wins: sql<number>`coalesce(sum(case when ${blackjackRounds.result} in ('blackjack', 'win') then 1 else 0 end), 0)::int`,
     best: sql<number>`coalesce(max(${blackjackRounds.payout}), 0)::bigint`,
-  }).from(blackjackRounds).where(eq(blackjackRounds.status, "settled")).groupBy(blackjackRounds.userId);
+  }).from(blackjackRounds).where(and(
+    eq(blackjackRounds.status, "settled"),
+    gte(blackjackRounds.createdAt, window.start),
+    lt(blackjackRounds.createdAt, window.end),
+  )).groupBy(blackjackRounds.userId);
   return rows.map((r) => ({ userId: r.userId, totals: {
     wagered: Number(r.wagered), returned: Number(r.returned), wins: Number(r.wins),
     rounds: Number(r.count), best: Number(r.best),
   } }));
 }
 
-async function roulette(): Promise<Group[]> {
+async function roulette(window: WeekWindow): Promise<Group[]> {
   const rows = await db.select({
     userId: rouletteRounds.userId,
     count: sql<number>`count(*)::int`,
@@ -88,11 +106,56 @@ async function roulette(): Promise<Group[]> {
     returned: sql<number>`coalesce(sum(${rouletteRounds.payout}), 0)::bigint`,
     wins: sql<number>`coalesce(sum(case when ${rouletteRounds.won} then 1 else 0 end), 0)::int`,
     best: sql<number>`coalesce(max(${rouletteRounds.payout}), 0)::bigint`,
-  }).from(rouletteRounds).groupBy(rouletteRounds.userId);
+  }).from(rouletteRounds).where(and(
+    gte(rouletteRounds.createdAt, window.start),
+    lt(rouletteRounds.createdAt, window.end),
+  )).groupBy(rouletteRounds.userId);
   return rows.map((r) => ({ userId: r.userId, totals: {
     wagered: Number(r.wagered), returned: Number(r.returned), wins: Number(r.wins),
     rounds: Number(r.count), best: Number(r.best),
   } }));
+}
+
+async function horses(window: WeekWindow): Promise<Group[]> {
+  const betRows = await db.select({
+    userId: horseBets.userId,
+    count: sql<number>`count(*)::int`,
+    wagered: sql<number>`coalesce(sum(${horseBets.amount}), 0)::bigint`,
+  }).from(horseBets)
+    .innerJoin(horseRaces, eq(horseRaces.id, horseBets.raceId))
+    .where(and(
+      eq(horseRaces.isTest, false),
+      gte(horseRaces.raceDate, window.startKey),
+      lt(horseRaces.raceDate, window.endKey),
+    ))
+    .groupBy(horseBets.userId);
+
+  const winRows = await db.select({
+    userId: ledger.userId,
+    count: sql<number>`count(*)::int`,
+    returned: sql<number>`coalesce(sum(${ledger.delta}), 0)::bigint`,
+    best: sql<number>`coalesce(max(${ledger.delta}), 0)::bigint`,
+  }).from(ledger)
+    .innerJoin(horseRaces, sql`${horseRaces.id}::text = ${ledger.ref}`)
+    .where(and(
+      eq(ledger.kind, "horse_win"),
+      eq(horseRaces.isTest, false),
+      gte(horseRaces.raceDate, window.startKey),
+      lt(horseRaces.raceDate, window.endKey),
+    ))
+    .groupBy(ledger.userId);
+
+  const wins = new Map(winRows.map((r) => [r.userId, r]));
+  return betRows.map((r) => {
+    const w = wins.get(r.userId);
+    return { userId: r.userId, totals: {
+      wagered: Number(r.wagered),
+      returned: Number(w?.returned ?? 0),
+      wins: Number(w?.count ?? 0),
+      rounds: Number(r.count),
+      best: Number(w?.best ?? 0),
+    } };
+  });
 }
 
 const BOARD_SIZE = 10;
@@ -129,6 +192,16 @@ export function buildLeaderboards(groups: Group[][], players: { id: string; hand
   };
 }
 
+/** Settle overdue horse races so winnings are in the same weekly snapshot as other games. */
+async function syncHorses() {
+  try {
+    const { syncHorseRaces } = await import("./horse-store");
+    await syncHorseRaces();
+  } catch (e) {
+    console.error("leaderboard: horse settlement unavailable", e);
+  }
+}
+
 /** One game failing (for example a table that has not been created yet) must not take the whole board down. */
 async function settle(name: string, load: () => Promise<Group[]>): Promise<Group[]> {
   try {
@@ -142,39 +215,53 @@ async function settle(name: string, load: () => Promise<Group[]>): Promise<Group
 async function compute(): Promise<Leaderboards> {
   // Create the blackjack and roulette tables if nobody has opened those games yet.
   await Promise.all([ensureBlackjackTable().catch(() => {}), ensureRouletteTable().catch(() => {})]);
+  const window = weekWindow();
 
-  const [diceRows, memoryRows, bjRows, rouletteRows, players] = await Promise.all([
-    settle("dice", dice), settle("memory", memory), settle("blackjack", blackjack), settle("roulette", roulette),
+  const [diceRows, memoryRows, bjRows, rouletteRows, horseRows, players] = await Promise.all([
+    settle("dice", () => dice(window)), settle("memory", () => memory(window)),
+    settle("blackjack", () => blackjack(window)), settle("roulette", () => roulette(window)),
+    settle("horses", () => horses(window)),
     db.select({ id: users.id, handle: users.handle }).from(users)
       .where(and(ne(users.role, "operator"), isNotNull(users.handle))),
   ]);
 
   return {
     generatedAt: new Date().toISOString(),
-    boards: buildLeaderboards([diceRows, memoryRows, bjRows, rouletteRows], players),
+    weekStart: window.startKey,
+    weekEnd: window.endKey,
+    boards: buildLeaderboards([diceRows, memoryRows, bjRows, rouletteRows, horseRows], players),
   };
 }
 
 // The boards are expensive (several full-table aggregates) and are also needed on every session
 // check to decide who unlocks the VIP theme, so share one result for a short time.
 const CACHE_MS = 30_000;
-let cache: { at: number; data: Leaderboards } | null = null;
-let inflight: Promise<Leaderboards> | null = null;
+let cache: { at: number; week: string; data: Leaderboards } | null = null;
+let inflight: { week: string; promise: Promise<Leaderboards> } | null = null;
+let generation = 0;
 
 /** Drop the cached snapshot after a game settles so the next read reflects the new round. */
 export function invalidateLeaderboards() {
   cache = null;
+  generation++;
 }
 
-/** All-time player records across finished dice, memory, blackjack and roulette rounds. */
+/** Weekly player records: Sunday 00:00 UTC through the next Sunday 00:00 UTC. */
 export async function getLeaderboards(maxAgeMs = CACHE_MS): Promise<Leaderboards> {
-  if (cache && Date.now() - cache.at < maxAgeMs) return cache.data;
-  if (!inflight) {
-    inflight = compute()
-      .then((data) => { cache = { at: Date.now(), data }; return data; })
-      .finally(() => { inflight = null; });
+  const week = weekWindow().startKey;
+  if (cache && cache.week === week && Date.now() - cache.at < maxAgeMs) return cache.data;
+  await syncHorses();
+  if (!inflight || inflight.week !== week) {
+    const snapshotWeek = week;
+    const snapshotGeneration = generation;
+    const promise = compute().then((data) => {
+      if (snapshotGeneration === generation) cache = { at: Date.now(), week: snapshotWeek, data };
+      return data;
+    });
+    inflight = { week: snapshotWeek, promise };
+    void promise.finally(() => { if (inflight?.promise === promise) inflight = null; });
   }
-  return inflight;
+  return inflight.promise;
 }
 
 /** Player IDs sitting at rank 1 on any leaderboard. Used to unlock the VIP theme. */

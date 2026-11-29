@@ -7,7 +7,7 @@ type Entry = { rank: number; userId: string; handle: string; value: number; roun
 type Boards = {
   wagered: Entry[]; returned: Entry[]; wins: Entry[]; best: Entry[]; rounds: Entry[];
 };
-type Data = { generatedAt: string; boards: Boards };
+type Data = { generatedAt: string; weekStart: string; weekEnd: string; boards: Boards };
 
 const CARDS: { key: keyof Boards; title: string; textKey: string; kind: "gold" | "count" }[] = [
   { key: "wagered", title: "Most gold wagered", textKey: "leaderboardWagered", kind: "gold" },
@@ -57,8 +57,13 @@ export default function Page() {
         <p className="eyebrow">{text.memoryEyebrow ?? "Parlamentum"}</p>
         <h1 className="text-2xl font-semibold">{text.leaderboardTitle ?? "Leaderboard"}</h1>
         <p className="mt-1 text-sm text-neutral-400">
-          {text.leaderboardIntro ?? "All-time records across every table, for players only."}
+          {text.leaderboardIntro ?? "Records across every table for the current UTC week."}
         </p>
+        {data && (
+          <p className="mt-1 text-xs text-neutral-500">
+            {text.leaderboardWeek ?? "Ranking week"}: {new Date(`${data.weekStart}T00:00:00.000Z`).toLocaleDateString(undefined, { timeZone: "UTC" })} – {new Date(`${data.weekEnd}T00:00:00.000Z`).toLocaleDateString(undefined, { timeZone: "UTC" })} · {text.leaderboardWeekReset ?? "Resets Sunday 00:00 UTC"}
+          </p>
+        )}
         <p className="mt-1 text-xs text-neutral-500">
           {data ? `Updated ${new Date(data.generatedAt).toLocaleTimeString()}` : ""}
         </p>
