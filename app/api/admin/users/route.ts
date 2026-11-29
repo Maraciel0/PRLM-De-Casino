@@ -3,6 +3,7 @@ import { users, wallets, ledger } from "@/lib/db/schema";
 import { asc, desc, eq, ilike, sql } from "drizzle-orm";
 import { requireOperator } from "@/lib/auth";
 import { route, json } from "@/lib/http";
+import { getHouseProfitByUser } from "@/lib/user-profit";
 
 export const dynamic = "force-dynamic";
 const PAGE_SIZE = 25;
@@ -28,7 +29,7 @@ export const GET = route(async (req: Request) => {
     : sort === "active" ? [sql`${lastActive} desc nulls last`]
     : [desc(users.createdAt)];
 
-  const [rows, [matching], [summary]] = await Promise.all([
+  const [rows, [matching], [summary], profitByUser] = await Promise.all([
     db.select({
       id: users.id,
       handle: users.handle,
@@ -49,10 +50,12 @@ export const GET = route(async (req: Request) => {
       linked: sql<number>`count(${users.linkedAt})::int`,
       held: sql<number>`coalesce(sum(${wallets.balance}), 0)::float8`,
     }).from(users).leftJoin(wallets, eq(wallets.userId, users.id)),
+
+    getHouseProfitByUser(),
   ]);
 
   return json({
-    rows: rows.map((r) => ({ ...r, balance: r.balance ?? 0 })),
+    rows: rows.map((r) => ({ ...r, balance: r.balance ?? 0, houseProfit: profitByUser.get(r.id) ?? 0 })),
     page,
     pageSize: PAGE_SIZE,
     matching: matching?.n ?? 0,
