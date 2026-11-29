@@ -2,7 +2,9 @@
 import { useEffect, useState } from "react";
 import { api, useSession } from "./Client";
 import { formatAmount } from "@/lib/money";
-import { DISTANCES, MODIFIERS, SLOPES, SURFACES, WEEKDAYS, WONDER_IDS } from "@/lib/horse-rules";
+import {
+  DISTANCES, MODIFIER_MAX, MODIFIER_MIN, MODIFIER_STEP, SLOPES, SURFACES, WEEKDAYS, WONDER_IDS,
+} from "@/lib/horse-rules";
 
 type Track = {
   id: string; name: string; weekday: number;
@@ -156,6 +158,7 @@ export default function HorseAdmin() {
                   <input type="number" value={h.speed} min={0} max={1000} onChange={(e) => updateHorse(h.id, { speed: Number(e.target.value) })} aria-label="Speed" />
                   {STAT_KEYS.map((k: StatKey) => (
                     <input key={k} type="number" value={h[k]}
+                      min={MODIFIER_MIN} max={MODIFIER_MAX} step={MODIFIER_STEP}
                       onChange={(e) => updateHorse(h.id, { [k]: Number(e.target.value) } as Partial<Horse>)}
                       aria-label={k} />
                   ))}
