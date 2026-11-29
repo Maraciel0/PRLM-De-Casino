@@ -21,6 +21,7 @@ export default function Chat() {
   const [err, setErr] = useState<string | null>(null);
   const day = useRef<string | null>(null);
   const list = useRef<HTMLDivElement>(null);
+  const lastMessageId = useRef<string | null>(null);
 
   const load = useCallback(async () => {
     const today = utcDay();
@@ -43,7 +44,21 @@ export default function Chat() {
   }, [open, load]);
 
   useEffect(() => {
-    if (open && list.current) list.current.scrollTop = list.current.scrollHeight;
+    if (!open) {
+      lastMessageId.current = null;
+      return;
+    }
+    const el = list.current;
+    const newest = messages[messages.length - 1];
+    if (!el || !newest) return;
+
+    // Follow new messages when the player is already at the bottom, but don't yank
+    // them away from older messages they are reading. Opening the chat always starts at the bottom.
+    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    if (lastMessageId.current === null || lastMessageId.current !== newest.id || nearBottom) {
+      el.scrollTop = el.scrollHeight;
+    }
+    lastMessageId.current = newest.id;
   }, [messages, open]);
 
   async function send(e: FormEvent) {

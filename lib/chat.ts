@@ -66,8 +66,10 @@ export async function getChatMessages() {
     .where(gte(chatMessages.createdAt, utcDayStart(now)))
     .orderBy(desc(chatMessages.createdAt), desc(chatMessages.id))
     .limit(200);
+  // Fetch the newest 200 first so the limit is correct, then return oldest-to-newest
+  // so the chat reads top-to-bottom with the latest message at the bottom.
   return {
-    messages: rows.map((r) => ({ ...r, handle: r.handle ?? "Player" })) as ChatMessage[],
+    messages: rows.map((r) => ({ ...r, handle: r.handle ?? "Player" })).reverse() as ChatMessage[],
     resetAt: nextUtcReset(now).toISOString(),
   };
 }

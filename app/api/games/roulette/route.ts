@@ -5,6 +5,7 @@ import { getUser, requireUser, assertCsrf, HttpError } from "@/lib/auth";
 import { rouletteSpinInput } from "@/lib/validation";
 import { assertCanBet } from "@/lib/liability";
 import { getSettings } from "@/lib/settings";
+import { invalidateLeaderboards } from "@/lib/leaderboard";
 import { applyDelta } from "@/lib/wallet";
 import { formatAmount } from "@/lib/money";
 import { route, json, fail } from "@/lib/http";
@@ -86,5 +87,6 @@ export const POST = route(async (req: Request) => {
     return { round: { ...publicView(row), balance: w?.b ?? 0 }, balance: w?.b ?? 0 };
   });
 
+  invalidateLeaderboards();
   return json(out);
 });

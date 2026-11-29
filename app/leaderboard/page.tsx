@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api, useSession } from "@/components/Client";
 import { formatAmount } from "@/lib/money";
 
@@ -21,10 +21,35 @@ export default function Page() {
   const { text } = useSession();
   const [data, setData] = useState<Data | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const busy = useRef(false);
+
+  const load = useCallback(async () => {
+    if (busy.current) return;
+    busy.current = true;
+    try {
+      const next = await api<Data>("/api/leaderboard");
+      setData(next);
+      setErr(null);
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      busy.current = false;
+    }
+  }, []);
 
   useEffect(() => {
-    api<Data>("/api/leaderboard").then(setData).catch((e) => setErr((e as Error).message));
-  }, []);
+    void load();
+    const timer = setInterval(() => void load(), 10_000);
+    const onFocus = () => void load();
+    const onVisible = () => { if (document.visibilityState === "visible") void load(); };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [load]);
 
   return (
     <div className="space-y-4">
@@ -33,6 +58,9 @@ export default function Page() {
         <h1 className="text-2xl font-semibold">{text.leaderboardTitle ?? "Leaderboard"}</h1>
         <p className="mt-1 text-sm text-neutral-400">
           {text.leaderboardIntro ?? "All-time records across every table, for players only."}
+        </p>
+        <p className="mt-1 text-xs text-neutral-500">
+          {data ? `Updated ${new Date(data.generatedAt).toLocaleTimeString()}` : ""}
         </p>
       </div>
 

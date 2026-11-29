@@ -161,9 +161,14 @@ const CACHE_MS = 30_000;
 let cache: { at: number; data: Leaderboards } | null = null;
 let inflight: Promise<Leaderboards> | null = null;
 
+/** Drop the cached snapshot after a game settles so the next read reflects the new round. */
+export function invalidateLeaderboards() {
+  cache = null;
+}
+
 /** All-time player records across finished dice, memory, blackjack and roulette rounds. */
-export async function getLeaderboards(): Promise<Leaderboards> {
-  if (cache && Date.now() - cache.at < CACHE_MS) return cache.data;
+export async function getLeaderboards(maxAgeMs = CACHE_MS): Promise<Leaderboards> {
+  if (cache && Date.now() - cache.at < maxAgeMs) return cache.data;
   if (!inflight) {
     inflight = compute()
       .then((data) => { cache = { at: Date.now(), data }; return data; })
