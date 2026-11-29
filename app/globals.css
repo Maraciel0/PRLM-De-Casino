@@ -604,6 +604,8 @@
   border-radius: 9999px; padding: 0.65rem 1rem;
   background: var(--btn-bg); color: var(--btn-text);
   box-shadow: 0 12px 34px -12px rgb(var(--accent-rgb) / 0.85);
+  font-family: var(--font-body); font-size: 0.9rem; font-weight: 700;
+  letter-spacing: 0.04em; text-transform: uppercase;
 }
 .chat-shell {
   position: fixed; right: 1rem; bottom: 1rem; z-index: 55;
@@ -645,7 +647,7 @@
 }
 .chat-form input { flex: 1; min-width: 0; }
 .chat-form button { padding: 0.55rem 0.8rem; }
-.chat-note { font-size: 0.72rem; color: var(--muted-2); }
+.chat-note { font-family: var(--font-body); font-size: 0.78rem; font-weight: 600; color: var(--muted); }
 
 /* ---------- Memory game ---------- */
 .mtable {

@@ -60,11 +60,11 @@ export default function Nav() {
                 href={l.href}
                 aria-current={active ? "page" : undefined}
                 className={`relative flex items-center gap-2 rounded-lg px-3 py-2 transition-colors ${
-                  active ? "text-gold-bright" : "text-neutral-400 hover:text-gold-bright"
+                  active ? "text-gold-bright" : "text-neutral-300 hover:text-gold-bright"
                 }`}
               >
                 {l.icon}
-                <span className="hidden font-[family-name:var(--font-display)] text-xs font-medium uppercase tracking-[0.12em] sm:inline">{l.label}</span>
+                <span className="hidden font-[family-name:var(--font-body)] text-[0.78rem] font-semibold uppercase tracking-[0.06em] sm:inline">{l.label}</span>
                 {active && (
                   <span className="absolute inset-x-3 -bottom-[0.8rem] h-px bg-gradient-to-r from-transparent via-gold to-transparent shadow-[0_0_10px_1px_rgb(var(--accent-rgb)/0.7)]" />
                 )}
