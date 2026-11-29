@@ -33,7 +33,7 @@ function Brand({ name }: { name: string }) {
 export default function Nav() {
   const { user, loading, text } = useSession();
   const path = usePathname() ?? "/";
-  const brand = text.brand ?? "The Atlantic Casino";
+  const brand = text.brand ?? "Chroma Noir";
 
   if (loading) return <><Brand name={brand} /><ThemeSwitcher /></>;
 

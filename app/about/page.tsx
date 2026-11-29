@@ -3,7 +3,7 @@ import { useSession } from "@/components/Client";
 import RichText from "@/components/RichText";
 
 const fallback = [
-  "The Atlantic Casino is a player-run casino built around in-game gold.",
+  "Chroma Noir is a player-run casino built around in-game gold.",
   "",
   "---",
   "",

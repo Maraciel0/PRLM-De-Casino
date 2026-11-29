@@ -12,7 +12,7 @@ export const DEFAULT_TEXT: Record<string, string> = {
   navLeaderboard: "Leaderboard",
 
   eyebrow: "Parlamentum · gold only",
-  title: "The Atlantic Casino",
+  title: "Chroma Noir",
   intro: "A player-run casino. Deposit in-game gold, play dice, blackjack and roulette, withdraw whenever you like.",
   ctaLabel: "Get started",
   ctaHref: "/login",
@@ -32,7 +32,7 @@ export const DEFAULT_TEXT: Record<string, string> = {
   aboutBody: [
     "# About the house",
     "",
-    "The Atlantic Casino is a player-run casino built around in-game gold. Deposit with your verification code, play dice, memory, blackjack and roulette, then withdraw whenever you like.",
+    "Chroma Noir is a player-run casino built around in-game gold. Deposit with your verification code, play dice, memory, blackjack and roulette, then withdraw whenever you like.",
     "",
     "---",
     "",
