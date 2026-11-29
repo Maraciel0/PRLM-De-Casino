@@ -87,7 +87,10 @@ export const horseBetInput = z.object({
   idempotencyKey: z.string().uuid(),
 });
 
-const modifier = z.number().int().refine((v) => (MODIFIERS as readonly number[]).includes(v), "Bad modifier");
+const modifier = z.number().int().refine(
+  (v) => (MODIFIERS as readonly number[]).includes(v),
+  "Modifier must be a multiple of 5 from -15 to 15",
+);
 
 export const horseConfigInput = z.object({
   tracks: z.array(z.object({
