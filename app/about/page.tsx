@@ -18,7 +18,7 @@ export default function Page() {
   return (
     <div className="space-y-4">
       <div className="card">
-        <p className="eyebrow">About</p>
+        <p className="eyebrow">Info</p>
         <h1 className="mt-2 text-2xl font-semibold">{text.aboutTitle ?? "About the house"}</h1>
         <RichText text={text.aboutBody ?? fallback} className="mt-4 text-sm" />
         {user?.role === "operator" && (

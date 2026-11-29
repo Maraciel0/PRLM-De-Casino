@@ -21,7 +21,7 @@ export default function Page() {
         The key on the left is where the text appears. Edit the box, then Save all.
       </p>
       <p className="text-sm text-neutral-500">
-        Keys starting with <code>about</code> appear on the public About page.
+        Keys starting with <code>about</code> appear on the public Info page.
       </p>
       <p className="text-sm text-neutral-500">
         In <code>aboutBody</code>, use blank lines for paragraphs, <code># Heading</code> for headers, <code>- item</code> for bullets, <code>---</code> for a divider, and <code>**bold**</code> or <code>[text](https://...)</code> for links.
