@@ -1,3 +1,4 @@
+successfully downloaded text file (SHA: acc5a4e63b4c2e92e575c5745aa2ec0d1161b47b)
 @import "tailwindcss";
 
 /* Palette sampled from the Parlamentum UI: near-black ink, dark panels, gold accents. */
@@ -188,7 +189,7 @@
   transition-duration: 900ms;
 }
 .mcard.small { width: 13%; height: 34%; }
-.mcard.arc-card { width: 8%; height: 16%; }
+.mcard.arc-card { width: 9%; height: 23%; perspective: none; }
 .mfloat {
   position: absolute;
   width: 18%;
