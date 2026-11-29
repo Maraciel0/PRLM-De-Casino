@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, lt, ne, sql } from "drizzle-orm";
 import { db } from "./db";
 import { audit, horseBets, horseRaces, horseResults, horseTracks, horses, wallets } from "./db/schema";
 import { HttpError } from "./auth";
@@ -217,6 +217,22 @@ async function settleRace(key: string, now: Date) {
 async function syncRaces(schedule: Schedule, now: Date) {
   const today = dateKey(now);
   await getOrCreateRace(today);
+
+  // A quiet site must not strand yesterday
+'
+s race.
+
+  const overdue = await db.select({ raceDate: horseRaces.raceDate, status: horseRaces.status })
+    .from(horseRaces)
+    .where(and(eq(horseRaces.isTest, false), ne(horseRaces.status, "finished"), lt(horseRaces.raceDate, today)))
+    .orderBy(asc(horseRaces.raceDate));
+  for (const row of overdue) {
+    const key = row.raceDate;
+    if (!key) continue;
+    if (row.status === "scheduled") await resolveRace(key, now);
+    await settleRace(key, now);
+  }
+
   if (now >= raceStart(today)) await resolveRace(today, now);
   if (now >= raceEnd(today)) await settleRace(today, now);
   if (schedule.targetDate !== today) await getOrCreateRace(schedule.targetDate);
