@@ -89,17 +89,29 @@ export default function Dice() {
 
   useEffect(() => {
     let alive = true;
+    const errors: string[] = [];
     setCfgLoading(true);
     setCfgErr(null);
-    api<{ table: Row[]; minBet: number; number: NumberCfg }>("/api/games/dice")
-      .then((d) => {
+
+    const loadTable = api<{ table: Row[]; minBet: number }>("/api/games/dice")
+      .then((d) => { if (alive) { setTable(d.table); setMinBet(d.minBet); } })
+      .catch((e) => { if (alive) errors.push(`Over / Under: ${readError(e)}`); });
+
+    const loadNumber = api<NumberCfg>("/api/dice-number")
+      .then((d) => { if (alive) setNumberCfg(d); })
+      .catch((e) => {
         if (!alive) return;
-        setTable(d.table);
-        setMinBet(d.minBet);
-        setNumberCfg(d.number ?? null);
-      })
-      .catch((e) => { if (alive) setCfgErr(readError(e)); })
-      .finally(() => { if (alive) setCfgLoading(false); });
+        const message = readError(e);
+        errors.push(message === "Not found"
+          ? "Pick a number: endpoint not deployed yet"
+          : `Pick a number: ${message}`);
+      });
+
+    Promise.all([loadTable, loadNumber]).finally(() => {
+      if (!alive) return;
+      if (errors.length) setCfgErr(errors.join(" · "));
+      setCfgLoading(false);
+    });
     return () => { alive = false; };
   }, [cfgTick]);
 
@@ -131,7 +143,7 @@ export default function Dice() {
       if (mode === "pick") {
         const chosen = pick;
         const r = await api<{ round: { number: number; won: boolean; payout: number }; balance: number }>(
-          "/api/games/dice/number",
+          "/api/dice-number",
           {
             method: "POST",
             body: JSON.stringify({ bet, pick: chosen, idempotencyKey: crypto.randomUUID() }),

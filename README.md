@@ -67,6 +67,10 @@ the face you chose; **Over / Under** is the original percentile game. Both use t
 roll (`lib/fair.ts`) and the same server-held seed, so the animated die always reflects the settled
 result. Payouts and max bets come from `houseEdgeBps` and `maxWin` in `lib/dice.ts`.
 
+The number game lives in its own route, `app/api/dice-number/route.ts`, so it does not need changes to
+the bracket-named catch-all route and needs no database migration. The Over / Under game keeps using
+`GET /api/games/dice` and `POST /api/games/dice/roll` as before.
+
 ## Leaderboard
 
 `/leaderboard` is public and shows player records across dice, memory, blackjack, roulette and horse betting for the current UTC week. It includes most gold wagered, most gold won, most winning rounds, biggest single win and most rounds played. Rankings reset at 00:00 UTC every Sunday. Operator accounts are left out. Holding any #1 spot also unlocks the Onyx VIP theme.
