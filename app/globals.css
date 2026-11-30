@@ -1175,3 +1175,50 @@ kbd {
 :root:not([data-theme="chroma"]) :where(tbody tr) {
   border-top: 1px solid rgb(var(--bright-rgb) / 0.08);
 }
+
+/* ===== PR fixes (paste at the very bottom of globals.css) ===== */
+
+/* Deco font available to every theme, not just VIP */
+:root { --font-deco: var(--font-marcellus), Georgia, "Times New Roman", serif; }
+
+/* Header and chat sit above the background artwork */
+:root:not([data-theme="chroma"]) header { z-index: 40; }
+
+/* Chat: floating window on the right again (the deco rule had made it
+   part of the page, which pushed it left and stretched the page) */
+:root:not([data-theme="chroma"]) .chat-shell { position: fixed; z-index: 50; }
+
+/* Chat window and messages: same distinct colors in every theme */
+.chat-shell {
+  background: #10151f !important;
+  color: #f4f7fb !important;
+  border: 1px solid rgb(255 255 255 / 0.3) !important;
+  box-shadow: 0 10px 40px rgb(0 0 0 / 0.55);
+}
+.chat-line {
+  background: #1b2536 !important;
+  color: #f4f7fb !important;
+  border: 1px solid rgb(255 255 255 / 0.16) !important;
+}
+/* Turn off the deco pattern overlay on chat so the colors stay clean */
+.chat-shell::after,
+.chat-line::after { display: none !important; }
+
+/* Text boxes and dropdowns: clearly visible in every theme */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  background-color: #0c1018 !important;
+  color: #f4f7fb !important;
+  border: 1px solid #8fa0bf !important;
+}
+input::placeholder,
+textarea::placeholder { color: #9aa7bd; opacity: 1; }
+select option { background: #0c1018; color: #f4f7fb; }
+
+/* Theme swatch: ring was being clipped, draw it inside instead */
+.swatch[data-deco="true"] {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.28),
+    inset 0 0 0 2px rgb(var(--bright-rgb) / 0.35);
+}
