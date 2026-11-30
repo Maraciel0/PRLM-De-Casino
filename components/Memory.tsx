@@ -120,7 +120,7 @@ function place(layout: Layout, slot: number) {
 }
 
 export default function Memory() {
-  const { text } = useSession();
+  const { text, loading, balance: sessionBalance } = useSession();
   const [diff, setDiff] = useState<Difficulty>("normal");
   const cfg = CFG[diff];
 
@@ -152,7 +152,10 @@ export default function Memory() {
   const [starting, setStarting] = useState(false);
   const [pairsFound, setPairsFound] = useState(0);
   const [payout, setPayout] = useState(0);
+  const [balance, setBalance] = useState(0);
   const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => { if (!loading) setBalance(sessionBalance); }, [loading, sessionBalance]);
 
   function swapStep() {
     const next = shuffleSlots(slotsRef.current, cards, cfg.swaps);
@@ -171,6 +174,7 @@ export default function Memory() {
     try {
       const r = await api<{
         round: { id: string; deck: number[]; guessesLeft: number; backs: number[] };
+        balance: number;
       }>("/api/games/memory/start", { method: "POST", body: JSON.stringify({ difficulty: diff }) });
 
       setRoundId(r.round.id);
@@ -189,6 +193,7 @@ export default function Memory() {
       setRound((n) => n + 1);
       setPairsFound(0);
       setPayout(0);
+      setBalance(r.balance);
       setStarting(false);
       setPhase("preview");
 
@@ -250,6 +255,7 @@ export default function Memory() {
       setGuessesLeft(r.guessesLeft);
       setPairsFound(r.pairsFound);
       setPayout(r.payout);
+      setBalance(r.balance);
       if (r.matched) {
         setRevealed((p) => new Set([...p, a, b]));
         setPending([]);
@@ -287,12 +293,18 @@ export default function Memory() {
   return (
     <div className="space-y-4">
       <div className="card space-y-4">
-        <div className="flex items-baseline justify-between gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="eyebrow">{text.memoryEyebrow ?? "Parlamentum"}</p>
             <h1 className="text-2xl font-semibold">{text.memoryTitle ?? "Memory"}</h1>
           </div>
-          <span className="pill">{formatAmount(cfg.cost * 10_000)} gold</span>
+          <div className="flex items-center gap-3">
+            <div className="stat text-right">
+              <p className="stat-label">{text.memoryBalance ?? "Balance"}</p>
+              <p className="stat-value gold">{formatAmount(balance)}</p>
+            </div>
+            <span className="pill">{formatAmount(cfg.cost * 10_000)} gold</span>
+          </div>
         </div>
         {text.memoryIntro && <p className="text-sm text-neutral-400">{text.memoryIntro}</p>}
 
