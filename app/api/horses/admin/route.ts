@@ -1,5 +1,5 @@
 import { assertCsrf, requireOperator } from "@/lib/auth";
-import { getAdminConfig, runTestRace, saveHorseConfig } from "@/lib/horse-store";
+import { clearTestRaces, getAdminConfig, runTestRace, saveHorseConfig } from "@/lib/horse-store";
 import { horseConfigInput } from "@/lib/validation";
 import { route, json, fail } from "@/lib/http";
 import { limit } from "@/lib/rate-limit";
@@ -25,4 +25,11 @@ export const POST = route(async (req: Request) => {
   if (body.action !== "test") return fail(400, "Unknown action");
   if (!limit(`horse-test:${op.id}`, 5, 60_000)) return fail(429, "Slow down");
   return json(await runTestRace(), 201);
+});
+
+export const DELETE = route(async (req: Request) => {
+  await assertCsrf(req);
+  const op = await requireOperator();
+  if (!limit(`horse-test:${op.id}`, 5, 60_000)) return fail(429, "Slow down");
+  return json(await clearTestRaces(op.id));
 });
