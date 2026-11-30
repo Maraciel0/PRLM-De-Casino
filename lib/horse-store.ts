@@ -382,6 +382,23 @@ export async function runTestRace(now = new Date()) {
   };
 }
 
+/** Remove demo races so the public view is not stuck on an old test result. */
+export async function clearTestRaces(operatorId: string) {
+  await ensureHorseData();
+  const removed = await db.delete(horseRaces)
+    .where(eq(horseRaces.isTest, true))
+    .returning({ id: horseRaces.id });
+  if (removed.length > 0) {
+    await db.insert(audit).values({
+      operatorId,
+      action: "horse.test.clear",
+      target: "horse_races",
+      detail: { cleared: removed.length },
+    });
+  }
+  return { cleared: removed.length };
+}
+
 export async function getHorseLeaderboards() {
   await ensureHorseData();
   const now = new Date();

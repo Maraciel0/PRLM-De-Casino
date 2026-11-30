@@ -160,6 +160,26 @@ export default function HorseRacing() {
     }
   }
 
+  async function clearTest() {
+    if (!user || user.role !== "operator" || busy) return;
+    setBusy(true);
+    setErr(null);
+    try {
+      await api("/api/horses/admin", { method: "DELETE" });
+      if (view === "test") {
+        setView(null);
+        setAnimStart(null);
+        setProgress(0);
+      }
+      seenTest.current = null;
+      await load();
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="space-y-4">
       <section className="card space-y-4">
@@ -251,10 +271,19 @@ export default function HorseRacing() {
       <section className="card space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-semibold">{text.horseMyBets ?? "Your bets"}</h2>
-          {data.testRace && view !== "test" && (
-            <button className="ghost text-xs" onClick={() => { setView("test"); setAnimStart(Date.now()); setProgress(0); }}>
-              {text.horseWatchTest ?? "Watch test race"}
-            </button>
+          {data.testRace && (
+            <div className="flex items-center gap-2">
+              {view !== "test" && (
+                <button className="ghost text-xs" onClick={() => { setView("test"); setAnimStart(Date.now()); setProgress(0); }}>
+                  {text.horseWatchTest ?? "Watch test race"}
+                </button>
+              )}
+              {user?.role === "operator" && (
+                <button className="ghost text-xs" onClick={clearTest} disabled={busy}>
+                  {busy ? "Clearing..." : (text.horseClearTest ?? "Clear test race")}
+                </button>
+              )}
+            </div>
           )}
         </div>
         {data.myBets.length === 0 ? (
