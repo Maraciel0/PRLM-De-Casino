@@ -60,6 +60,13 @@ All colours come from CSS variables in `app/globals.css`. Each theme is one `:ro
 theme means adding a block there and an entry in `lib/themes.ts`.
 
 
+## Dice
+
+`/games/dice` has two modes. **Pick a number** rolls a real six-sided die and pays when it lands on
+the face you chose; **Over / Under** is the original percentile game. Both use the same provably fair
+roll (`lib/fair.ts`) and the same server-held seed, so the animated die always reflects the settled
+result. Payouts and max bets come from `houseEdgeBps` and `maxWin` in `lib/dice.ts`.
+
 ## Leaderboard
 
 `/leaderboard` is public and shows player records across dice, memory, blackjack, roulette and horse betting for the current UTC week. It includes most gold wagered, most gold won, most winning rounds, biggest single win and most rounds played. Rankings reset at 00:00 UTC every Sunday. Operator accounts are left out. Holding any #1 spot also unlocks the Onyx VIP theme.
