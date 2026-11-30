@@ -92,3 +92,10 @@ Scores are private: public screens show the finishing order and the winner only.
 The operator test-race button runs a public dry run with fake stakes. It takes no bets, pays nothing and
 never changes the records. After pulling this update run `npm run db:push` (or `npm run db:migrate`) to create
 the horse tables.
+
+## Leaderboard: showing operators
+
+By default operator accounts are not ranked. An operator can turn on **Show operators on the leaderboard** from the
+Leaderboard page; it applies to everyone, operators are marked "House", and the VIP theme is still decided among
+players only. The switch is stored as `flag:leaderboardShowOperators` in `site_text` (see `lib/flags.ts`), so it needs no
+migration and never appears in the public page text.

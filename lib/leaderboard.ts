@@ -4,16 +4,25 @@ import {
   horseBets, horseRaces, ledger,
 } from "./db/schema";
 import { weekWindow, type WeekWindow } from "./week";
-import { and, eq, gte, inArray, isNotNull, lt, ne, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNotNull, lt, sql } from "drizzle-orm";
 import { DIFFICULTIES, type Difficulty } from "./memory";
 import { ensureBlackjackTable } from "./blackjack-server";
 import { ensureRouletteTable } from "./roulette-server";
+import { getFlag, LEADERBOARD_SHOW_OPERATORS } from "./flags";
 
-export type LeaderEntry = { rank: number; userId: string; handle: string; value: number; rounds: number };
+export type LeaderEntry = { rank: number; userId: string; handle: string; value: number; rounds: number; isOperator?: boolean };
 export type Leaderboards = {
   generatedAt: string;
   weekStart: string;
   weekEnd: string;
+  /** Games whose numbers could not be loaded this time, so a silent gap is visible. */
+  warnings?: string[];
+  /** True when the operators have chosen to list operator accounts on the boards. */
+  operatorsShown?: boolean;
+  /** Rank-1 players, ignoring operators, for the VIP theme. Internal: stripped before the API answers. */
+  vipWinnerIds?: string[];
+  /** Who is (and isn't) in the numbers. Operators and accounts without a handle are never ranked. */
+  activity?: { ranked: number; excluded: number; rounds: number };
   boards: {
     wagered: LeaderEntry[];
     returned: LeaderEntry[];
@@ -161,7 +170,10 @@ async function horses(window: WeekWindow): Promise<Group[]> {
 const BOARD_SIZE = 10;
 
 /** Pure: turns per-game totals into the five ranked boards. Operators and handle-less users are excluded by the caller. */
-export function buildLeaderboards(groups: Group[][], players: { id: string; handle: string | null }[]): Leaderboards["boards"] {
+export function buildLeaderboards(
+  groups: Group[][],
+  players: { id: string; handle: string | null; role?: string }[],
+): Leaderboards["boards"] {
   const totals = new Map<string, Totals>();
   for (const group of groups) {
     for (const row of group) {
@@ -172,16 +184,20 @@ export function buildLeaderboards(groups: Group[][], players: { id: string; hand
   }
 
   const handles = new Map(players.filter((p) => p.handle).map((p) => [p.id, p.handle as string]));
+  const operators = new Set(players.filter((p) => p.role === "operator").map((p) => p.id));
   const rows = [...totals.entries()]
     .filter(([id]) => handles.has(id))
-    .map(([id, t]) => ({ userId: id, handle: handles.get(id) as string, ...t }));
+    .map(([id, t]) => ({ userId: id, handle: handles.get(id) as string, isOperator: operators.has(id), ...t }));
 
   const board = (metric: keyof Totals, limit = BOARD_SIZE): LeaderEntry[] =>
     rows
       .filter((r) => r[metric] > 0)
       .sort((a, b) => b[metric] - a[metric] || a.handle.localeCompare(b.handle))
       .slice(0, limit)
-      .map((r, i) => ({ rank: i + 1, userId: r.userId, handle: r.handle, value: r[metric], rounds: r.rounds }));
+      .map((r, i) => ({
+        rank: i + 1, userId: r.userId, handle: r.handle, value: r[metric], rounds: r.rounds,
+        ...(r.isOperator ? { isOperator: true } : {}),
+      }));
 
   return {
     wagered: board("wagered"),
@@ -190,6 +206,42 @@ export function buildLeaderboards(groups: Group[][], players: { id: string; hand
     best: board("best"),
     rounds: board("rounds"),
   };
+}
+
+/**
+ * Pure: the boards to show, plus who unlocks the VIP theme.
+ * Operators are listed only when the house has switched that on. Either way the VIP theme is decided
+ * among players alone, so an operator sitting at #1 can never take it away from the best player.
+ */
+export function buildBoardSet(
+  groups: Group[][],
+  everyone: { id: string; handle: string | null; role?: string }[],
+  showOperators: boolean,
+): { boards: Leaderboards["boards"]; vipWinnerIds: string[]; rankedIds: Set<string> } {
+  const playersOnly = everyone.filter((p) => p.role !== "operator");
+  const ranked = showOperators ? everyone : playersOnly;
+  const boards = buildLeaderboards(groups, ranked);
+  const playerBoards = showOperators ? buildLeaderboards(groups, playersOnly) : boards;
+  return {
+    boards,
+    vipWinnerIds: Object.values(playerBoards).map((b) => b[0]?.userId).filter(Boolean) as string[],
+    // Accounts without a handle are never listed, so they must never count as ranked either.
+    rankedIds: new Set(ranked.filter((p) => p.handle).map((p) => p.id)),
+  };
+}
+
+/** Pure: how many players are in the numbers, how many were active but can't be ranked, and how many rounds count. */
+export function summarizeActivity(groups: Group[][], rankable: Set<string>): { ranked: number; excluded: number; rounds: number } {
+  const active = new Set<string>();
+  let rounds = 0;
+  for (const group of groups) {
+    for (const row of group) {
+      active.add(row.userId);
+      if (rankable.has(row.userId)) rounds += row.totals.rounds;
+    }
+  }
+  const ranked = [...active].filter((id) => rankable.has(id)).length;
+  return { ranked, excluded: active.size - ranked, rounds };
 }
 
 /** Settle overdue horse races so winnings are in the same weekly snapshot as other games. */
@@ -203,11 +255,12 @@ async function syncHorses() {
 }
 
 /** One game failing (for example a table that has not been created yet) must not take the whole board down. */
-async function settle(name: string, load: () => Promise<Group[]>): Promise<Group[]> {
+async function settle(name: string, load: () => Promise<Group[]>, warnings: string[]): Promise<Group[]> {
   try {
     return await load();
   } catch (e) {
     console.error(`leaderboard: ${name} unavailable`, e);
+    warnings.push(name);
     return [];
   }
 }
@@ -216,20 +269,29 @@ async function compute(): Promise<Leaderboards> {
   // Create the blackjack and roulette tables if nobody has opened those games yet.
   await Promise.all([ensureBlackjackTable().catch(() => {}), ensureRouletteTable().catch(() => {})]);
   const window = weekWindow();
+  const warnings: string[] = [];
 
-  const [diceRows, memoryRows, bjRows, rouletteRows, horseRows, players] = await Promise.all([
-    settle("dice", () => dice(window)), settle("memory", () => memory(window)),
-    settle("blackjack", () => blackjack(window)), settle("roulette", () => roulette(window)),
-    settle("horses", () => horses(window)),
-    db.select({ id: users.id, handle: users.handle }).from(users)
-      .where(and(ne(users.role, "operator"), isNotNull(users.handle))),
+  const [diceRows, memoryRows, bjRows, rouletteRows, horseRows, everyone, showOperators] = await Promise.all([
+    settle("dice", () => dice(window), warnings), settle("memory", () => memory(window), warnings),
+    settle("blackjack", () => blackjack(window), warnings), settle("roulette", () => roulette(window), warnings),
+    settle("horses", () => horses(window), warnings),
+    db.select({ id: users.id, handle: users.handle, role: users.role }).from(users)
+      .where(isNotNull(users.handle)),
+    getFlag(LEADERBOARD_SHOW_OPERATORS),
   ]);
+
+  const groups = [diceRows, memoryRows, bjRows, rouletteRows, horseRows];
+  const set = buildBoardSet(groups, everyone, showOperators);
 
   return {
     generatedAt: new Date().toISOString(),
     weekStart: window.startKey,
     weekEnd: window.endKey,
-    boards: buildLeaderboards([diceRows, memoryRows, bjRows, rouletteRows, horseRows], players),
+    warnings,
+    operatorsShown: showOperators,
+    vipWinnerIds: set.vipWinnerIds,
+    activity: summarizeActivity(groups, set.rankedIds),
+    boards: set.boards,
   };
 }
 
@@ -243,6 +305,7 @@ let generation = 0;
 /** Drop the cached snapshot after a game settles so the next read reflects the new round. */
 export function invalidateLeaderboards() {
   cache = null;
+  inflight = null; // a calculation already running started before this round, so don't let new readers join it
   generation++;
 }
 
@@ -259,7 +322,10 @@ export async function getLeaderboards(maxAgeMs = CACHE_MS): Promise<Leaderboards
       return data;
     });
     inflight = { week: snapshotWeek, promise };
-    void promise.finally(() => { if (inflight?.promise === promise) inflight = null; });
+    // Clear the slot whether the calculation worked or not. (.finally() would re-throw a failure
+    // into a promise nobody is watching, which Node reports as an unhandled rejection.)
+    const clear = () => { if (inflight?.promise === promise) inflight = null; };
+    void promise.then(clear, clear);
   }
   return inflight.promise;
 }
@@ -268,7 +334,7 @@ export async function getLeaderboards(maxAgeMs = CACHE_MS): Promise<Leaderboards
 export async function getLeaderboardWinnerIds(): Promise<Set<string>> {
   try {
     const data = await getLeaderboards();
-    return new Set(Object.values(data.boards).map((board) => board[0]?.userId).filter(Boolean) as string[]);
+    return new Set(data.vipWinnerIds ?? []);
   } catch (e) {
     // A leaderboard problem must never break sign-in or the session check.
     console.error("leaderboard winners", e);
