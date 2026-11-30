@@ -26,8 +26,12 @@ export default function Dice() {
   }, []);
 
   const row = table.find((r) => r.chanceBps === chance);
+  let betUnits = 0;
+  try { betUnits = parseAmount(bet); } catch { betUnits = 0; }
+  const betOk = betUnits > 0 && (!row || betUnits <= row.maxBet);
 
   async function roll() {
+    if (busy || !betOk) return;
     setBusy(true);
     setErr(null);
     try {
@@ -71,7 +75,7 @@ export default function Dice() {
             Pays <strong>{formatAmount(row.multiplierBps)}×</strong> · max bet {formatAmount(row.maxBet)} · min {formatAmount(minBet)}
           </p>
         )}
-        <button className="mt-3" disabled={busy || !bet || (row && parseAmount(bet) > row.maxBet)} onClick={roll}>
+        <button className="mt-3" disabled={busy || !betOk} onClick={roll}>
           {busy ? "…" : text.diceRoll ?? "Roll"}
         </button>
         {err && <p className="mt-2 text-sm text-red-400">{err}</p>}

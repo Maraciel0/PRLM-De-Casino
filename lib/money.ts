@@ -1,10 +1,12 @@
 export const SCALE = 10_000;
 
+/** Accepts "1", "1.", ".5" and "1.25"; a bare "." is not an amount. */
 export function parseAmount(v: string): number {
   const s = String(v).trim();
-  if (!/^\d{1,9}(\.\d{1,4})?$/.test(s)) throw new Error("Invalid amount");
-  const [w, f = ""] = s.split(".");
-  return Number(w) * SCALE + Number(f.padEnd(4, "0"));
+  if (!/^(?:\d{1,9}(?:\.\d{0,4})?|\.\d{1,4})$/.test(s)) throw new Error("Invalid amount");
+  const [rawWhole = "0", fraction = ""] = s.split(".");
+  const whole = rawWhole || "0";
+  return Number(whole) * SCALE + Number(fraction.padEnd(4, "0"));
 }
 
 export function formatAmount(units: number): string {
