@@ -6,7 +6,7 @@ import { formatAmount, parseAmount } from "@/lib/money";
 type Row = { chanceBps: number; multiplierBps: number; maxBet: number };
 
 export default function Dice() {
-  const { text } = useSession();
+  const { text, loading, balance: sessionBalance } = useSession();
   const [table, setTable] = useState<Row[]>([]);
   const [minBet, setMinBet] = useState(0);
   const [chance, setChance] = useState(5000);
@@ -15,6 +15,9 @@ export default function Dice() {
   const [log, setLog] = useState<string[]>([]);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [balance, setBalance] = useState(0);
+
+  useEffect(() => { if (!loading) setBalance(sessionBalance); }, [loading, sessionBalance]);
 
   useEffect(() => {
     api<{ table: Row[]; minBet: number }>("/api/games/dice")
@@ -35,10 +38,11 @@ export default function Dice() {
     setBusy(true);
     setErr(null);
     try {
-      const r = await api<{ round: { rollBps: number; won: boolean; payout: number } }>("/api/games/dice/roll", {
+      const r = await api<{ round: { rollBps: number; won: boolean; payout: number }; balance: number }>("/api/games/dice/roll", {
         method: "POST",
         body: JSON.stringify({ bet, chanceBps: chance, direction: dir, idempotencyKey: crypto.randomUUID() }),
       });
+      setBalance(r.balance);
       setLog((l) =>
         [
           `${(r.round.rollBps / 100).toFixed(2)} — ${r.round.won ? `WIN +${formatAmount(r.round.payout)}` : "LOSS"}`,
@@ -55,7 +59,13 @@ export default function Dice() {
   return (
     <div className="space-y-4">
       <div className="card">
-        <h1 className="text-lg font-semibold">{text.diceTitle ?? "Dice"}</h1>
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="text-lg font-semibold">{text.diceTitle ?? "Dice"}</h1>
+          <div className="stat text-right">
+            <p className="stat-label">Balance</p>
+            <p className="stat-value gold">{formatAmount(balance)}</p>
+          </div>
+        </div>
         <div className="mt-4 grid gap-2 sm:grid-cols-3">
           <select value={chance} onChange={(e) => setChance(Number(e.target.value))}>
             {table.map((r) => (
