@@ -280,19 +280,6 @@
   --wheel-dot: #c5273e;
   --wheel-needle: #ffe1a3;
 }
-:root[data-theme="tropical"] body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.3;
-  background:
-    repeating-linear-gradient(118deg, transparent 0 38px, rgb(255 255 255 / 0.045) 39px 40px, transparent 41px 96px),
-    repeating-linear-gradient(67deg, transparent 0 62px, rgb(216 181 106 / 0.035) 63px 64px, transparent 65px 140px);
-}
-:root[data-theme="tropical"] main,
-:root[data-theme="tropical"] footer { position: relative; z-index: 1; }
 :root[data-theme="tropical"] header::after {
   background: linear-gradient(90deg, transparent, #26c9b0 24%, #ffe1a3 50%, #c5273e 76%, transparent);
   opacity: 0.9;
@@ -430,6 +417,90 @@
   box-shadow: 0 0 40px -22px rgb(232 211 160 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.04);
 }
 :root[data-theme="vip"] button.ghost:hover:not(:disabled) { background: #1c2029; }
+
+/* ==========================================================================
+   Art Deco. Every theme except Chroma gets deco type, a repeating pattern
+   behind the page (public/themes/deco-*.svg), a sunburst from the top edge,
+   and framed cards, rules and buttons. Per-theme knobs:
+     --font-heading       headline face (h1 and the brand)
+     --deco-line          ornament colour, as "r g b"
+     --deco-ray           sunburst colour, as "r g b"
+     --deco-layers        the background pattern (one or more layers)
+     --deco-opacity       how strongly the pattern shows
+   ========================================================================== */
+:root:not([data-theme="chroma"]) {
+  --font-display: var(--font-josefin), "Century Gothic", "Avenir Next", sans-serif;
+  --font-heading: var(--font-limelight), var(--font-display);
+  --deco-line: 242 193 74;
+  --deco-ray: 217 167 40;
+  --deco-layers: url(/themes/deco-gold.svg) 0 0 / 88px auto repeat;
+  --deco-opacity: 0.13;
+  --deco-ray-opacity: 0.07;
+}
+:root[data-theme="icy"] {
+  --font-heading: var(--font-poiret), var(--font-display);
+  --deco-line: 10 138 208;
+  --deco-ray: 10 138 208;
+  --deco-layers: url(/themes/deco-icy.svg) 0 0 / 72px auto repeat;
+  --deco-opacity: 0.26;
+  --deco-ray-opacity: 0.06;
+}
+:root[data-theme="tropical"] {
+  --font-heading: var(--font-federo), var(--font-display);
+  --deco-line: 216 181 106;
+  --deco-ray: 38 201 176;
+  /* marble veins over emerald fan scales */
+  --deco-layers:
+    repeating-linear-gradient(118deg, transparent 0 38px, rgb(255 255 255 / 0.12) 39px 40px, transparent 41px 96px),
+    repeating-linear-gradient(67deg, transparent 0 62px, rgb(216 181 106 / 0.1) 63px 64px, transparent 65px 140px),
+    url(/themes/deco-tropical.svg) 0 0 / 88px auto repeat;
+  --deco-opacity: 0.24;
+  --deco-ray-opacity: 0.08;
+}
+:root[data-theme="sunset"] {
+  --font-heading: var(--font-fascinate), var(--font-display);
+  --deco-line: 255 180 92;
+  --deco-ray: 255 211 107;
+  --deco-layers: url(/themes/deco-sunset.svg) 0 0 / 128px auto repeat;
+  --deco-opacity: 0.2;
+  --deco-ray-opacity: 0.08;
+}
+:root[data-theme="vip"] {
+  --font-heading: var(--font-italiana), var(--font-display);
+  --deco-line: 232 211 160;
+  --deco-ray: 232 211 160;
+  --deco-layers: url(/themes/deco-vip.svg) 0 0 / 96px auto repeat;
+  --deco-opacity: 0.12;
+  --deco-ray-opacity: 0.06;
+}
+
+/* The pattern: strongest at the left and right edges, softer behind the content column. */
+:root:not([data-theme="chroma"]) body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--deco-opacity);
+  background: var(--deco-layers);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.45) 30%, rgb(0 0 0 / 0.3) 50%, rgb(0 0 0 / 0.45) 70%, #000 100%);
+  mask-image: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.45) 30%, rgb(0 0 0 / 0.3) 50%, rgb(0 0 0 / 0.45) 70%, #000 100%);
+}
+/* The sunburst: fine rays fanning down from the top centre. */
+:root:not([data-theme="chroma"]) body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: repeating-conic-gradient(from 0deg at 50% -4%,
+    transparent 0deg 2.2deg, rgb(var(--deco-ray) / var(--deco-ray-opacity)) 2.2deg 3deg);
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 0%, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 80%);
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 0%, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 80%);
+}
+:root:not([data-theme="chroma"]) main,
+:root:not([data-theme="chroma"]) footer { position: relative; z-index: 1; }
+
 @layer base {
   :root {
     --font-display: var(--font-oswald), "Arial Narrow", Impact, sans-serif;
@@ -1110,4 +1181,157 @@ kbd {
 }
 @media (prefers-reduced-motion: reduce) {
   .die-cube { transition: none !important; }
+}
+
+
+/* ==========================================================================
+   Art Deco components (every theme except Chroma). Kept in the components
+   layer so Tailwind utilities on an element still win.
+   ========================================================================== */
+@layer components {
+  :root:not([data-theme="chroma"]) { scrollbar-color: rgb(var(--deco-line) / 0.45) transparent; }
+
+  :root:not([data-theme="chroma"]) h1 {
+    font-family: var(--font-heading);
+    font-weight: 400;
+    letter-spacing: 0.07em;
+    line-height: 1.1;
+    font-synthesis-weight: none;
+  }
+  :root:not([data-theme="chroma"]) h2,
+  :root:not([data-theme="chroma"]) h3 { letter-spacing: 0.12em; }
+
+  /* Brand: the star sits in a diamond with a double ring. */
+  :root:not([data-theme="chroma"]) .brand-mark {
+    border-radius: 0.2rem;
+    transform: rotate(45deg) scale(0.86);
+    box-shadow: 0 0 0 2px var(--color-ink), 0 0 0 3px rgb(var(--deco-line) / 0.65), 0 0 16px -2px rgb(var(--accent-rgb) / 0.6);
+  }
+  :root:not([data-theme="chroma"]) .brand-star { transform: rotate(-45deg); }
+  :root:not([data-theme="chroma"]) .brand-name {
+    margin-left: 0.25rem;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    letter-spacing: 0.16em;
+    font-synthesis-weight: none;
+  }
+  @media (max-width: 640px) {
+    /* Deco faces run wider than Oswald; keep the header no wider than before on phones. */
+    :root:not([data-theme="chroma"]) .brand-name { margin-left: 0; font-size: 0.85rem; letter-spacing: 0.06em; }
+  }
+
+  /* Header: a second hairline under the border and a fan medallion in the middle. */
+  :root:not([data-theme="chroma"]) header {
+    box-shadow: 0 4px 0 -3px rgb(var(--deco-line) / 0.3);
+  }
+  :root:not([data-theme="chroma"]) header::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -9px;
+    width: 64px;
+    height: 13px;
+    transform: translateX(-50%);
+    pointer-events: none;
+    background: var(--color-gold);
+    -webkit-mask: url(/themes/deco-fan.svg) center / contain no-repeat;
+    mask: url(/themes/deco-fan.svg) center / contain no-repeat;
+  }
+
+  /* Footer: the same fan rising out of the top rule. */
+  :root:not([data-theme="chroma"]) footer::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -21px;
+    width: 120px;
+    height: 24px;
+    transform: translateX(-50%);
+    pointer-events: none;
+    background: var(--color-gold);
+    opacity: 0.85;
+    -webkit-mask: url(/themes/deco-fan.svg) center / contain no-repeat;
+    mask: url(/themes/deco-fan.svg) center / contain no-repeat;
+  }
+
+  /* Cards: crisper corners, an inner frame and stepped fan corners. */
+  :root:not([data-theme="chroma"]) .card {
+    position: relative;
+    border-radius: 0.35rem;
+  }
+  :root:not([data-theme="chroma"]) .card:not(.p-0) {
+    outline: 1px solid rgb(var(--deco-line) / 0.16);
+    outline-offset: -7px;
+  }
+  :root:not([data-theme="chroma"]) .card::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    pointer-events: none;
+    background: rgb(var(--deco-line) / 0.7);
+    -webkit-mask:
+      url(/themes/deco-corner-tl.svg) top left / 20px 20px no-repeat,
+      url(/themes/deco-corner-tr.svg) top right / 20px 20px no-repeat,
+      url(/themes/deco-corner-bl.svg) bottom left / 20px 20px no-repeat,
+      url(/themes/deco-corner-br.svg) bottom right / 20px 20px no-repeat;
+    mask:
+      url(/themes/deco-corner-tl.svg) top left / 20px 20px no-repeat,
+      url(/themes/deco-corner-tr.svg) top right / 20px 20px no-repeat,
+      url(/themes/deco-corner-bl.svg) bottom left / 20px 20px no-repeat,
+      url(/themes/deco-corner-br.svg) bottom right / 20px 20px no-repeat;
+  }
+  :root:not([data-theme="chroma"]) a.card:focus-visible {
+    outline: 2px solid var(--color-gold-bright);
+    outline-offset: 2px;
+  }
+
+  /* Eyebrows: a double rule and a diamond before the label. */
+  :root:not([data-theme="chroma"]) .eyebrow:not(.chat-head .eyebrow)::before {
+    content: "";
+    display: inline-block;
+    width: 1.6em;
+    height: 5px;
+    margin-right: 0.7em;
+    vertical-align: 0.22em;
+    border-block: 1px solid currentColor;
+    opacity: 0.8;
+  }
+  :root:not([data-theme="chroma"]) .eyebrow { font-family: var(--font-display); font-weight: 600; }
+
+  /* Stat tiles: a hairline halo outside the border. */
+  :root:not([data-theme="chroma"]) .stat {
+    border-radius: 0.3rem;
+    outline: 1px solid rgb(var(--deco-line) / 0.16);
+    outline-offset: 2px;
+  }
+
+  /* Menus and chat: crisper corners and an inner frame. */
+  :root:not([data-theme="chroma"]) .theme-menu,
+  :root:not([data-theme="chroma"]) .chat-shell {
+    border-radius: 0.4rem;
+    outline: 1px solid rgb(var(--deco-line) / 0.18);
+    outline-offset: -4px;
+  }
+  :root:not([data-theme="chroma"]) .themeopt { border-radius: 0.25rem; }
+  :root:not([data-theme="chroma"]) .mtable,
+  :root:not([data-theme="chroma"]) .bjtable { border-radius: 0.4rem; }
+
+  /* Buttons: squarer, wider tracking, and a bevelled inner edge. Zero specificity like the
+     base button rule, so .ghost, .chip, .chat-fab and utilities keep their own look. */
+  :where(:root:not([data-theme="chroma"])) :where(button:not(.mcard)) {
+    border-radius: 0.3rem;
+    letter-spacing: 0.16em;
+    padding-top: 0.62rem;
+    padding-bottom: 0.5rem;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      inset 0 -2px 0 rgb(0 0 0 / 0.14),
+      0 4px 18px -6px rgb(var(--accent-rgb) / 0.55);
+  }
+  :where(:root:not([data-theme="chroma"])) :where(button:not(.mcard):hover:not(:disabled)) {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.4),
+      inset 0 -2px 0 rgb(0 0 0 / 0.14),
+      0 6px 22px -6px rgb(var(--accent-rgb) / 0.7);
+  }
 }
