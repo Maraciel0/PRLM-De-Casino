@@ -68,7 +68,7 @@ Every theme except Chroma carries an Art Deco layer, defined in `app/globals.css
   Sunset has arched windows with rising suns, and Onyx VIP has a champagne diamond lattice with platinum studs.
   A faint sunburst fans down from the top of every page.
 - **Type**: Josefin Sans for buttons, nav and labels, plus one headline face per theme: Limelight (Gold), Poiret One (Icy),
-  Federo (Tropical Lux), Fascinate (Sunset) and Italiana (Onyx VIP). Only the active theme's headline face is downloaded.
+  Federo (Tropical Lux), Bodoni Moda (Sunset) and Italiana (Onyx VIP). Only the active theme's headline face is downloaded.
 - **Ornaments**: cards get an inner frame and stepped fan corners, the header and footer get a fan medallion, eyebrows
   get a double rule, and buttons are squarer with a bevelled edge.
 

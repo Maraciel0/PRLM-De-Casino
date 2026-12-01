@@ -1,7 +1,7 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { Oswald, Barlow, Josefin_Sans, Limelight, Poiret_One, Federo, Fascinate, Italiana } from "next/font/google";
+import { Oswald, Barlow, Josefin_Sans, Limelight, Poiret_One, Federo, Bodoni_Moda, Italiana } from "next/font/google";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import Chat from "@/components/Chat";
@@ -16,9 +16,9 @@ const josefin = Josefin_Sans({ subsets: ["latin"], weight: ["400", "600", "700"]
 const limelight = Limelight({ subsets: ["latin"], weight: "400", variable: "--font-limelight", display: "swap", preload: false });
 const poiret = Poiret_One({ subsets: ["latin"], weight: "400", variable: "--font-poiret", display: "swap", preload: false });
 const federo = Federo({ subsets: ["latin"], weight: "400", variable: "--font-federo", display: "swap", preload: false });
-const fascinate = Fascinate({ subsets: ["latin"], weight: "400", variable: "--font-fascinate", display: "swap", preload: false });
+const bodoni = Bodoni_Moda({ subsets: ["latin"], weight: "500", variable: "--font-bodoni", display: "swap", preload: false });
 const italiana = Italiana({ subsets: ["latin"], weight: "400", variable: "--font-italiana", display: "swap", preload: false });
-const fontVars = [oswald, barlow, josefin, limelight, poiret, federo, fascinate, italiana].map((f) => f.variable).join(" ");
+const fontVars = [oswald, barlow, josefin, limelight, poiret, federo, bodoni, italiana].map((f) => f.variable).join(" ");
 
 export const metadata: Metadata = { title: "Chroma Noir", description: "Parlamentum Player-Run Casino" };
 

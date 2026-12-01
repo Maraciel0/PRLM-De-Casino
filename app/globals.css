@@ -458,7 +458,7 @@
   --deco-ray-opacity: 0.08;
 }
 :root[data-theme="sunset"] {
-  --font-heading: var(--font-fascinate), var(--font-display);
+  --font-heading: var(--font-bodoni), var(--font-display);
   --deco-line: 255 180 92;
   --deco-ray: 255 211 107;
   --deco-layers: url(/themes/deco-sunset.svg) 0 0 / 128px auto repeat;
