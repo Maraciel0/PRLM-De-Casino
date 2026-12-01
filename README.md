@@ -61,7 +61,7 @@ theme means adding a block there and an entry in `lib/themes.ts`.
 
 ### Art Deco styling
 
-Every theme except Chroma carries an Art Deco layer, defined in `app/globals.css` under "Art Deco":
+Every theme carries an Art Deco layer, defined in `app/globals.css` under "Art Deco":
 
 - **Page artwork** (`public/themes/*-deco.svg`), in each theme's own colours:
   - Gold: sunbursts, fans, arches and fan scales (`gold-deco.svg`)
@@ -70,17 +70,32 @@ Every theme except Chroma carries an Art Deco layer, defined in `app/globals.css
   - Sunset: a striped deco sun setting behind a stepped skyline, with its reflection below (`deco-sunset.svg`)
   - Coral: fans, arches and scales in coral, gold and blue (`blush-deco.svg`)
   - Onyx VIP: marble with a lotus, fans and gold veins (`marble-deco.svg`) over the champagne diamond lattice (`deco-vip.svg`)
+  - Chroma: glowing rainbow ribbons ringed with deco pinstripes and four-point stars (`chroma-deco.svg`), drifting slowly
 - **Panel patterns**: cards, stats, menus, chat and game read-outs show a faint theme pattern behind their text
-  (`panel-gold.svg`, `icy-panel.svg`, `panel-tropical.svg`, `panel-sunset.svg`, `blush-panel.svg`, `marble-panel.svg`).
+  (`panel-gold.svg`, `icy-panel.svg`, `panel-tropical.svg`, `panel-sunset.svg`, `blush-panel.svg`, `marble-panel.svg`, `panel-chroma.svg`).
   It fades towards the middle of each panel so text stays readable. Tropical Lux panels also get crimson corners and keystones.
 - **Type**: Josefin Sans for buttons, nav and labels, plus one headline face per theme: Limelight (Gold), Poiret One (Icy),
-  Federo (Tropical Lux), Bodoni Moda (Sunset), Marcellus SC (Coral) and Italiana (Onyx VIP). Only the active theme's headline face is downloaded.
+  Federo (Tropical Lux), Bodoni Moda (Sunset), Marcellus SC (Coral), Italiana (Onyx VIP) and Syncopate (Chroma). Only the active theme's headline face is downloaded.
 - **Ornaments**: cards get an inner frame and stepped fan corners, the header and footer get a fan medallion, eyebrows
   get a double rule, and buttons are squarer with a bevelled edge.
 
-To tune a theme, change its `--deco-*` and `--panel-*` variables. To leave a new theme without the deco layer, add it to the
-`:not([data-theme="chroma"])` selectors.
+To tune a theme, change its `--deco-*` and `--panel-*` variables.
 
+
+### Memory cards
+
+Each theme has its own card set in `public/cards/<theme>/`: five faces (`face-0`…`face-4`), five pair backs
+(`pair-back-0`…`pair-back-4`) and a plain `back`, all SVG. The faces follow the theme's idea (Gold: riches and the casino,
+Icy: snow and ice, Chroma: stars and ribbons, Tropical Lux: leaves, feathers, fans and gems, Sunset: sun and desert,
+Coral: the sea, Onyx VIP: a water garden), and the fifth face in every set is an Art Deco portrait. The game switches sets
+when the theme changes. Blackjack's card back follows the theme too (`--card-back`).
+
+### Horse race animation
+
+Runners are drawn as Art Deco horses with jockeys in their own silks (`components/RaceHorse.tsx`) and gallop while the race
+runs. Lanes take their colour from the day's track surface (grassy, sandy, snowy or concrete) and scroll under the horses.
+The leader glows under a small star, the winner gets a turning sunburst and confetti, and finishing positions only appear
+once the race is over. All of it stops for players who turn off motion in their system settings.
 
 ## Dice
 

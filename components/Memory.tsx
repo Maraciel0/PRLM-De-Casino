@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { api, useSession } from "./Client";
 import { formatAmount } from "@/lib/money";
+import { useThemeId } from "@/lib/useTheme";
 
 type Difficulty = "easy" | "normal" | "hard";
 type Layout = "grid" | "deck" | "arc";
@@ -124,14 +125,18 @@ export default function Memory() {
   const [diff, setDiff] = useState<Difficulty>("normal");
   const cfg = CFG[diff];
 
-  // Preload card art so nothing pops in mid-flip.
+  // Each theme has its own card set in public/cards/<theme>/.
+  const theme = useThemeId();
+  const art = (name: string) => `/cards/${theme}/${name}.svg`;
+
+  // Preload the theme's card art so nothing pops in mid-flip.
   useEffect(() => {
     ["back", "face-0", "face-1", "face-2", "face-3", "face-4",
       "pair-back-0", "pair-back-1", "pair-back-2", "pair-back-3", "pair-back-4"].forEach((n) => {
       const img = new Image();
-      img.src = `/cards/${n}.png`;
+      img.src = `/cards/${theme}/${n}.svg`;
     });
-  }, []);
+  }, [theme]);
 
   const [phase, setPhase] = useState<"idle" | "preview" | "moving" | "playing" | "done">("idle");
   const [moveStage, setMoveStage] = useState<"cards" | "backs" | "sweep" | null>(null);
@@ -280,10 +285,12 @@ export default function Memory() {
   }
 
   const backSrc = (id: number) =>
-    cfg.backs && !floatBacks && backs.length ? `/cards/pair-back-${backs[id]}.png` : "/cards/back.png";
+    cfg.backs && !floatBacks && backs.length ? art(`pair-back-${backs[id]}`) : art("back");
   const faceUp = (id: number) =>
     phase === "preview" || phase === "done" || revealed.has(id) || pending.includes(id);
-  const deck = cards.length ? cards : identity();
+  // Before a round is dealt there is no deck yet: show each pair's face twice rather than
+  // asking for faces 5-9, which do not exist.
+  const deck = cards.length ? cards : identity().map((i) => i % (SIZE / 2));
   const pairs = SIZE / 2;
   const small = layout === "deck";
   const arcCard = layout === "arc";
@@ -407,7 +414,7 @@ export default function Memory() {
                     className="mcard-face back"
                     style={{ backgroundImage: `url(${backSrc(id)})` }}
                   />
-                  <span className="mcard-face front" style={{ backgroundImage: `url(/cards/face-${deck[id]}.png)` }} />
+                  <span className="mcard-face front" style={{ backgroundImage: `url(${art(`face-${deck[id]}`)})` }} />
                 </span>
               </button>
             );
@@ -423,7 +430,7 @@ export default function Memory() {
                   top: p.top,
                   zIndex: 20,
                   transitionDuration: `${cfg.moveMs}ms`,
-                  backgroundImage: `url(/cards/pair-back-${backs[i]}.png)`,
+                  backgroundImage: `url(${art(`pair-back-${backs[i]}`)})`,
                 }}
               />
             );
