@@ -82,6 +82,21 @@ Every theme carries an Art Deco layer, defined in `app/globals.css` under "Art D
 To tune a theme, change its `--deco-*` and `--panel-*` variables.
 
 
+### Memory cards
+
+Each theme has its own card set in `public/cards/<theme>/`: five faces (`face-0`…`face-4`), five pair backs
+(`pair-back-0`…`pair-back-4`) and a plain `back`, all SVG. The faces follow the theme's idea (Gold: riches and the casino,
+Icy: snow and ice, Chroma: stars and ribbons, Tropical Lux: leaves, feathers, fans and gems, Sunset: sun and desert,
+Coral: the sea, Onyx VIP: a water garden), and the fifth face in every set is an Art Deco portrait. The game switches sets
+when the theme changes. Blackjack's card back follows the theme too (`--card-back`).
+
+### Horse race animation
+
+Runners are drawn as Art Deco horses with jockeys in their own silks (`components/RaceHorse.tsx`) and gallop while the race
+runs. Lanes take their colour from the day's track surface (grassy, sandy, snowy or concrete) and scroll under the horses.
+The leader glows under a small star, the winner gets a turning sunburst and confetti, and finishing positions only appear
+once the race is over. All of it stops for players who turn off motion in their system settings.
+
 ## Dice
 
 `/games/dice` has two modes. **Pick a number** rolls a real six-sided die and pays when it lands on
