@@ -21,11 +21,11 @@ const icons = {
 
 function Brand({ name }: { name: string }) {
   return (
-    <a href="/" className="flex items-center gap-2.5">
-      <span className="grid h-7 w-7 place-items-center rounded-full border border-gold bg-ink text-gold shadow-[0_0_14px_-2px_rgb(var(--accent-rgb)/0.6)]">
+    <a href="/" className="brand flex items-center gap-2.5">
+      <span className="brand-mark grid h-7 w-7 place-items-center rounded-full border border-gold bg-ink text-gold shadow-[0_0_14px_-2px_rgb(var(--accent-rgb)/0.6)]">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.6L18.4 21 12 17.2 5.6 21l1.7-6.8L2 9.6 9 9z" /></svg>
       </span>
-      <span className="font-[family-name:var(--font-display)] text-lg font-semibold uppercase tracking-[0.12em] text-gold-bright">{name}</span>
+      <span className="brand-name font-[family-name:var(--font-display)] text-lg font-semibold uppercase tracking-[0.12em] text-gold-bright">{name}</span>
     </a>
   );
 }
