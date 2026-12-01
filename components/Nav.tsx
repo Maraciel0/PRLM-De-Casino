@@ -22,8 +22,13 @@ const icons = {
 function Brand({ name }: { name: string }) {
   return (
     <a href="/" className="flex items-center gap-2.5">
-      <span className="brand-mark grid h-7 w-7 place-items-center rounded-full border border-gold bg-ink text-gold shadow-[0_0_14px_-2px_rgb(var(--accent-rgb)/0.6)]">
-        <svg className="brand-star" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.6L18.4 21 12 17.2 5.6 21l1.7-6.8L2 9.6 9 9z" /></svg>
+      {/* Four-point star logo. It takes the theme's accent colour, with a lighter centre and a soft glow. */}
+      <span className="brand-mark grid h-8 w-8 place-items-center text-gold">
+        <svg className="brand-star" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M12 .8Q13.7 10.3 23.2 12 13.7 13.7 12 23.2 10.3 13.7.8 12 10.3 10.3 12 .8Z" />
+          <path fill="var(--color-gold-bright)" opacity="0.75" d="M12 5.2Q13 11 18.8 12 13 13 12 18.8 11 13 5.2 12 11 11 12 5.2Z" />
+          <path fill="#fff" opacity="0.7" d="M12 8.8Q12.5 11.5 15.2 12 12.5 12.5 12 15.2 11.5 12.5 8.8 12 11.5 11.5 12 8.8Z" />
+        </svg>
       </span>
       <span className="brand-name font-[family-name:var(--font-display)] text-lg font-semibold uppercase tracking-[0.12em] text-gold-bright">{name}</span>
     </a>
