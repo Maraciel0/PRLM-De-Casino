@@ -501,6 +501,17 @@
 :root:not([data-theme="chroma"]) main,
 :root:not([data-theme="chroma"]) footer { position: relative; z-index: 1; }
 
+/* Phones: the brand, five nav icons and the theme button did not fit in 390px, so tighten the header.
+   Unlayered so it beats the Tailwind padding utilities on the nav links. */
+@media (max-width: 480px) {
+  header { gap: 0.4rem; padding-inline: 0.6rem; }
+  header nav a { padding-inline: 0.45rem; }
+}
+/* Very narrow phones: the brand mark alone links home. */
+@media (max-width: 380px) {
+  header .brand-name { display: none; }
+}
+
 @layer base {
   :root {
     --font-display: var(--font-oswald), "Arial Narrow", Impact, sans-serif;
@@ -1216,8 +1227,8 @@ kbd {
     font-synthesis-weight: none;
   }
   @media (max-width: 640px) {
-    /* Deco faces run wider than Oswald; keep the header no wider than before on phones. */
-    :root:not([data-theme="chroma"]) .brand-name { margin-left: 0; font-size: 0.85rem; letter-spacing: 0.06em; }
+    /* Deco faces run wider than Oswald; keep the brand compact on phones. */
+    :root:not([data-theme="chroma"]) .brand-name { margin-left: 0; font-size: 0.78rem; letter-spacing: 0.06em; }
   }
 
   /* Header: a second hairline under the border and a fan medallion in the middle. */
