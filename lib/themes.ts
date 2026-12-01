@@ -7,6 +7,7 @@ export const THEMES = [
   { id: "chroma", name: "Chroma", blurb: "Glowing rainbow ribbons over darkness", swatch: "linear-gradient(135deg, #17181c 0 30%, transparent 30%), conic-gradient(from 200deg, #ff4d8d, #ffab5e, #ffd470, #8be58d, #34e5c4, #3b82f6, #8b5cf6, #ff4d8d)" },
   { id: "tropical", name: "Tropical Lux", blurb: "Turquoise, gold, marble and crimson", swatch: "linear-gradient(135deg, #050c0c 0 22%, #f4efe2 23% 29%, #26c9b0 30% 54%, #d8b56a 55% 78%, #c5273e 79% 100%)" },
   { id: "sunset", name: "Sunset", blurb: "Orange, pink and golden hour", swatch: "linear-gradient(135deg, #ff7a9c 0%, #ff9f68 48%, #ffd36b 100%)" },
+  { id: "coral", name: "Coral", blurb: "Coral, blush and gold on midnight navy", swatch: "linear-gradient(135deg, #0d1226 0 36%, #ff8f7a 37% 68%, #d49a3a 69% 100%)" },
   { id: "vip", name: "Onyx VIP", blurb: "Unlocked for operators and leaderboard leaders", swatch: "linear-gradient(135deg, #07080c 0 40%, #e8d3a0 41% 74%, #aeb8cc 75% 100%)" },
 ] as const;
 

@@ -355,6 +355,68 @@
 }
 :root[data-theme="sunset"] .card { border-color: rgb(255 180 92 / 0.22); }
 
+/* ---------- Coral: coral, blush and gold on midnight navy ---------- */
+:root[data-theme="coral"] {
+  --scheme: dark;
+  --color-ink: #0d1226;
+  --color-panel: #161d3a;
+  --color-panel-2: #1f2850;
+  --color-line: #3d4a85;
+  --color-gold: #ff8f7a;
+  --color-gold-bright: #ffc9b6;
+  --color-gold-dim: #b8766e;
+  --accent-rgb: 255 143 122;
+  --bright-rgb: 255 201 182;
+  --hi-rgb: 255 255 255;
+  --shade-rgb: 8 12 32;
+  --text: #fdf1ea;
+  --text-strong: #fffaf6;
+  --muted: #a9b4dc;
+  --muted-2: #8b97c6;
+  --page-bg:
+    radial-gradient(900px 420px at 8% -6%, rgb(255 143 122 / 0.22), transparent 70%),
+    radial-gradient(760px 420px at 96% 4%, rgb(212 154 58 / 0.16), transparent 70%),
+    radial-gradient(720px 480px at 50% 110%, rgb(44 74 168 / 0.30), transparent 70%),
+    linear-gradient(165deg, #1b2450 0%, #0f1530 55%, #171b3c 100%);
+  --header-bg: rgba(13, 18, 38, 0.88);
+  --card-bg: linear-gradient(180deg, rgba(31, 40, 80, 0.92), rgba(18, 24, 52, 0.92));
+  --btn-bg: linear-gradient(115deg, #ff7f6e 0%, #ffb59c 50%, #d49a3a 100%);
+  --btn-text: #1a1530;
+  --ghost-bg: rgba(31, 40, 80, 0.86);
+  --ghost-text: #fdf1ea;
+  --field-bg: rgba(13, 18, 38, 0.86);
+  --field-border: #5663a3;
+  --stat-bg: rgba(31, 40, 80, 0.72);
+  --board-bg:
+    radial-gradient(520px 240px at 10% 0%, rgb(255 143 122 / 0.18), transparent 70%),
+    radial-gradient(520px 240px at 92% 100%, rgb(212 154 58 / 0.14), transparent 70%),
+    linear-gradient(180deg, #243060, #0f1530);
+  --badge-bg: rgba(13, 18, 38, 0.9);
+  --chip-bg: radial-gradient(circle at 35% 30%, #3a4784, #0f1530);
+  --chip-ring: #0f1530;
+  --kbd-bg: rgba(13, 18, 38, 0.86);
+  --kbd-border: #5663a3;
+  --lose-border: #e0647a;
+  --push-border: #8f9ac8;
+  --bust: #ff8aa0;
+  --inset-bg: rgba(13, 18, 38, 0.78);
+  --inset-bg-2: rgba(31, 40, 80, 0.72);
+  --wheel-rim: #ff8f7a;
+  --wheel-bg: #161d3a;
+  --wheel-edge: #ffc9b6;
+  --wheel-hub: #1f2850;
+  --wheel-hub-2: #0d1226;
+  --wheel-hub-line: #d49a3a;
+  --wheel-dot: #ff8f7a;
+  --wheel-needle: #ffdcc8;
+}
+:root[data-theme="coral"] header::after {
+  background: linear-gradient(90deg, transparent, #ff8f7a 24%, #d49a3a 50%, #ffc9b6 76%, transparent);
+  opacity: 0.9;
+}
+:root[data-theme="coral"] .card { border-color: rgb(255 143 122 / 0.28); }
+:root[data-theme="coral"] button.ghost:hover:not(:disabled) { background: rgba(40, 52, 100, 0.9); }
+
 /* ---------- Onyx VIP: provisional premium black, champagne and platinum ---------- */
 :root[data-theme="vip"] {
   --scheme: dark;
@@ -419,66 +481,94 @@
 :root[data-theme="vip"] button.ghost:hover:not(:disabled) { background: #1c2029; }
 
 /* ==========================================================================
-   Art Deco. Every theme gets deco type, a repeating pattern
-   behind the page (public/themes/deco-*.svg), a sunburst from the top edge,
-   and framed cards, rules and buttons. Per-theme knobs:
+   Art Deco. Every theme gets deco type, artwork behind the page
+   (public/themes/*-deco.svg), a faint pattern inside every panel
+   (public/themes/*-panel.svg), and framed cards, rules and buttons.
+   Per-theme knobs:
      --font-heading       headline face (h1 and the brand)
      --deco-line          ornament colour, as "r g b"
-     --deco-ray           sunburst colour, as "r g b"
-     --deco-layers        the background pattern (one or more layers)
-     --deco-opacity       how strongly the pattern shows
+     --deco-layers        the page background artwork (one or more layers)
+     --deco-opacity       how strongly the artwork shows
+     --deco-mask          fades the artwork (a repeating pattern is kept off the content column)
+     --deco-ray           sunburst colour, as "r g b"; --deco-ray-opacity 0 turns it off
+     --panel-layers       the pattern inside cards, stats, menus and chat
+     --panel-opacity      kept low so text on panels stays easy to read
    ========================================================================== */
 :root {
   --font-display: var(--font-josefin), "Century Gothic", "Avenir Next", sans-serif;
   --font-heading: var(--font-limelight), var(--font-display);
   --deco-line: 242 193 74;
   --deco-ray: 217 167 40;
-  --deco-layers: url(/themes/deco-gold.svg) 0 0 / 88px auto repeat;
-  --deco-opacity: 0.13;
-  --deco-ray-opacity: 0.07;
+  --deco-ray-opacity: 0;
+  --deco-layers: url(/themes/gold-deco.svg) center top / cover no-repeat;
+  --deco-opacity: 0.75;
+  /* full artwork: vivid at the edges, softer behind the content column */
+  --deco-mask: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.55) 28%, rgb(0 0 0 / 0.55) 72%, #000 100%);
+  --panel-layers: url(/themes/panel-gold.svg) 0 0 / 44px auto repeat;
+  --panel-opacity: 0.09;
 }
 :root[data-theme="icy"] {
   --font-heading: var(--font-poiret), var(--font-display);
   --deco-line: 10 138 208;
   --deco-ray: 10 138 208;
-  --deco-layers: url(/themes/deco-icy.svg) 0 0 / 72px auto repeat;
-  --deco-opacity: 0.26;
-  --deco-ray-opacity: 0.06;
+  --deco-layers: url(/themes/icy-deco.svg) center top / cover no-repeat;
+  --deco-opacity: 0.8;
+  --panel-layers: url(/themes/icy-panel.svg) 0 0 / 120px auto repeat;
+  --panel-opacity: 0.11;
 }
 :root[data-theme="tropical"] {
   --font-heading: var(--font-federo), var(--font-display);
   --deco-line: 216 181 106;
   --deco-ray: 38 201 176;
-  /* marble veins over emerald fan scales */
-  --deco-layers:
-    repeating-linear-gradient(118deg, transparent 0 38px, rgb(255 255 255 / 0.12) 39px 40px, transparent 41px 96px),
-    repeating-linear-gradient(67deg, transparent 0 62px, rgb(216 181 106 / 0.1) 63px 64px, transparent 65px 140px),
-    url(/themes/deco-tropical.svg) 0 0 / 88px auto repeat;
-  --deco-opacity: 0.24;
-  --deco-ray-opacity: 0.08;
+  --deco-ray-opacity: 0.07;
+  /* pleated, frilled fans in emerald and turquoise with gold rims and crimson centres */
+  --deco-layers: url(/themes/deco-tropical.svg) 0 0 / 92px auto repeat;
+  --deco-opacity: 0.26;
+  --deco-mask: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.5) 30%, rgb(0 0 0 / 0.35) 50%, rgb(0 0 0 / 0.5) 70%, #000 100%);
+  --panel-layers: url(/themes/panel-tropical.svg) 0 0 / 56px auto repeat;
+  --panel-opacity: 0.1;
 }
 :root[data-theme="sunset"] {
   --font-heading: var(--font-bodoni), var(--font-display);
   --deco-line: 255 180 92;
   --deco-ray: 255 211 107;
-  --deco-layers: url(/themes/deco-sunset.svg) 0 0 / 128px auto repeat;
-  --deco-opacity: 0.2;
-  --deco-ray-opacity: 0.08;
+  /* the sun sets behind a stepped skyline at the foot of the page */
+  --deco-layers: url(/themes/deco-sunset.svg) center bottom / cover no-repeat;
+  --deco-opacity: 0.5;
+  --deco-mask: none;
+  --panel-layers: url(/themes/panel-sunset.svg) 0 0 / 64px auto repeat;
+  --panel-opacity: 0.09;
+}
+:root[data-theme="coral"] {
+  --font-heading: var(--font-marcellus), var(--font-display);
+  --deco-line: 255 160 140;
+  --deco-ray: 255 160 140;
+  --deco-layers: url(/themes/blush-deco.svg) center top / cover no-repeat;
+  --deco-opacity: 0.7;
+  --panel-layers: url(/themes/blush-panel.svg) 0 0 / 150px auto repeat;
+  --panel-opacity: 0.08;
 }
 :root[data-theme="vip"] {
   --font-heading: var(--font-italiana), var(--font-display);
   --deco-line: 232 211 160;
   --deco-ray: 232 211 160;
-  --deco-layers: url(/themes/deco-vip.svg) 0 0 / 96px auto repeat;
-  --deco-opacity: 0.12;
-  --deco-ray-opacity: 0.06;
+  /* marble artwork over the champagne diamond lattice */
+  --deco-layers:
+    url(/themes/marble-deco.svg) center top / cover no-repeat,
+    url(/themes/deco-vip.svg) 0 0 / 96px auto repeat;
+  --deco-opacity: 0.75;
+  --panel-layers: url(/themes/marble-panel.svg) 0 0 / 70px auto repeat;
+  --panel-opacity: 0.08;
 }
+
 :root[data-theme="chroma"] {
   --font-heading: var(--font-syncopate), var(--font-display);
   --deco-line: 255 255 255;
   --deco-ray: 255 255 255;
   --deco-ray-opacity: 0.03;
   --deco-opacity: 1;
+  --panel-layers: url(/themes/panel-chroma.svg) 0 0 / 96px auto repeat;
+  --panel-opacity: 0.12;
   --deco-rainbow: linear-gradient(120deg, #8b5cf6, #3b82f6, #34e5c4, #8be58d, #ffd470, #ff9f43, #ff4d8d);
 }
 /* Chroma paints its own ribbon layer (below), so the edge-fade mask is lifted. */
@@ -495,7 +585,7 @@
   color: transparent;
 }
 
-/* The pattern: strongest at the left and right edges, softer behind the content column. */
+/* The page artwork, fixed behind everything. */
 :root body::before {
   content: "";
   position: fixed;
@@ -504,10 +594,10 @@
   pointer-events: none;
   opacity: var(--deco-opacity);
   background: var(--deco-layers);
-  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.45) 30%, rgb(0 0 0 / 0.3) 50%, rgb(0 0 0 / 0.45) 70%, #000 100%);
-  mask-image: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.45) 30%, rgb(0 0 0 / 0.3) 50%, rgb(0 0 0 / 0.45) 70%, #000 100%);
+  -webkit-mask-image: var(--deco-mask);
+  mask-image: var(--deco-mask);
 }
-/* The sunburst: fine rays fanning down from the top centre. */
+/* The sunburst: fine rays fanning down from the top centre (themes whose artwork has its own sun turn it off). */
 :root body::after {
   content: "";
   position: fixed;
@@ -1277,6 +1367,9 @@ kbd {
     mask: url(/themes/deco-fan.svg) center / contain no-repeat;
   }
 
+  /* Footer: a solid backing so its links stay readable over the artwork. */
+  :root footer { background: var(--header-bg); }
+
   /* Footer: the same fan rising out of the top rule. */
   :root footer::before {
     content: "";
@@ -1342,6 +1435,44 @@ kbd {
     border-radius: 0.3rem;
     outline: 1px solid rgb(var(--deco-line) / 0.16);
     outline-offset: 2px;
+  }
+
+  /* Panels: a faint theme pattern behind the content of every text box and display.
+     It sits under the text (z-index -1 inside an isolated panel) and fades towards
+     the middle, where the text usually is. */
+  :root :is(.card, .stat, .dice-readout, .mresult) { position: relative; }
+  :root :is(.card, .stat, .theme-menu, .chat-shell, .dice-readout, .mresult) { isolation: isolate; }
+  :root :is(.card, .stat, .theme-menu, .chat-shell, .dice-readout, .mresult)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: var(--panel-layers);
+    opacity: var(--panel-opacity);
+    -webkit-mask-image: radial-gradient(ellipse 80% 90% at 50% 50%, rgb(0 0 0 / 0.45), #000 85%);
+    mask-image: radial-gradient(ellipse 80% 90% at 50% 50%, rgb(0 0 0 / 0.45), #000 85%);
+  }
+
+  /* Tropical Lux: crimson corners on cards and crimson keystones on cards and stats. */
+  :root[data-theme="tropical"] .card::before { background: #c5273e; opacity: 0.9; }
+  :root[data-theme="tropical"] .card {
+    background:
+      linear-gradient(#c5273e, #c5273e) top center / 56px 3px no-repeat,
+      linear-gradient(#c5273e, #c5273e) bottom center / 56px 3px no-repeat,
+      var(--card-bg);
+  }
+  :root[data-theme="tropical"] .stat::before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    transform: translateX(-50%) rotate(45deg);
+    background: #c5273e;
+    border: 1px solid #d8b56a;
   }
 
   /* Menus and chat: crisper corners and an inner frame. */
