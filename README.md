@@ -52,7 +52,7 @@ After pulling this update run `npm run db:push` to create the `blackjack_rounds`
 
 Players pick a theme from the **Theme** button in the header: Gold (black and gold, the default), Icy (light blue and white),
 Chroma (the full colour spectrum on deep blue), Tropical Lux (turquoise, gold, marble and crimson), Sunset (orange, pink and
-golden hour), or Onyx VIP (black, champagne and platinum). The choice is remembered per browser in `localStorage`.
+golden hour), Coral (coral, blush and gold on midnight navy), or Onyx VIP (black, champagne and platinum). The choice is remembered per browser in `localStorage`.
 
 Onyx VIP is unlocked for operators and for players sitting at rank #1 on any leaderboard. A saved VIP theme is ignored once the player no longer qualifies.
 
@@ -63,16 +63,22 @@ theme means adding a block there and an entry in `lib/themes.ts`.
 
 Every theme except Chroma carries an Art Deco layer, defined in `app/globals.css` under "Art Deco":
 
-- **Patterns** (`public/themes/deco-*.svg`), drawn in each theme's own colours: Gold has black-and-gold fan scales,
-  Icy has frosted arches, Tropical Lux has emerald-to-turquoise fans with gold rims and crimson suns over marble veins,
-  Sunset has arched windows with rising suns, and Onyx VIP has a champagne diamond lattice with platinum studs.
-  A faint sunburst fans down from the top of every page.
+- **Page artwork** (`public/themes/*-deco.svg`), in each theme's own colours:
+  - Gold: sunbursts, fans, arches and fan scales (`gold-deco.svg`)
+  - Icy: frosted roundels, a sunburst and arches (`icy-deco.svg`)
+  - Tropical Lux: pleated, frilled fans in emerald and turquoise with gold rims and crimson centres (`deco-tropical.svg`)
+  - Sunset: a striped deco sun setting behind a stepped skyline, with its reflection below (`deco-sunset.svg`)
+  - Coral: fans, arches and scales in coral, gold and blue (`blush-deco.svg`)
+  - Onyx VIP: marble with a lotus, fans and gold veins (`marble-deco.svg`) over the champagne diamond lattice (`deco-vip.svg`)
+- **Panel patterns**: cards, stats, menus, chat and game read-outs show a faint theme pattern behind their text
+  (`panel-gold.svg`, `icy-panel.svg`, `panel-tropical.svg`, `panel-sunset.svg`, `blush-panel.svg`, `marble-panel.svg`).
+  It fades towards the middle of each panel so text stays readable. Tropical Lux panels also get crimson corners and keystones.
 - **Type**: Josefin Sans for buttons, nav and labels, plus one headline face per theme: Limelight (Gold), Poiret One (Icy),
-  Federo (Tropical Lux), Bodoni Moda (Sunset) and Italiana (Onyx VIP). Only the active theme's headline face is downloaded.
+  Federo (Tropical Lux), Bodoni Moda (Sunset), Marcellus SC (Coral) and Italiana (Onyx VIP). Only the active theme's headline face is downloaded.
 - **Ornaments**: cards get an inner frame and stepped fan corners, the header and footer get a fan medallion, eyebrows
   get a double rule, and buttons are squarer with a bevelled edge.
 
-To tune a theme, change its `--deco-*` variables. To leave a new theme without the deco layer, add it to the
+To tune a theme, change its `--deco-*` and `--panel-*` variables. To leave a new theme without the deco layer, add it to the
 `:not([data-theme="chroma"])` selectors.
 
 
