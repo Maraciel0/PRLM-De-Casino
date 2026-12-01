@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { api, useSession } from "./Client";
 import { formatAmount } from "@/lib/money";
+import RichText from "./RichText";
 
 type T = { id: string; direction: string; amount: number; status: string; refCode: string };
 
@@ -99,6 +100,14 @@ export default function WalletPanel() {
         )}
         {msg && <p className="mt-2 text-sm text-amber-400">{msg}</p>}
       </div>
+
+      {/* Deposit and withdrawal instructions, edited under Admin → Site text (walletGuideTitle, walletGuideBody). */}
+      {text.walletGuideBody?.trim() && (
+        <section className="card" aria-labelledby="wallet-guide-title">
+          <h2 id="wallet-guide-title" className="font-medium">{text.walletGuideTitle ?? "How to deposit and withdraw"}</h2>
+          <RichText text={text.walletGuideBody} className="mt-3 text-sm" />
+        </section>
+      )}
 
       <div className="card">
         <h2 className="font-medium">{text.walletHistory ?? "History"}</h2>

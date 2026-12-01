@@ -2,6 +2,9 @@
 import { useEffect, useState } from "react";
 import { api } from "@/components/Client";
 
+/** Keys whose text is shown with formatting (headings, lists, bold, links). */
+const RICH = new Set(["aboutBody", "walletGuideBody"]);
+
 export default function Page() {
   const [text, setText] = useState<Record<string, string> | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -24,18 +27,22 @@ export default function Page() {
         Keys starting with <code>about</code> appear on the public Info page.
       </p>
       <p className="text-sm text-neutral-500">
-        In <code>aboutBody</code>, use blank lines for paragraphs, <code># Heading</code> for headers, <code>- item</code> for bullets, <code>---</code> for a divider, and <code>**bold**</code> or <code>[text](https://...)</code> for links.
+        <code>walletGuideTitle</code> and <code>walletGuideBody</code> are the deposit and withdrawal instructions on the
+        Wallet page. Clear <code>walletGuideBody</code> to hide the box.
+      </p>
+      <p className="text-sm text-neutral-500">
+        In the <span className="text-gold">rich text</span> boxes, use blank lines for paragraphs, <code># Heading</code> for headers, <code>- item</code> for bullets, <code>---</code> for a divider, and <code>**bold**</code> or <code>[text](https://...)</code> for links.
       </p>
 
       {Object.entries(text).map(([k, v]) => (
         <label key={k} className="block text-sm">
           <span className="text-neutral-500">
             {k}
-            {k === "aboutBody" && <span className="ml-2 text-xs text-gold">rich text</span>}
+            {RICH.has(k) && <span className="ml-2 text-xs text-gold">rich text</span>}
           </span>
           <textarea
-            className={`mt-1 w-full rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm ${k === "aboutBody" ? "font-mono text-xs" : ""}`}
-            rows={k === "aboutBody" ? 14 : v.length > 80 ? 3 : 1}
+            className={`mt-1 w-full rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm ${RICH.has(k) ? "font-mono text-xs" : ""}`}
+            rows={RICH.has(k) ? 14 : v.length > 80 ? 3 : 1}
             value={v}
             onChange={(e) => setText({ ...text, [k]: e.target.value })}
           />
