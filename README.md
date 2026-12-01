@@ -61,19 +61,19 @@ theme means adding a block there and an entry in `lib/themes.ts`.
 
 ### Art Deco styling
 
-Every theme except Chroma carries an Art Deco layer, defined in `app/globals.css` under "Art Deco":
+Every theme carries an Art Deco layer, defined in `app/globals.css` under "Art Deco":
 
 - **Patterns** (`public/themes/deco-*.svg`), drawn in each theme's own colours: Gold has black-and-gold fan scales,
   Icy has frosted arches, Tropical Lux has emerald-to-turquoise fans with gold rims and crimson suns over marble veins,
-  Sunset has arched windows with rising suns, and Onyx VIP has a champagne diamond lattice with platinum studs.
+  Sunset has arched windows with rising suns, Onyx VIP has a champagne diamond lattice with platinum studs, and Chroma
+  has glowing rainbow ribbons ringed with deco pinstripes and four-point stars (`chroma-deco.svg`), drifting slowly.
   A faint sunburst fans down from the top of every page.
 - **Type**: Josefin Sans for buttons, nav and labels, plus one headline face per theme: Limelight (Gold), Poiret One (Icy),
-  Federo (Tropical Lux), Bodoni Moda (Sunset) and Italiana (Onyx VIP). Only the active theme's headline face is downloaded.
+  Federo (Tropical Lux), Bodoni Moda (Sunset), Italiana (Onyx VIP) and Syncopate (Chroma). Only the active theme's headline face is downloaded.
 - **Ornaments**: cards get an inner frame and stepped fan corners, the header and footer get a fan medallion, eyebrows
   get a double rule, and buttons are squarer with a bevelled edge.
 
-To tune a theme, change its `--deco-*` variables. To leave a new theme without the deco layer, add it to the
-`:not([data-theme="chroma"])` selectors.
+To tune a theme, change its `--deco-*` variables.
 
 
 ## Dice

@@ -139,7 +139,7 @@
 }
 :root[data-theme="icy"] button.ghost:hover:not(:disabled) { background: #f1f9ff; }
 
-/* ---------- Chroma: very dark grey with rainbow ribbons ---------- */
+/* ---------- Chroma: glowing rainbow ribbons and four-point stars over darkness ---------- */
 :root[data-theme="chroma"] {
   --scheme: dark;
   --color-ink: #16171b;
@@ -200,8 +200,8 @@
   z-index: 0;
   pointer-events: none;
   background:
-    linear-gradient(rgb(20 21 25 / 0.28), rgb(20 21 25 / 0.28)),
-    url(/themes/chroma-ribbons.svg) center / cover no-repeat;
+    linear-gradient(rgb(12 13 16 / 0.3), rgb(12 13 16 / 0.3)),
+    url(/themes/chroma-deco.svg) center / cover no-repeat;
   animation: ribbonDrift 40s ease-in-out infinite alternate;
   will-change: transform;
 }
@@ -419,7 +419,7 @@
 :root[data-theme="vip"] button.ghost:hover:not(:disabled) { background: #1c2029; }
 
 /* ==========================================================================
-   Art Deco. Every theme except Chroma gets deco type, a repeating pattern
+   Art Deco. Every theme gets deco type, a repeating pattern
    behind the page (public/themes/deco-*.svg), a sunburst from the top edge,
    and framed cards, rules and buttons. Per-theme knobs:
      --font-heading       headline face (h1 and the brand)
@@ -428,7 +428,7 @@
      --deco-layers        the background pattern (one or more layers)
      --deco-opacity       how strongly the pattern shows
    ========================================================================== */
-:root:not([data-theme="chroma"]) {
+:root {
   --font-display: var(--font-josefin), "Century Gothic", "Avenir Next", sans-serif;
   --font-heading: var(--font-limelight), var(--font-display);
   --deco-line: 242 193 74;
@@ -473,9 +473,30 @@
   --deco-opacity: 0.12;
   --deco-ray-opacity: 0.06;
 }
+:root[data-theme="chroma"] {
+  --font-heading: var(--font-syncopate), var(--font-display);
+  --deco-line: 255 255 255;
+  --deco-ray: 255 255 255;
+  --deco-ray-opacity: 0.03;
+  --deco-opacity: 1;
+  --deco-rainbow: linear-gradient(120deg, #8b5cf6, #3b82f6, #34e5c4, #8be58d, #ffd470, #ff9f43, #ff4d8d);
+}
+/* Chroma paints its own ribbon layer (below), so the edge-fade mask is lifted. */
+:root[data-theme="chroma"] body::before { -webkit-mask-image: none; mask-image: none; }
+/* Rainbow ornaments: card corners, header and footer medallions. */
+:root[data-theme="chroma"] .card::before,
+:root[data-theme="chroma"] header::before,
+:root[data-theme="chroma"] footer::before { background: var(--deco-rainbow); }
+:root[data-theme="chroma"] .card:not(.p-0) { outline-color: rgb(255 255 255 / 0.1); }
+:root[data-theme="chroma"] h1 {
+  background: linear-gradient(100deg, #ffffff 0%, #ffffff 55%, #ffd470 75%, #34e5c4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 
 /* The pattern: strongest at the left and right edges, softer behind the content column. */
-:root:not([data-theme="chroma"]) body::before {
+:root body::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -487,7 +508,7 @@
   mask-image: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.45) 30%, rgb(0 0 0 / 0.3) 50%, rgb(0 0 0 / 0.45) 70%, #000 100%);
 }
 /* The sunburst: fine rays fanning down from the top centre. */
-:root:not([data-theme="chroma"]) body::after {
+:root body::after {
   content: "";
   position: fixed;
   inset: 0;
@@ -498,8 +519,8 @@
   -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 0%, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 80%);
   mask-image: radial-gradient(ellipse 75% 70% at 50% 0%, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 80%);
 }
-:root:not([data-theme="chroma"]) main,
-:root:not([data-theme="chroma"]) footer { position: relative; z-index: 1; }
+:root main,
+:root footer { position: relative; z-index: 1; }
 
 /* Phones: the brand, five nav icons and the theme button did not fit in 390px, so tighten the header.
    Unlayered so it beats the Tailwind padding utilities on the nav links. */
@@ -1196,30 +1217,30 @@ kbd {
 
 
 /* ==========================================================================
-   Art Deco components (every theme except Chroma). Kept in the components
+   Art Deco components (every theme). Kept in the components
    layer so Tailwind utilities on an element still win.
    ========================================================================== */
 @layer components {
-  :root:not([data-theme="chroma"]) { scrollbar-color: rgb(var(--deco-line) / 0.45) transparent; }
+  :root { scrollbar-color: rgb(var(--deco-line) / 0.45) transparent; }
 
-  :root:not([data-theme="chroma"]) h1 {
+  :root h1 {
     font-family: var(--font-heading);
     font-weight: 400;
     letter-spacing: 0.07em;
     line-height: 1.1;
     font-synthesis-weight: none;
   }
-  :root:not([data-theme="chroma"]) h2,
-  :root:not([data-theme="chroma"]) h3 { letter-spacing: 0.12em; }
+  :root h2,
+  :root h3 { letter-spacing: 0.12em; }
 
   /* Brand: the star sits in a diamond with a double ring. */
-  :root:not([data-theme="chroma"]) .brand-mark {
+  :root .brand-mark {
     border-radius: 0.2rem;
     transform: rotate(45deg) scale(0.86);
     box-shadow: 0 0 0 2px var(--color-ink), 0 0 0 3px rgb(var(--deco-line) / 0.65), 0 0 16px -2px rgb(var(--accent-rgb) / 0.6);
   }
-  :root:not([data-theme="chroma"]) .brand-star { transform: rotate(-45deg); }
-  :root:not([data-theme="chroma"]) .brand-name {
+  :root .brand-star { transform: rotate(-45deg); }
+  :root .brand-name {
     margin-left: 0.25rem;
     font-family: var(--font-heading);
     font-weight: 400;
@@ -1228,14 +1249,14 @@ kbd {
   }
   @media (max-width: 640px) {
     /* Deco faces run wider than Oswald; keep the brand compact on phones. */
-    :root:not([data-theme="chroma"]) .brand-name { margin-left: 0; font-size: 0.78rem; letter-spacing: 0.06em; }
+    :root .brand-name { margin-left: 0; font-size: 0.78rem; letter-spacing: 0.06em; }
   }
 
   /* Header: a second hairline under the border and a fan medallion in the middle. */
-  :root:not([data-theme="chroma"]) header {
+  :root header {
     box-shadow: 0 4px 0 -3px rgb(var(--deco-line) / 0.3);
   }
-  :root:not([data-theme="chroma"]) header::before {
+  :root header::before {
     content: "";
     position: absolute;
     left: 50%;
@@ -1250,7 +1271,7 @@ kbd {
   }
 
   /* Footer: the same fan rising out of the top rule. */
-  :root:not([data-theme="chroma"]) footer::before {
+  :root footer::before {
     content: "";
     position: absolute;
     left: 50%;
@@ -1266,15 +1287,15 @@ kbd {
   }
 
   /* Cards: crisper corners, an inner frame and stepped fan corners. */
-  :root:not([data-theme="chroma"]) .card {
+  :root .card {
     position: relative;
     border-radius: 0.35rem;
   }
-  :root:not([data-theme="chroma"]) .card:not(.p-0) {
+  :root .card:not(.p-0) {
     outline: 1px solid rgb(var(--deco-line) / 0.16);
     outline-offset: -7px;
   }
-  :root:not([data-theme="chroma"]) .card::before {
+  :root .card::before {
     content: "";
     position: absolute;
     inset: 3px;
@@ -1291,13 +1312,13 @@ kbd {
       url(/themes/deco-corner-bl.svg) bottom left / 20px 20px no-repeat,
       url(/themes/deco-corner-br.svg) bottom right / 20px 20px no-repeat;
   }
-  :root:not([data-theme="chroma"]) a.card:focus-visible {
+  :root a.card:focus-visible {
     outline: 2px solid var(--color-gold-bright);
     outline-offset: 2px;
   }
 
   /* Eyebrows: a double rule and a diamond before the label. */
-  :root:not([data-theme="chroma"]) .eyebrow:not(.chat-head .eyebrow)::before {
+  :root .eyebrow:not(.chat-head .eyebrow)::before {
     content: "";
     display: inline-block;
     width: 1.6em;
@@ -1307,29 +1328,29 @@ kbd {
     border-block: 1px solid currentColor;
     opacity: 0.8;
   }
-  :root:not([data-theme="chroma"]) .eyebrow { font-family: var(--font-display); font-weight: 600; }
+  :root .eyebrow { font-family: var(--font-display); font-weight: 600; }
 
   /* Stat tiles: a hairline halo outside the border. */
-  :root:not([data-theme="chroma"]) .stat {
+  :root .stat {
     border-radius: 0.3rem;
     outline: 1px solid rgb(var(--deco-line) / 0.16);
     outline-offset: 2px;
   }
 
   /* Menus and chat: crisper corners and an inner frame. */
-  :root:not([data-theme="chroma"]) .theme-menu,
-  :root:not([data-theme="chroma"]) .chat-shell {
+  :root .theme-menu,
+  :root .chat-shell {
     border-radius: 0.4rem;
     outline: 1px solid rgb(var(--deco-line) / 0.18);
     outline-offset: -4px;
   }
-  :root:not([data-theme="chroma"]) .themeopt { border-radius: 0.25rem; }
-  :root:not([data-theme="chroma"]) .mtable,
-  :root:not([data-theme="chroma"]) .bjtable { border-radius: 0.4rem; }
+  :root .themeopt { border-radius: 0.25rem; }
+  :root .mtable,
+  :root .bjtable { border-radius: 0.4rem; }
 
   /* Buttons: squarer, wider tracking, and a bevelled inner edge. Zero specificity like the
      base button rule, so .ghost, .chip, .chat-fab and utilities keep their own look. */
-  :where(:root:not([data-theme="chroma"])) :where(button:not(.mcard)) {
+  :where(:root) :where(button:not(.mcard)) {
     border-radius: 0.3rem;
     letter-spacing: 0.16em;
     padding-top: 0.62rem;
@@ -1339,7 +1360,7 @@ kbd {
       inset 0 -2px 0 rgb(0 0 0 / 0.14),
       0 4px 18px -6px rgb(var(--accent-rgb) / 0.55);
   }
-  :where(:root:not([data-theme="chroma"])) :where(button:not(.mcard):hover:not(:disabled)) {
+  :where(:root) :where(button:not(.mcard):hover:not(:disabled)) {
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.4),
       inset 0 -2px 0 rgb(0 0 0 / 0.14),

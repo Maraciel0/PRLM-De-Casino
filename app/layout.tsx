@@ -1,7 +1,7 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { Oswald, Barlow, Josefin_Sans, Limelight, Poiret_One, Federo, Bodoni_Moda, Italiana } from "next/font/google";
+import { Oswald, Barlow, Josefin_Sans, Limelight, Poiret_One, Federo, Bodoni_Moda, Italiana, Syncopate } from "next/font/google";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import Chat from "@/components/Chat";
@@ -18,7 +18,8 @@ const poiret = Poiret_One({ subsets: ["latin"], weight: "400", variable: "--font
 const federo = Federo({ subsets: ["latin"], weight: "400", variable: "--font-federo", display: "swap", preload: false });
 const bodoni = Bodoni_Moda({ subsets: ["latin"], weight: "500", variable: "--font-bodoni", display: "swap", preload: false });
 const italiana = Italiana({ subsets: ["latin"], weight: "400", variable: "--font-italiana", display: "swap", preload: false });
-const fontVars = [oswald, barlow, josefin, limelight, poiret, federo, bodoni, italiana].map((f) => f.variable).join(" ");
+const syncopate = Syncopate({ subsets: ["latin"], weight: "700", variable: "--font-syncopate", display: "swap", preload: false });
+const fontVars = [oswald, barlow, josefin, limelight, poiret, federo, bodoni, italiana, syncopate].map((f) => f.variable).join(" ");
 
 export const metadata: Metadata = { title: "Chroma Noir", description: "Parlamentum Player-Run Casino" };
 
