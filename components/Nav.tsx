@@ -26,7 +26,7 @@ function Brand({ name }: { name: string }) {
       <span className="brand-mark grid h-8 w-8 place-items-center text-gold">
         <svg className="brand-star" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">
           <path fill="currentColor" d="M12 .8Q13.7 10.3 23.2 12 13.7 13.7 12 23.2 10.3 13.7.8 12 10.3 10.3 12 .8Z" />
-          <path fill="var(--color-gold-bright)" opacity="0.75" d="M12 5.2Q13 11 18.8 12 13 13 12 18.8 11 13 5.2 12 11 11 12 5.2Z" />
+          <path style={{ fill: "var(--color-gold-bright)" }} opacity="0.75" d="M12 5.2Q13 11 18.8 12 13 13 12 18.8 11 13 5.2 12 11 11 12 5.2Z" />
           <path fill="#fff" opacity="0.7" d="M12 8.8Q12.5 11.5 15.2 12 12.5 12.5 12 15.2 11.5 12.5 8.8 12 11.5 11.5 12 8.8Z" />
         </svg>
       </span>

@@ -619,11 +619,13 @@
 :root main,
 :root footer { position: relative; z-index: 1; }
 
-/* Phones: the brand, five nav icons and the theme button did not fit in 390px, so tighten the header.
+/* Phones: the brand, up to six nav icons and the theme button did not fit in 390px, so tighten the header.
    Unlayered so it beats the Tailwind padding utilities on the nav links. */
 @media (max-width: 480px) {
   header { gap: 0.4rem; padding-inline: 0.6rem; }
-  header nav a { padding-inline: 0.45rem; }
+  /* room for six icons: operators also get the Admin link */
+  header nav { gap: 0; }
+  header nav a { padding-inline: 0.3rem; }
 }
 /* Very narrow phones: the brand mark alone links home. */
 @media (max-width: 380px) {

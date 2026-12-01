@@ -288,7 +288,9 @@ export default function Memory() {
     cfg.backs && !floatBacks && backs.length ? art(`pair-back-${backs[id]}`) : art("back");
   const faceUp = (id: number) =>
     phase === "preview" || phase === "done" || revealed.has(id) || pending.includes(id);
-  const deck = cards.length ? cards : identity();
+  // Before a round is dealt there is no deck yet: show each pair's face twice rather than
+  // asking for faces 5-9, which do not exist.
+  const deck = cards.length ? cards : identity().map((i) => i % (SIZE / 2));
   const pairs = SIZE / 2;
   const small = layout === "deck";
   const arcCard = layout === "arc";
