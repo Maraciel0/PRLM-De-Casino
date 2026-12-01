@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, useSession } from "./Client";
 import { formatAmount, parseAmount } from "@/lib/money";
 
@@ -84,6 +84,11 @@ export default function Dice() {
   const [rolling, setRolling] = useState(false);
   const [hasRolled, setHasRolled] = useState(false);
   const [lastRoll, setLastRoll] = useState<{ bps: number; won: boolean; payout: number } | null>(null);
+  // Over / under: the value the meter shows while a roll spins and after it lands.
+  const [shownBps, setShownBps] = useState<number | null>(null);
+  const [spinning, setSpinning] = useState(false);
+  const spinFrame = useRef<number | null>(null);
+  useEffect(() => () => { if (spinFrame.current !== null) cancelAnimationFrame(spinFrame.current); }, []);
 
   useEffect(() => { if (!loading) setBalance(sessionBalance); }, [loading, sessionBalance]);
 
@@ -135,6 +140,32 @@ export default function Dice() {
     }, 1150);
   }
 
+  /** Sweep the over/under marker and flicker the number, then settle on `target` and run `done`. */
+  function spinTo(target: number, done: () => void) {
+    const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const duration = reduce ? 0 : 1500;
+    const from = shownBps ?? 5000;
+    const start = performance.now();
+    setSpinning(true);
+    const frame = (now: number) => {
+      const t = duration ? Math.min(1, (now - start) / duration) : 1;
+      if (t < 1) {
+        const eased = 1 - Math.pow(1 - t, 3);
+        const settle = Math.pow(1 - t, 2);
+        const sweep = Math.sin(t * 26) * 3200 * settle;
+        const value = from + (target - from) * eased + sweep + (Math.random() - 0.5) * 900 * settle;
+        setShownBps(Math.max(0, Math.min(9999, Math.round(value))));
+        spinFrame.current = requestAnimationFrame(frame);
+      } else {
+        spinFrame.current = null;
+        setShownBps(target);
+        setSpinning(false);
+        done();
+      }
+    };
+    spinFrame.current = requestAnimationFrame(frame);
+  }
+
   async function roll() {
     if (busy || !betOk) return;
     setBusy(true);
@@ -169,15 +200,18 @@ export default function Dice() {
             body: JSON.stringify({ bet, chanceBps: chance, direction: dir, idempotencyKey: crypto.randomUUID() }),
           },
         );
-        setBalance(r.balance);
-        setLastRoll({ bps: r.round.rollBps, won: r.round.won, payout: r.round.payout });
-        setLog((l) =>
-          [
-            `${(r.round.rollBps / 100).toFixed(2)} — ${r.round.won ? `WIN +${formatAmount(r.round.payout)}` : "LOSS"}`,
-            ...l,
-          ].slice(0, 20),
-        );
-        setBusy(false);
+        // Reveal the result, the log line and the new balance only once the number has landed.
+        spinTo(r.round.rollBps, () => {
+          setBalance(r.balance);
+          setLastRoll({ bps: r.round.rollBps, won: r.round.won, payout: r.round.payout });
+          setLog((l) =>
+            [
+              `${(r.round.rollBps / 100).toFixed(2)} — ${r.round.won ? `WIN +${formatAmount(r.round.payout)}` : "LOSS"}`,
+              ...l,
+            ].slice(0, 20),
+          );
+          setBusy(false);
+        });
       }
     } catch (e) {
       setErr(readError(e));
@@ -317,11 +351,36 @@ export default function Dice() {
             <p className="mt-2 text-sm text-neutral-400">
               {text.diceRangeHint ?? "Roll under or over a target. The number shown is the roll from 0.00 to 99.99."}
             </p>
-            {lastRoll && (
-              <div className={`dice-readout ${lastRoll.won ? "is-win" : ""}`} aria-live="polite">
-                <span className="dice-readout-value">{(lastRoll.bps / 100).toFixed(2)}</span>
+            {(() => {
+              // Winning zone on a 0-100 scale: under X is [0, X), over is [100 - X, 100).
+              const zoneLeft = dir === "under" ? 0 : (10_000 - chance) / 100;
+              const zoneWidth = chance / 100;
+              const outcome = spinning || !lastRoll ? "" : lastRoll.won ? "is-win" : "is-loss";
+              return (
+                <div className={`range-meter ${spinning ? "is-spinning" : ""} ${outcome}`} aria-hidden="true">
+                  <div className="range-track">
+                    <div className="range-zone" style={{ left: `${zoneLeft}%`, width: `${zoneWidth}%` }} />
+                    <div className="range-threshold" style={{ left: `${dir === "under" ? zoneWidth : zoneLeft}%` }}>
+                      <span>{dir === "under" ? "<" : "≥"} {(dir === "under" ? zoneWidth : zoneLeft).toFixed(2)}</span>
+                    </div>
+                    {shownBps !== null && (
+                      <div className="range-marker" style={{ left: `${shownBps / 100}%` }}>
+                        <span className="range-marker-value">{(shownBps / 100).toFixed(2)}</span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="range-scale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+                </div>
+              );
+            })()}
+            {(lastRoll || spinning) && (
+              <div className={`dice-readout ${!spinning && lastRoll?.won ? "is-win" : ""}`} aria-live="polite">
+                {/* the flickering number is hidden from screen readers; they hear "Rolling…" and then the result */}
+                <span className="dice-readout-value" aria-hidden={spinning}>
+                  {((spinning ? shownBps ?? 0 : lastRoll?.bps ?? 0) / 100).toFixed(2)}
+                </span>
                 <span className="dice-readout-note">
-                  {lastRoll.won ? `WIN +${formatAmount(lastRoll.payout)}` : "LOSS"}
+                  {spinning ? (text.diceRolling ?? "Rolling…") : lastRoll?.won ? `WIN +${formatAmount(lastRoll.payout)}` : "LOSS"}
                 </span>
               </div>
             )}

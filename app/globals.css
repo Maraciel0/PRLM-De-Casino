@@ -1656,3 +1656,60 @@ kbd {
       0 6px 22px -6px rgb(var(--accent-rgb) / 0.7);
   }
 }
+
+/* ---------- Dice over / under: the range meter ---------- */
+.range-meter { margin-top: 1rem; padding: 1.6rem 0.4rem 0.2rem; }
+.range-track {
+  position: relative; height: 1.1rem; border-radius: 0.3rem;
+  border: 1px solid var(--color-gold-dim);
+  background:
+    repeating-linear-gradient(90deg, rgb(var(--bright-rgb) / 0.28) 0 1px, transparent 1px 10%) 0 0 / 100% 35% no-repeat,
+    var(--inset-bg);
+}
+/* the winning zone slides when the chance or direction changes */
+.range-zone {
+  position: absolute; top: 0; bottom: 0;
+  background: linear-gradient(180deg, rgb(var(--bright-rgb) / 0.55), rgb(var(--accent-rgb) / 0.35));
+  box-shadow: inset 0 0 0 1px rgb(var(--bright-rgb) / 0.6);
+  transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1), width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.range-threshold {
+  position: absolute; top: -0.35rem; bottom: -0.35rem; width: 2px; margin-left: -1px;
+  background: var(--color-gold-bright);
+  transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.range-threshold span {
+  position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 0.2rem;
+  font-size: 0.62rem; letter-spacing: 0.08em; white-space: nowrap; color: var(--muted);
+}
+.range-marker {
+  position: absolute; top: -0.45rem; bottom: -0.45rem; width: 0; z-index: 2;
+}
+.range-marker::before {
+  content: ""; position: absolute; left: -0.45rem; top: 0; width: 0.9rem; height: 100%;
+  background: var(--color-gold-bright);
+  clip-path: polygon(50% 0, 100% 22%, 62% 22%, 62% 78%, 100% 78%, 50% 100%, 0 78%, 38% 78%, 38% 22%, 0 22%);
+  filter: drop-shadow(0 0 4px rgb(var(--accent-rgb) / 0.9));
+}
+.range-marker-value {
+  position: absolute; bottom: 100%; left: 0; transform: translateX(-50%); margin-bottom: 0.25rem;
+  padding: 0.05rem 0.45rem; border-radius: 0.25rem;
+  border: 1px solid var(--color-gold-bright); background: var(--badge-bg); color: var(--text-strong);
+  font-family: var(--font-display); font-size: 0.85rem; font-weight: 700; font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.range-meter.is-spinning .range-marker-value { color: var(--color-gold-bright); filter: blur(0.3px); animation: flicker 0.12s steps(2) infinite; }
+@keyframes flicker { 50% { opacity: 0.75; } }
+.range-meter.is-win .range-marker::before { animation: landWin 0.9s ease-out 2; }
+.range-meter.is-win .range-marker-value { box-shadow: 0 0 16px -2px rgb(var(--bright-rgb) / 0.9); color: var(--color-gold-bright); }
+.range-meter.is-win .range-zone { animation: zoneGlow 0.9s ease-out 2; }
+.range-meter.is-loss .range-marker { animation: landLoss 0.45s ease-in-out; }
+.range-meter.is-loss .range-marker-value { color: var(--bust); border-color: var(--bust); }
+@keyframes landWin { 0% { transform: scale(1); } 35% { transform: scale(1.5); } 100% { transform: scale(1); } }
+@keyframes zoneGlow { 0%, 100% { filter: none; } 40% { filter: brightness(1.6) drop-shadow(0 0 10px rgb(var(--bright-rgb) / 0.9)); } }
+@keyframes landLoss { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.range-scale { display: flex; justify-content: space-between; margin-top: 1.55rem; font-size: 0.62rem; color: var(--muted-2); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  .range-zone, .range-threshold { transition: none; }
+  .range-meter .range-marker, .range-meter .range-marker::before, .range-meter .range-zone, .range-marker-value { animation: none !important; }
+}
