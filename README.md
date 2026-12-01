@@ -61,7 +61,7 @@ theme means adding a block there and an entry in `lib/themes.ts`.
 
 ### Art Deco styling
 
-Every theme except Chroma carries an Art Deco layer, defined in `app/globals.css` under "Art Deco":
+Every theme carries an Art Deco layer, defined in `app/globals.css` under "Art Deco":
 
 - **Page artwork** (`public/themes/*-deco.svg`), in each theme's own colours:
   - Gold: sunbursts, fans, arches and fan scales (`gold-deco.svg`)
@@ -70,16 +70,16 @@ Every theme except Chroma carries an Art Deco layer, defined in `app/globals.css
   - Sunset: a striped deco sun setting behind a stepped skyline, with its reflection below (`deco-sunset.svg`)
   - Coral: fans, arches and scales in coral, gold and blue (`blush-deco.svg`)
   - Onyx VIP: marble with a lotus, fans and gold veins (`marble-deco.svg`) over the champagne diamond lattice (`deco-vip.svg`)
+  - Chroma: glowing rainbow ribbons ringed with deco pinstripes and four-point stars (`chroma-deco.svg`), drifting slowly
 - **Panel patterns**: cards, stats, menus, chat and game read-outs show a faint theme pattern behind their text
-  (`panel-gold.svg`, `icy-panel.svg`, `panel-tropical.svg`, `panel-sunset.svg`, `blush-panel.svg`, `marble-panel.svg`).
+  (`panel-gold.svg`, `icy-panel.svg`, `panel-tropical.svg`, `panel-sunset.svg`, `blush-panel.svg`, `marble-panel.svg`, `panel-chroma.svg`).
   It fades towards the middle of each panel so text stays readable. Tropical Lux panels also get crimson corners and keystones.
 - **Type**: Josefin Sans for buttons, nav and labels, plus one headline face per theme: Limelight (Gold), Poiret One (Icy),
-  Federo (Tropical Lux), Bodoni Moda (Sunset), Marcellus SC (Coral) and Italiana (Onyx VIP). Only the active theme's headline face is downloaded.
+  Federo (Tropical Lux), Bodoni Moda (Sunset), Marcellus SC (Coral), Italiana (Onyx VIP) and Syncopate (Chroma). Only the active theme's headline face is downloaded.
 - **Ornaments**: cards get an inner frame and stepped fan corners, the header and footer get a fan medallion, eyebrows
   get a double rule, and buttons are squarer with a bevelled edge.
 
-To tune a theme, change its `--deco-*` and `--panel-*` variables. To leave a new theme without the deco layer, add it to the
-`:not([data-theme="chroma"])` selectors.
+To tune a theme, change its `--deco-*` and `--panel-*` variables.
 
 
 ## Dice
