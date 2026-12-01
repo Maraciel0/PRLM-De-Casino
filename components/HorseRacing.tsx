@@ -4,6 +4,7 @@ import { api, useSession } from "./Client";
 import { formatAmount, parseAmount } from "@/lib/money";
 import { HORSE_RACE_MS } from "@/lib/horse-rules";
 import HorseLeaderboard from "./HorseLeaderboard";
+import RaceHorse, { silkColour } from "./RaceHorse";
 
 const TEST_MS = 12_000;
 
@@ -122,7 +123,7 @@ export default function HorseRacing() {
     const duration = view === "live" ? HORSE_RACE_MS : TEST_MS;
     const tick = () => setProgress(Math.max(0, Math.min(1, (Date.now() - animStart) / duration)));
     tick();
-    const i = setInterval(tick, 100);
+    const i = setInterval(tick, 50);
     return () => clearInterval(i);
   }, [view, animStart]);
 
@@ -246,21 +247,56 @@ export default function HorseRacing() {
               <span>{text.horseHouseCut ?? "House cut (10%)"}: {formatAmount(viewRace.houseCut)}</span>
             </div>
           </div>
-          <div className="race-track">
-            {data.horses.map((h, i) => (
-              <div key={h.id} className="race-lane">
-                <span className="race-lane-name">{h.name}</span>
-                <span className="race-lane-run">
-                  <span className="race-runner" style={{ left: `${runnerLeft(i, progress, viewResults, h.id)}%` }}>{i + 1}</span>
-                </span>
-                {viewResults.length > 0 && <span className="w-5 text-right text-xs tabular-nums">#{viewResults.find((r) => r.horseId === h.id)?.position}</span>}
+          {(() => {
+            const finished = progress >= 1 && viewResults.length > 0;
+            const running = progress > 0 && progress < 1;
+            const lefts = data.horses.map((h, i) => runnerLeft(i, progress, viewResults, h.id));
+            const leader = running ? lefts.indexOf(Math.max(...lefts)) : -1;
+            const winnerId = finished ? viewResults.find((r) => r.won)?.horseId : undefined;
+            return (
+              <div
+                className={`race-track ${running ? "is-running" : ""} ${finished ? "is-finished" : ""} ${progress === 0 ? "is-waiting" : ""}`}
+                data-surface={data.track.surface}
+              >
+                {running && progress < 0.07 && <div className="race-banner" role="status">And they&rsquo;re off!</div>}
+                {data.horses.map((h, i) => {
+                  const won = h.id === winnerId;
+                  return (
+                    <div key={h.id} className={`race-lane ${won ? "is-winner" : ""}`}>
+                      <span className="race-lane-name">
+                        <span className="race-silk" style={{ background: silkColour(i) }} aria-hidden="true" />
+                        {h.name}
+                      </span>
+                      <span className="race-lane-run">
+                        <span className="race-gate" aria-hidden="true" />
+                        <span
+                          className={`race-runner ${i === leader ? "is-leading" : ""} ${won ? "is-winner" : ""}`}
+                          style={{ ["--pos" as string]: lefts[i] / 100, ["--gait" as string]: `${0.34 + ((i * 7) % 5) * 0.02}s` }}
+                          aria-label={`${i + 1}. ${h.name}`}
+                        >
+                          <RaceHorse index={i} />
+                          <span className="race-num">{i + 1}</span>
+                        </span>
+                      </span>
+                      {/* positions only once the race is over, so the result isn't given away mid-race */}
+                      <span className="w-5 text-right text-xs tabular-nums">{finished ? `#${viewResults.find((r) => r.horseId === h.id)?.position}` : ""}</span>
+                    </div>
+                  );
+                })}
+                {finished && (
+                  <div className="race-confetti" aria-hidden="true">
+                    {Array.from({ length: 28 }, (_, k) => (
+                      <span key={k} style={{ left: `${(k * 37) % 100}%`, animationDelay: `${(k % 7) * 0.18}s`, ["--drift" as string]: `${((k * 13) % 9) - 4}rem` }} />
+                    ))}
+                  </div>
+                )}
               </div>
-            ))}
-          </div>
+            );
+          })()}
           {progress >= 1 && viewResults.length > 0 && (
             <div className="space-y-2">
-              <p className="text-center text-sm text-gold-bright">
-                {text.horseWinner ?? "Winner"}: {viewResults.find((r) => r.won)?.horseName}
+              <p className="race-winner-banner">
+                <span>{text.horseWinner ?? "Winner"}</span> {viewResults.find((r) => r.won)?.horseName}
               </p>
               <ResultTable results={viewResults} />
             </div>
