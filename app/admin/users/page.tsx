@@ -10,7 +10,7 @@ type Row = {
 };
 type Res = {
   rows: Row[]; page: number; pageSize: number; matching: number;
-  summary: { total: number; linked: number; held: number };
+  summary: { total: number; linked: number; held: number; playHeld?: number };
 };
 
 const SORTS = [
@@ -65,6 +65,12 @@ export default function Page() {
           <div className="stat"><p className="stat-label">Linked</p><p className="stat-value">{data.summary.linked}</p></div>
           <div className="stat"><p className="stat-label">Held balances</p><p className="stat-value gold">{formatAmount(data.summary.held)}</p></div>
         </div>
+      )}
+      {data && (data.summary.playHeld ?? 0) > 0 && (
+        <p className="text-xs text-neutral-500">
+          Held balances are players&rsquo; real gold. Operators also hold {formatAmount(data.summary.playHeld ?? 0)} play gold,
+          which is not counted.
+        </p>
       )}
 
       <div className="grid gap-2 sm:grid-cols-[1fr_auto]">

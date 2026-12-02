@@ -11,6 +11,7 @@ type Stats = {
   treasury: number; owed: number; held: number; profit: number;
   shortfall: number; stopLoss: number; bankroll: number; paused: boolean;
   games: GameStat[];
+  playMoney?: number;
 };
 
 export default function Page() {
@@ -52,6 +53,10 @@ export default function Page() {
           </p>
         </div>
       </div>
+      <p className="text-xs text-neutral-500">
+        Players&rsquo; gold only. Operator gold is play money and is left out of every figure on this page
+        {(s.playMoney ?? 0) > 0 && <> (operators currently hold {formatAmount(s.playMoney ?? 0)} play gold)</>}.
+      </p>
       <p className="text-sm text-neutral-400">
         Declared bankroll {formatAmount(s.bankroll)} · stop-loss at {formatAmount(s.stopLoss)} shortfall
         {s.paused && <span className="text-red-400"> · TABLES PAUSED</span>}

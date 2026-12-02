@@ -48,7 +48,9 @@ export const GET = route(async (req: Request) => {
     db.select({
       total: sql<number>`count(*)::int`,
       linked: sql<number>`count(${users.linkedAt})::int`,
-      held: sql<number>`coalesce(sum(${wallets.balance}), 0)::float8`,
+      // Players' balances only; operators' play gold is reported separately.
+      held: sql<number>`coalesce(sum(${wallets.balance}) filter (where ${users.role} = 'player'), 0)::float8`,
+      playHeld: sql<number>`coalesce(sum(${wallets.balance}) filter (where ${users.role} = 'operator'), 0)::float8`,
     }).from(users).leftJoin(wallets, eq(wallets.userId, users.id)),
 
     getHouseProfitByUser(),

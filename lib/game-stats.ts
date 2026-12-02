@@ -2,7 +2,8 @@ import { db } from "./db";
 import {
   rounds, memoryRounds, blackjackRounds, rouletteRounds,
 } from "./db/schema";
-import { eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
+import { isRealMoney } from "./play-money";
 import { DIFFICULTIES, type Difficulty } from "./memory";
 
 export type GameStat = {
@@ -28,7 +29,7 @@ async function dice(): Promise<GameStat> {
     rounds: sql<number>`count(*)::int`,
     wagered: sql<number>`coalesce(sum(${rounds.bet}), 0)::bigint`,
     returned: sql<number>`coalesce(sum(${rounds.payout}), 0)::bigint`,
-  }).from(rounds).where(eq(rounds.game, "dice"));
+  }).from(rounds).where(and(eq(rounds.game, "dice"), isRealMoney(rounds.userId)));
   return stat("dice", "Dice", {
     rounds: r?.rounds ?? 0, wagered: r?.wagered ?? 0, returned: r?.returned ?? 0,
   });
@@ -40,7 +41,7 @@ async function memory(): Promise<GameStat> {
     rounds: sql<number>`count(*)::int`,
     returned: sql<number>`coalesce(sum(${memoryRounds.payout}), 0)::bigint`,
   }).from(memoryRounds)
-    .where(inArray(memoryRounds.status, ["won", "lost"]))
+    .where(and(inArray(memoryRounds.status, ["won", "lost"]), isRealMoney(memoryRounds.userId)))
     .groupBy(memoryRounds.difficulty);
 
   let played = 0;
@@ -62,7 +63,7 @@ async function blackjack(): Promise<GameStat> {
     rounds: sql<number>`count(*)::int`,
     wagered: sql<number>`coalesce(sum(${blackjackRounds.bet} + case when ${blackjackRounds.doubled} then ${blackjackRounds.bet} else 0 end), 0)::bigint`,
     returned: sql<number>`coalesce(sum(${blackjackRounds.payout}), 0)::bigint`,
-  }).from(blackjackRounds).where(eq(blackjackRounds.status, "settled"));
+  }).from(blackjackRounds).where(and(eq(blackjackRounds.status, "settled"), isRealMoney(blackjackRounds.userId)));
   return stat("blackjack", "Blackjack", {
     rounds: r?.rounds ?? 0, wagered: r?.wagered ?? 0, returned: r?.returned ?? 0,
   });
@@ -73,13 +74,13 @@ async function roulette(): Promise<GameStat> {
     rounds: sql<number>`count(*)::int`,
     wagered: sql<number>`coalesce(sum(${rouletteRounds.bet}), 0)::bigint`,
     returned: sql<number>`coalesce(sum(${rouletteRounds.payout}), 0)::bigint`,
-  }).from(rouletteRounds);
+  }).from(rouletteRounds).where(isRealMoney(rouletteRounds.userId));
   return stat("roulette", "Roulette", {
     rounds: r?.rounds ?? 0, wagered: r?.wagered ?? 0, returned: r?.returned ?? 0,
   });
 }
 
-/** Finished rounds only, so profit matches gold actually paid back. */
+/** Finished rounds only, so profit matches gold actually paid back. Operator play-money rounds are left out. */
 export async function getGameStats(): Promise<GameStat[]> {
   return Promise.all([dice(), memory(), blackjack(), roulette()]);
 }
