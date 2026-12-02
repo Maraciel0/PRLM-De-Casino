@@ -1,13 +1,16 @@
 import { db } from "@/lib/db";
 import { transfers, users, audit, announcements, siteText } from "@/lib/db/schema";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { requireOperator, assertCsrf } from "@/lib/auth";
-import { getLiability, getPlayMoney, getTreasury } from "@/lib/liability";
+import { getFeeTotals, getLiability, getPlayMoney, getTreasury } from "@/lib/liability";
+import { depositCharges, ensureFeeColumns } from "@/lib/fees";
+import { refCode } from "@/lib/ref";
+import { parseAmount } from "@/lib/money";
 import { getSettings, updateSettings } from "@/lib/settings";
 import { getAllAnnouncements } from "@/lib/announcements";
 import { getSiteText } from "@/lib/site-text";
 import { getGameStats } from "@/lib/game-stats";
-import { settingsInput, announcementInput } from "@/lib/validation";
+import { settingsInput, announcementInput, manualTransferInput } from "@/lib/validation";
 import { applyDelta } from "@/lib/wallet";
 import { route, json, fail } from "@/lib/http";
 
@@ -16,6 +19,7 @@ export const dynamic = "force-dynamic";
 
 export const GET = route(async (_req: Request, ctx: Ctx) => {
   await requireOperator();
+  await ensureFeeColumns();
   const seg = (await ctx.params).path;
 
   if (seg[0] === "deposits") {
@@ -26,7 +30,8 @@ export const GET = route(async (_req: Request, ctx: Ctx) => {
     }).from(transfers).innerJoin(users, eq(users.id, transfers.userId))
       .where(and(eq(transfers.direction, "deposit"), eq(transfers.status, "awaiting_operator")))
       .orderBy(asc(transfers.createdAt)).limit(100);
-    return json({ rows });
+    const { depositFee, exportTaxBps } = await getSettings();
+    return json({ rows, depositFee, exportTaxBps });
   }
 
   if (seg[0] === "withdrawals") {
@@ -47,7 +52,9 @@ export const GET = route(async (_req: Request, ctx: Ctx) => {
   if (seg[0] === "content") return json({ text: await getSiteText() });
 
   if (seg[0] === "stats") {
-    const [s, t, l, games, playMoney] = await Promise.all([getSettings(), getTreasury(), getLiability(), getGameStats(), getPlayMoney()]);
+    const [s, t, l, games, playMoney, fees] = await Promise.all([
+      getSettings(), getTreasury(), getLiability(), getGameStats(), getPlayMoney(), getFeeTotals(),
+    ]);
     const profit = t - l.total;
     return json({
       treasury: t,
@@ -60,6 +67,10 @@ export const GET = route(async (_req: Request, ctx: Ctx) => {
       paused: s.paused,
       games,
       playMoney,
+      feesCollected: fees.fees,
+      exportTax: fees.tax,
+      depositFee: s.depositFee,
+      exportTaxBps: s.exportTaxBps,
     });
   }
 
@@ -97,6 +108,7 @@ export const PATCH = route(async (req: Request, ctx: Ctx) => {
 export const POST = route(async (req: Request, ctx: Ctx) => {
   await assertCsrf(req);
   const op = await requireOperator();
+  await ensureFeeColumns();
   const seg = (await ctx.params).path;
   const body = await req.json().catch(() => ({}));
 
@@ -110,11 +122,14 @@ export const POST = route(async (req: Request, ctx: Ctx) => {
       return json({ ok: true });
     }
 
+    // The player is credited the deposit; the fee (less export tax) is the house's.
+    const settings = await getSettings();
+    const { fee, tax } = depositCharges(t.amount, settings.depositFee, settings.exportTaxBps);
     await db.transaction(async (tx) => {
       await applyDelta(tx, t.userId, t.amount, "deposit", t.id);
-      await tx.update(transfers).set({ status: "confirmed", handledBy: op.id, updatedAt: new Date() }).where(eq(transfers.id, t.id));
+      await tx.update(transfers).set({ status: "confirmed", fee, tax, handledBy: op.id, updatedAt: new Date() }).where(eq(transfers.id, t.id));
     });
-    await db.insert(audit).values({ operatorId: op.id, action: "deposit.confirm", target: t.id, detail: { amount: t.amount } });
+    await db.insert(audit).values({ operatorId: op.id, action: "deposit.confirm", target: t.id, detail: { amount: t.amount, fee, tax } });
     return json({ ok: true });
   }
 
@@ -136,6 +151,51 @@ export const POST = route(async (req: Request, ctx: Ctx) => {
     }).where(eq(transfers.id, t.id));
     await db.insert(audit).values({ operatorId: op.id, action: "withdraw.paid", target: t.id, detail: { amount: t.amount } });
     return json({ ok: true });
+  }
+
+  // Record gold received from, or paid out to, a player outside the request queue.
+  if (seg[0] === "manual") {
+    const input = manualTransferInput.parse(body);
+    const [dup] = await db.select().from(transfers).where(eq(transfers.idempotencyKey, input.idempotencyKey)).limit(1);
+    if (dup) return json({ transfer: dup, replay: true });
+
+    const [player] = await db.select({ id: users.id, handle: users.handle }).from(users)
+      .where(sql`lower(${users.handle}) = lower(${input.handle})`).limit(1);
+    if (!player) return fail(404, `No account called ${input.handle}`);
+    const amount = input.amount;
+
+    if (input.kind === "deposit") {
+      const settings = await getSettings();
+      let feeUnits = settings.depositFee;
+      if (input.fee !== undefined && input.fee !== "") {
+        try { feeUnits = input.fee === "0" ? 0 : parseAmount(input.fee); } catch { return fail(400, "Bad fee"); }
+      }
+      const { fee, tax } = depositCharges(amount, feeUnits, settings.exportTaxBps);
+      const t = await db.transaction(async (tx) => {
+        const [row] = await tx.insert(transfers).values({
+          userId: player.id, direction: "deposit", amount, fee, tax, status: "confirmed",
+          refCode: refCode("DEP"), gameTxId: input.gameTxId || null, idempotencyKey: input.idempotencyKey,
+          operatorNote: input.note || "Recorded by operator", handledBy: op.id,
+        }).returning();
+        await applyDelta(tx, player.id, amount, "deposit", row.id);
+        return row;
+      });
+      await db.insert(audit).values({ operatorId: op.id, action: "deposit.manual", target: t.id, detail: { handle: player.handle, amount, fee, tax } });
+      return json({ transfer: t });
+    }
+
+    // A payout already sent in-game: take it off the player's balance and record it as paid.
+    const t = await db.transaction(async (tx) => {
+      const [row] = await tx.insert(transfers).values({
+        userId: player.id, direction: "withdraw", amount, status: "paid",
+        refCode: refCode("WDR"), gameTxId: input.gameTxId || null, idempotencyKey: input.idempotencyKey,
+        operatorNote: input.note || "Recorded by operator", handledBy: op.id,
+      }).returning();
+      await applyDelta(tx, player.id, -amount, "withdraw", row.id);
+      return row;
+    });
+    await db.insert(audit).values({ operatorId: op.id, action: "withdraw.manual", target: t.id, detail: { handle: player.handle, amount } });
+    return json({ transfer: t });
   }
 
   if (seg[0] === "announcements") {

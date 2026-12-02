@@ -1,0 +1,30 @@
+import { sql } from "drizzle-orm";
+import { db } from "./db";
+
+/**
+ * Deposit fee and export tax.
+ *
+ * A player who deposits D sends D + fee in-game. Export tax takes taxBps of (D + fee) in transit,
+ * so the house receives D + fee - tax. The player is credited D, and fee - tax is the house's.
+ * Both are written onto the transfer when it is confirmed, so later changes to the settings
+ * never rewrite past deposits.
+ */
+export function depositCharges(amount: number, fee: number, taxBps: number) {
+  const tax = Math.floor(((amount + fee) * taxBps) / 10_000);
+  return { fee, tax, received: amount + fee - tax, houseShare: fee - tax };
+}
+
+let ready: Promise<void> | null = null;
+
+/** Adds the fee and tax columns on databases created before they existed. Safe to run repeatedly. */
+export function ensureFeeColumns(): Promise<void> {
+  if (!ready) {
+    ready = (async () => {
+      await db.execute(sql`ALTER TABLE settings ADD COLUMN IF NOT EXISTS deposit_fee bigint NOT NULL DEFAULT 0`);
+      await db.execute(sql`ALTER TABLE settings ADD COLUMN IF NOT EXISTS export_tax_bps integer NOT NULL DEFAULT 0`);
+      await db.execute(sql`ALTER TABLE transfers ADD COLUMN IF NOT EXISTS fee bigint NOT NULL DEFAULT 0`);
+      await db.execute(sql`ALTER TABLE transfers ADD COLUMN IF NOT EXISTS tax bigint NOT NULL DEFAULT 0`);
+    })().catch((e) => { ready = null; throw e; });
+  }
+  return ready;
+}

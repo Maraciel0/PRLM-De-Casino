@@ -12,6 +12,7 @@ type Stats = {
   shortfall: number; stopLoss: number; bankroll: number; paused: boolean;
   games: GameStat[];
   playMoney?: number;
+  feesCollected?: number; exportTax?: number; depositFee?: number; exportTaxBps?: number;
 };
 
 export default function Page() {
@@ -53,6 +54,12 @@ export default function Page() {
           </p>
         </div>
       </div>
+      <p className="text-sm text-neutral-400">
+        Profit includes deposit fees of <span className="text-emerald-400">+{formatAmount(s.feesCollected ?? 0)}</span> less
+        export tax of <span className="text-red-400">−{formatAmount(s.exportTax ?? 0)}</span>
+        {" "}(now {formatAmount(s.depositFee ?? 0)} gold per deposit, {(s.exportTaxBps ?? 0) / 100}% tax; change these in{" "}
+        <a href="/admin/settings" className="underline">Settings</a>).
+      </p>
       <p className="text-xs text-neutral-500">
         Players&rsquo; gold only. Operator gold is play money and is left out of every figure on this page
         {(s.playMoney ?? 0) > 0 && <> (operators currently hold {formatAmount(s.playMoney ?? 0)} play gold)</>}.

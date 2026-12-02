@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { api, useSession } from "./Client";
-import { formatAmount } from "@/lib/money";
+import { formatAmount, parseAmount } from "@/lib/money";
 import RichText from "./RichText";
 
 type T = { id: string; direction: string; amount: number; status: string; refCode: string };
@@ -13,14 +13,16 @@ export default function WalletPanel() {
   const playMoney = user?.role === "operator";
   const [balance, setBalance] = useState(0);
   const [moves, setMoves] = useState<T[]>([]);
+  const [depositFee, setDepositFee] = useState(0);
   const [amount, setAmount] = useState("");
   const [txId, setTxId] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
 
   const load = () =>
-    api<{ balance: number; transfers: T[] }>("/api/wallet").then((d) => {
+    api<{ balance: number; transfers: T[]; depositFee?: number }>("/api/wallet").then((d) => {
       setBalance(d.balance);
       setMoves(d.transfers);
+      setDepositFee(d.depositFee ?? 0);
     });
 
   useEffect(() => {
@@ -96,6 +98,16 @@ export default function WalletPanel() {
             {text.walletWithdraw ?? "Withdraw"}
           </button>
         </div>
+        {signedIn && depositFee > 0 && !playMoney && (
+          <p className="mt-3 text-xs text-neutral-400">
+            Deposit fee: <strong>{formatAmount(depositFee)} gold</strong>. Send the amount plus the fee in-game
+            {(() => {
+              try { return amount ? <> (<strong>{formatAmount(parseAmount(amount) + depositFee)}</strong> for this deposit)</> : null; }
+              catch { return null; }
+            })()}
+            ; your balance is credited the amount.
+          </p>
+        )}
         {signedIn ? (
           <p className="mt-3 text-xs text-neutral-500">
             Send deposits in-game to <strong>{process.env.NEXT_PUBLIC_HOUSE ?? "the house account"}</strong> first, then submit the ticket.

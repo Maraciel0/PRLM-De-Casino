@@ -35,6 +35,10 @@ export const settings = pgTable("settings", {
   stopLossLiability: bigint("stop_loss_liability", { mode: "number" }).notNull().default(4_000_000),
   paused: boolean("paused").notNull().default(false),
   payoutSlaMinutes: integer("payout_sla_minutes").notNull().default(30),
+  /** Flat fee, in units, that a player sends on top of every deposit. */
+  depositFee: bigint("deposit_fee", { mode: "number" }).notNull().default(0),
+  /** Export tax on (deposit + fee), in basis points: 100 = 1%. The house never receives it. */
+  exportTaxBps: integer("export_tax_bps").notNull().default(0),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -52,6 +56,9 @@ export const transfers = pgTable("transfers", {
   status: status("status").notNull(),
   refCode: text("ref_code").notNull().unique(),
   gameTxId: text("game_tx_id"),
+  /** Deposits: the fee charged and the export tax lost on (amount + fee), fixed when confirmed. */
+  fee: bigint("fee", { mode: "number" }).notNull().default(0),
+  tax: bigint("tax", { mode: "number" }).notNull().default(0),
   idempotencyKey: text("idempotency_key").notNull().unique(),
   operatorNote: text("operator_note"),
   handledBy: uuid("handled_by").references(() => users.id),
