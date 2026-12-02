@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { transfers, users, audit, announcements, siteText } from "@/lib/db/schema";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { requireOperator, assertCsrf } from "@/lib/auth";
-import { getLiability, getTreasury } from "@/lib/liability";
+import { getLiability, getPlayMoney, getTreasury } from "@/lib/liability";
 import { getSettings, updateSettings } from "@/lib/settings";
 import { getAllAnnouncements } from "@/lib/announcements";
 import { getSiteText } from "@/lib/site-text";
@@ -22,7 +22,7 @@ export const GET = route(async (_req: Request, ctx: Ctx) => {
     const rows = await db.select({
       id: transfers.id, amount: transfers.amount, refCode: transfers.refCode,
       gameTxId: transfers.gameTxId, createdAt: transfers.createdAt,
-      handle: users.handle, profileCode: users.profileCode,
+      handle: users.handle, profileCode: users.profileCode, role: users.role,
     }).from(transfers).innerJoin(users, eq(users.id, transfers.userId))
       .where(and(eq(transfers.direction, "deposit"), eq(transfers.status, "awaiting_operator")))
       .orderBy(asc(transfers.createdAt)).limit(100);
@@ -47,7 +47,7 @@ export const GET = route(async (_req: Request, ctx: Ctx) => {
   if (seg[0] === "content") return json({ text: await getSiteText() });
 
   if (seg[0] === "stats") {
-    const [s, t, l, games] = await Promise.all([getSettings(), getTreasury(), getLiability(), getGameStats()]);
+    const [s, t, l, games, playMoney] = await Promise.all([getSettings(), getTreasury(), getLiability(), getGameStats(), getPlayMoney()]);
     const profit = t - l.total;
     return json({
       treasury: t,
@@ -59,6 +59,7 @@ export const GET = route(async (_req: Request, ctx: Ctx) => {
       bankroll: s.bankroll,
       paused: s.paused,
       games,
+      playMoney,
     });
   }
 

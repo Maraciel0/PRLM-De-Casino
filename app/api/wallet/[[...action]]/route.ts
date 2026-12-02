@@ -46,6 +46,20 @@ export const POST = route(async (req: Request, ctx: Ctx) => {
     const [dup] = await db.select().from(transfers).where(eq(transfers.idempotencyKey, idempotencyKey)).limit(1);
     if (dup) return json({ transfer: dup, replay: true });
 
+    // Operator gold is play money (see lib/play-money.ts). It was never paid in, so nothing is sent
+    // in-game: the withdrawal just removes it, straight away, without going through the queue.
+    if (u.role === "operator") {
+      const t = await db.transaction(async (tx) => {
+        const [row] = await tx.insert(transfers).values({
+          userId: u.id, direction: "withdraw", amount, status: "paid",
+          refCode: refCode("WDR"), idempotencyKey, operatorNote: "Play gold removed; nothing sent in-game",
+        }).returning();
+        await applyDelta(tx, u.id, -amount, "withdraw_play", row.id);
+        return row;
+      });
+      return json({ transfer: t, playMoney: true });
+    }
+
     const [open] = await db.select({ c: count() }).from(transfers).where(and(
       eq(transfers.userId, u.id), eq(transfers.direction, "withdraw"),
       inArray(transfers.status, ["held", "awaiting_operator"])));

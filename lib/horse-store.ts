@@ -6,6 +6,7 @@ import { assertCanBet } from "./liability";
 import { formatAmount } from "./money";
 import { hashSeed, newSeed, rollFloat } from "./fair";
 import { applyDelta } from "./wallet";
+import { isRealMoney } from "./play-money";
 import { invalidateLeaderboards } from "./leaderboard";
 import {
   DEFAULT_HORSES, DEFAULT_TRACKS, HORSE_MIN_BET, WONDER_BONUS, WONDER_IDS,
@@ -173,10 +174,12 @@ async function resolveRace(key: string, now: Date) {
     const trackHorses = horseRows.filter((h) => h.trackId === race.trackId);
     if (!track || trackHorses.length === 0) throw new Error("Horse race configuration missing");
 
+    // Only players' gold forms the pool and nudges the race. Operator play money is settled
+    // separately in settleRace, so it can neither fund player winnings nor steer the result.
     const stakeRows = await tx.select({
       horseId: horseBets.horseId,
       amount: sql<number>`coalesce(sum(${horseBets.amount}), 0)::bigint`,
-    }).from(horseBets).where(eq(horseBets.raceId, race.id)).groupBy(horseBets.horseId);
+    }).from(horseBets).where(and(eq(horseBets.raceId, race.id), isRealMoney(horseBets.userId))).groupBy(horseBets.horseId);
     const stakes = new Map(stakeRows.map((r) => [r.horseId, Number(r.amount)]));
     const wonder = rollFloat(race.serverSeed, `horse:${race.raceDate ?? key}`, race.nonce);
     const wonderId = WONDER_IDS[Math.floor(wonder * WONDER_IDS.length)];
@@ -204,13 +207,32 @@ async function settleRace(key: string, now: Date) {
     const [race] = await tx.select().from(horseRaces).where(eq(horseRaces.id, row.id)).for("update").limit(1);
     if (!race || race.status !== "running" || !race.winnerHorseId) return;
 
+    // Players share the real pool (players' stakes only, stored on the race).
     const distributable = race.totalPool - race.houseCut;
     const winners = await tx.select({ userId: horseBets.userId, amount: horseBets.amount })
       .from(horseBets)
-      .where(and(eq(horseBets.raceId, race.id), eq(horseBets.horseId, race.winnerHorseId)));
+      .where(and(eq(horseBets.raceId, race.id), eq(horseBets.horseId, race.winnerHorseId), isRealMoney(horseBets.userId)));
     for (const bet of winners) {
       const payout = payoutFor(distributable, race.winningPool, bet.amount);
       if (payout > 0) await applyDelta(tx, bet.userId, payout, "horse_win", race.id);
+    }
+
+    // Operators' play-money bets are paid in play money at the odds of a pool that includes
+    // every bet, so their results feel real. None of it comes out of, or goes into, the real pool.
+    const opWinners = await tx.select({ userId: horseBets.userId, amount: horseBets.amount })
+      .from(horseBets)
+      .where(and(eq(horseBets.raceId, race.id), eq(horseBets.horseId, race.winnerHorseId), sql`not ${isRealMoney(horseBets.userId)}`));
+    if (opWinners.length) {
+      const [all] = await tx.select({
+        total: sql<number>`coalesce(sum(${horseBets.amount}), 0)::bigint`,
+        winning: sql<number>`coalesce(sum(case when ${horseBets.horseId} = ${race.winnerHorseId} then ${horseBets.amount} else 0 end), 0)::bigint`,
+      }).from(horseBets).where(eq(horseBets.raceId, race.id));
+      const allTotal = Number(all?.total ?? 0);
+      const allWinning = Number(all?.winning ?? 0);
+      for (const bet of opWinners) {
+        const payout = payoutFor(allTotal - houseCut(allTotal), allWinning, bet.amount);
+        if (payout > 0) await applyDelta(tx, bet.userId, payout, "horse_win", race.id);
+      }
     }
     await tx.update(horseRaces).set({ status: "finished", finishedAt: now }).where(eq(horseRaces.id, race.id));
   });

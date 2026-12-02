@@ -3,29 +3,38 @@ import { wallets, transfers } from "./db/schema";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { getSettings } from "./settings";
 import { HttpError } from "./auth";
+import { isPlayMoney, isRealMoney } from "./play-money";
 
-/** Gold actually on hand: confirmed deposits minus paid withdrawals. */
+/** Gold actually on hand: players' confirmed deposits minus paid withdrawals. Operator play money is left out. */
 export async function getTreasury(): Promise<number> {
   const [d] = await db.select({ s: sql<number>`coalesce(sum(${transfers.amount}), 0)::bigint` })
     .from(transfers)
-    .where(and(eq(transfers.direction, "deposit"), eq(transfers.status, "confirmed")));
+    .where(and(eq(transfers.direction, "deposit"), eq(transfers.status, "confirmed"), isRealMoney(transfers.userId)));
 
   const [w] = await db.select({ s: sql<number>`coalesce(sum(${transfers.amount}), 0)::bigint` })
     .from(transfers)
-    .where(and(eq(transfers.direction, "withdraw"), eq(transfers.status, "paid")));
+    .where(and(eq(transfers.direction, "withdraw"), eq(transfers.status, "paid"), isRealMoney(transfers.userId)));
 
   return Number(d?.s ?? 0) - Number(w?.s ?? 0);
 }
 
-/** Balances owed to players, plus withdrawals committed but not yet sent. */
+/** Balances owed to players, plus withdrawals committed but not yet sent. Operator play money is left out. */
 export async function getLiability(): Promise<{ owed: number; held: number; total: number }> {
-  const [w] = await db.select({ s: sql<number>`coalesce(sum(${wallets.balance}), 0)::bigint` }).from(wallets);
+  const [w] = await db.select({ s: sql<number>`coalesce(sum(${wallets.balance}), 0)::bigint` }).from(wallets)
+    .where(isRealMoney(wallets.userId));
   const [h] = await db.select({ s: sql<number>`coalesce(sum(${transfers.amount}), 0)::bigint` })
     .from(transfers)
-    .where(and(eq(transfers.direction, "withdraw"), inArray(transfers.status, ["held", "awaiting_operator"])));
+    .where(and(eq(transfers.direction, "withdraw"), inArray(transfers.status, ["held", "awaiting_operator"]), isRealMoney(transfers.userId)));
 
   const owed = Number(w?.s ?? 0), held = Number(h?.s ?? 0);
   return { owed, held, total: owed + held };
+}
+
+/** Play gold currently held by operators. Shown for reference; never counted as the house's money. */
+export async function getPlayMoney(): Promise<number> {
+  const [w] = await db.select({ s: sql<number>`coalesce(sum(${wallets.balance}), 0)::bigint` }).from(wallets)
+    .where(isPlayMoney(wallets.userId));
+  return Number(w?.s ?? 0);
 }
 
 /** House profit and loss. Positive means the house is ahead. */

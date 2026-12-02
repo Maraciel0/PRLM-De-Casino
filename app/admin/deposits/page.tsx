@@ -5,7 +5,7 @@ import { formatAmount } from "@/lib/money";
 
 type Row = {
   id: string; amount: number; refCode: string; gameTxId: string | null;
-  handle: string | null; profileCode: string | null;
+  handle: string | null; profileCode: string | null; role?: "player" | "operator";
 };
 
 export default function Page() {
@@ -27,7 +27,15 @@ export default function Page() {
         <div key={r.id} className="card">
           <div className="flex justify-between gap-4">
             <div>
-              <p className="font-medium">{formatAmount(r.amount)} gold — {r.handle}</p>
+              <p className="font-medium">
+                {formatAmount(r.amount)} gold — {r.handle}
+                {r.role === "operator" && <span className="pill ml-2">Operator · play gold</span>}
+              </p>
+              {r.role === "operator" && (
+                <p className="mt-1 text-xs text-neutral-500">
+                  No in-game transfer needed. Operator gold is play money and never counts toward the treasury or profit.
+                </p>
+              )}
               <p className="mono mt-1 text-amber-400">code: {r.profileCode ?? "—"}</p>
               <p className="mono mt-1 text-neutral-500">tx: {r.gameTxId ?? "—"}</p>
               <p className="mono text-neutral-600">ticket: {r.refCode}</p>

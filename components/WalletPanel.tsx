@@ -9,6 +9,8 @@ type T = { id: string; direction: string; amount: number; status: string; refCod
 export default function WalletPanel() {
   const { user, loading, text } = useSession();
   const signedIn = Boolean(user);
+  // Operator gold is play money: it never counts as the house's money, and withdrawing it just removes it.
+  const playMoney = user?.role === "operator";
   const [balance, setBalance] = useState(0);
   const [moves, setMoves] = useState<T[]>([]);
   const [amount, setAmount] = useState("");
@@ -43,11 +45,13 @@ export default function WalletPanel() {
   async function withdraw() {
     setMsg(null);
     try {
-      await api("/api/wallet/withdraw", {
+      const r = await api<{ playMoney?: boolean }>("/api/wallet/withdraw", {
         method: "POST",
         body: JSON.stringify({ amount, idempotencyKey: crypto.randomUUID() }),
       });
-      setMsg("Withdrawal held. The house sends within the stated SLA.");
+      setMsg(r.playMoney
+        ? "Play gold removed. Nothing is sent in-game."
+        : "Withdrawal held. The house sends within the stated SLA.");
       load();
     } catch (e) {
       setMsg((e as Error).message);
@@ -61,8 +65,14 @@ export default function WalletPanel() {
       <div className="card">
         <h1 className="text-lg font-semibold">{text.walletTitle ?? "Wallet"}</h1>
         <p className="mt-3 text-3xl font-semibold tabular-nums">
-          {signedIn ? formatAmount(balance) : "—"} <span className="text-sm text-neutral-500">gold</span>
+          {signedIn ? formatAmount(balance) : "—"} <span className="text-sm text-neutral-500">{playMoney ? "play gold" : "gold"}</span>
         </p>
+        {playMoney && (
+          <p className="mt-1 text-xs text-neutral-500">
+            Operator gold is play money. It stays out of the house&rsquo;s figures and shared pools. Withdrawing it
+            removes it straight away; nothing is sent in-game.
+          </p>
+        )}
         <input
           className="mt-4"
           value={amount}
