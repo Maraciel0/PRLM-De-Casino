@@ -10,7 +10,11 @@ type Row = {
 
 export default function Page() {
   const [rows, setRows] = useState<Row[]>([]);
-  const load = () => api<{ rows: Row[] }>("/api/admin/deposits").then((d) => setRows(d.rows)).catch(() => {});
+  const [fee, setFee] = useState(0);
+  const load = () => api<{ rows: Row[]; depositFee?: number }>("/api/admin/deposits").then((d) => {
+    setRows(d.rows);
+    setFee(d.depositFee ?? 0);
+  }).catch(() => {});
   useEffect(() => { load(); const i = setInterval(load, 10_000); return () => clearInterval(i); }, []);
 
   const act = (id: string, action: string) =>
@@ -34,6 +38,11 @@ export default function Page() {
               {r.role === "operator" && (
                 <p className="mt-1 text-xs text-neutral-500">
                   No in-game transfer needed. Operator gold is play money and never counts toward the treasury or profit.
+                </p>
+              )}
+              {fee > 0 && r.role !== "operator" && (
+                <p className="mt-1 text-xs text-neutral-400">
+                  Expect {formatAmount(r.amount + fee)} in-game ({formatAmount(r.amount)} + {formatAmount(fee)} fee), before export tax.
                 </p>
               )}
               <p className="mono mt-1 text-amber-400">code: {r.profileCode ?? "—"}</p>

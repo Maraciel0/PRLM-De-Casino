@@ -8,6 +8,7 @@ import { getSettings } from "@/lib/settings";
 import { refCode } from "@/lib/ref";
 import { route, json, fail } from "@/lib/http";
 import { limit } from "@/lib/rate-limit";
+import { ensureFeeColumns } from "@/lib/fees";
 
 type Ctx = { params: Promise<{ action?: string[] }> };
 export const dynamic = "force-dynamic";
@@ -15,10 +16,12 @@ export const dynamic = "force-dynamic";
 export const GET = route(async (_req: Request, ctx: Ctx) => {
   if ((await ctx.params).action?.length) return fail(404, "Not found");
   const u = await requireUser();
+  await ensureFeeColumns();
+  const { depositFee } = await getSettings();
   const [w] = await db.select({ b: wallets.balance }).from(wallets).where(eq(wallets.userId, u.id)).limit(1);
   const entries = await db.select().from(ledger).where(eq(ledger.userId, u.id)).orderBy(desc(ledger.createdAt)).limit(40);
   const moves = await db.select().from(transfers).where(eq(transfers.userId, u.id)).orderBy(desc(transfers.createdAt)).limit(20);
-  return json({ balance: w?.b ?? 0, entries, transfers: moves });
+  return json({ balance: w?.b ?? 0, entries, transfers: moves, depositFee });
 });
 
 export const POST = route(async (req: Request, ctx: Ctx) => {
@@ -26,6 +29,7 @@ export const POST = route(async (req: Request, ctx: Ctx) => {
   const [action] = (await ctx.params).action ?? [];
   const u = await requireUser();
   if (!u.linked) return fail(409, "Link your account first");
+  await ensureFeeColumns();
 
   if (action === "deposit") {
     if (!limit(`dep:${u.id}`, 10, 60_000)) return fail(429, "Slow down");

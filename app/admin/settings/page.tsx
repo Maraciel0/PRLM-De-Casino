@@ -4,6 +4,12 @@ import { api } from "@/components/Client";
 
 type S = Record<string, number | boolean>;
 
+/** Plain-language help for settings whose raw value is not obvious. Gold amounts are stored in units of 1/10,000. */
+const HELP: Record<string, (v: number) => string> = {
+  depositFee: (v) => `Flat fee a player sends on top of each deposit, in units (10,000 = 1 gold). Now ${(v / 10_000).toLocaleString()} gold.`,
+  exportTaxBps: (v) => `Export tax taken from (deposit + fee) when it reaches the house, in basis points (100 = 1%). Now ${v / 100}%.`,
+};
+
 export default function Page() {
   const [s, setS] = useState<S | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -29,6 +35,7 @@ export default function Page() {
           ) : (
             <input value={String(v)} onChange={(e) => setS({ ...s, [k]: Number(e.target.value) })} />
           )}
+          {HELP[k] && typeof v === "number" && <span className="mt-1 block text-xs text-neutral-500">{HELP[k](v)}</span>}
         </label>
       ))}
       <button onClick={save}>Save</button>

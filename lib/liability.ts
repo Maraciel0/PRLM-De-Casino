@@ -4,10 +4,15 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { getSettings } from "./settings";
 import { HttpError } from "./auth";
 import { isPlayMoney, isRealMoney } from "./play-money";
+import { ensureFeeColumns } from "./fees";
 
-/** Gold actually on hand: players' confirmed deposits minus paid withdrawals. Operator play money is left out. */
+/**
+ * Gold actually on hand: what players' confirmed deposits brought in (amount + fee - export tax)
+ * minus paid withdrawals. Operator play money is left out.
+ */
 export async function getTreasury(): Promise<number> {
-  const [d] = await db.select({ s: sql<number>`coalesce(sum(${transfers.amount}), 0)::bigint` })
+  await ensureFeeColumns();
+  const [d] = await db.select({ s: sql<number>`coalesce(sum(${transfers.amount} + ${transfers.fee} - ${transfers.tax}), 0)::bigint` })
     .from(transfers)
     .where(and(eq(transfers.direction, "deposit"), eq(transfers.status, "confirmed"), isRealMoney(transfers.userId)));
 
@@ -28,6 +33,17 @@ export async function getLiability(): Promise<{ owed: number; held: number; tota
 
   const owed = Number(w?.s ?? 0), held = Number(h?.s ?? 0);
   return { owed, held, total: owed + held };
+}
+
+/** Deposit fees charged and export tax lost on players' confirmed deposits, all time. */
+export async function getFeeTotals(): Promise<{ fees: number; tax: number }> {
+  await ensureFeeColumns();
+  const [r] = await db.select({
+    fees: sql<number>`coalesce(sum(${transfers.fee}), 0)::bigint`,
+    tax: sql<number>`coalesce(sum(${transfers.tax}), 0)::bigint`,
+  }).from(transfers)
+    .where(and(eq(transfers.direction, "deposit"), eq(transfers.status, "confirmed"), isRealMoney(transfers.userId)));
+  return { fees: Number(r?.fees ?? 0), tax: Number(r?.tax ?? 0) };
 }
 
 /** Play gold currently held by operators. Shown for reference; never counted as the house's money. */

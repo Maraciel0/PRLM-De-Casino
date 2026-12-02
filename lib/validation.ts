@@ -32,6 +32,20 @@ export const settingsInput = z.object({
   stopLossLiability: z.number().int().min(1000).optional(),
   paused: z.boolean().optional(),
   payoutSlaMinutes: z.number().int().min(5).max(1440).optional(),
+  depositFee: z.number().int().min(0).max(1_000_000_000).optional(),
+  exportTaxBps: z.number().int().min(0).max(5000).optional(),
+});
+
+/** An operator recording gold received from, or paid out to, a player outside the request queue. */
+export const manualTransferInput = z.object({
+  handle: z.string().trim().min(1).max(40),
+  kind: z.enum(["deposit", "withdraw"]),
+  amount,
+  /** Deposits only; defaults to the current deposit fee. */
+  fee: z.string().trim().optional(),
+  gameTxId: z.string().trim().max(120).optional(),
+  note: z.string().trim().max(300).optional(),
+  idempotencyKey: z.string().uuid(),
 });
 
 export const signupInput = z.object({
