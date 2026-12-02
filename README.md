@@ -31,7 +31,7 @@ opening the tables. Default is 500 gold bankroll.
 - Every operator action writes to `audit`.
 - Operator gold is play money (`lib/play-money.ts`). Operators can credit themselves without paying, so their deposits,
   balances, bets and winnings are left out of the treasury, what is owed, house profit, per-game profit and the horse race
-  pool, and they cannot withdraw. Their bets cannot sway a race either. An operator who backs the winner is paid in play
+  pool. Withdrawing play gold removes it straight away, with nothing sent in-game and no queue. Their bets cannot sway a race either. An operator who backs the winner is paid in play
   gold at the odds of the whole field. Whether gold is real is decided by the account's role, which is fixed at signup from
   `OPERATOR_HANDLES`.
 

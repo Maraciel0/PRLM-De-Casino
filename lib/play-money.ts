@@ -7,7 +7,7 @@ import { users } from "./db/schema";
  *   - it is left out of the treasury, the liability and house profit (lib/liability.ts),
  *   - it is left out of per-game profit (lib/game-stats.ts),
  *   - it never enters a shared pool such as the horse race pot (lib/horse-store.ts),
- *   - and it cannot be withdrawn (app/api/wallet).
+ *   - and withdrawing it just removes it, at once, with nothing sent in-game (app/api/wallet).
  * Whether gold is real is decided by the owner's role. Roles are fixed when an account is created
  * from OPERATOR_HANDLES, so this stays stable; changing a role by hand in the database would move
  * that account's whole history between real and play money.

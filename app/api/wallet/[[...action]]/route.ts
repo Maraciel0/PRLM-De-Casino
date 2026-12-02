@@ -40,13 +40,25 @@ export const POST = route(async (req: Request, ctx: Ctx) => {
   }
 
   if (action === "withdraw") {
-    // Operator gold is play money (see lib/play-money.ts): it was never paid in, so it cannot be paid out.
-    if (u.role === "operator") return fail(403, "Operator gold is play money and can't be withdrawn");
     if (!limit(`wdr:${u.id}`, 10, 60_000)) return fail(429, "Slow down");
     const { amount, idempotencyKey } = withdrawInput.parse(await req.json());
     const s = await getSettings();
     const [dup] = await db.select().from(transfers).where(eq(transfers.idempotencyKey, idempotencyKey)).limit(1);
     if (dup) return json({ transfer: dup, replay: true });
+
+    // Operator gold is play money (see lib/play-money.ts). It was never paid in, so nothing is sent
+    // in-game: the withdrawal just removes it, straight away, without going through the queue.
+    if (u.role === "operator") {
+      const t = await db.transaction(async (tx) => {
+        const [row] = await tx.insert(transfers).values({
+          userId: u.id, direction: "withdraw", amount, status: "paid",
+          refCode: refCode("WDR"), idempotencyKey, operatorNote: "Play gold removed; nothing sent in-game",
+        }).returning();
+        await applyDelta(tx, u.id, -amount, "withdraw_play", row.id);
+        return row;
+      });
+      return json({ transfer: t, playMoney: true });
+    }
 
     const [open] = await db.select({ c: count() }).from(transfers).where(and(
       eq(transfers.userId, u.id), eq(transfers.direction, "withdraw"),
