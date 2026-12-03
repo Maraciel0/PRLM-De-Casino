@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { api, useSession } from "./Client";
 import { formatAmount } from "@/lib/money";
+import VerificationCard from "./VerificationCard";
 
 export default function Profile() {
   const { loading, user, balance, text } = useSession();
@@ -38,6 +39,8 @@ export default function Profile() {
         <p className="text-sm text-neutral-400">{text.profileCodeBody ?? ""}</p>
         <p className="mono text-lg tracking-widest">{code ?? "…"}</p>
       </div>
+
+      <VerificationCard handle={user.handle} code={code} />
 
       <div className="card space-y-2">
         <h2 className="font-medium">{text.profileChangeTitle ?? "Change password"}</h2>

@@ -1,11 +1,13 @@
 import { db } from "./db";
 import { chatMessages, users } from "./db/schema";
 import { desc, eq, gte, lt, sql } from "drizzle-orm";
+import { badgesForUsers, type Badge } from "./tags";
 
 export type ChatMessage = {
   id: string;
   handle: string;
   role: "player" | "operator";
+  badges: Badge[];
   body: string;
   createdAt: Date;
 };
@@ -61,6 +63,7 @@ export async function getChatMessages() {
     createdAt: chatMessages.createdAt,
     handle: users.handle,
     role: users.role,
+    userId: chatMessages.userId,
   }).from(chatMessages)
     .innerJoin(users, eq(users.id, chatMessages.userId))
     .where(gte(chatMessages.createdAt, utcDayStart(now)))
@@ -68,8 +71,9 @@ export async function getChatMessages() {
     .limit(200);
   // Fetch the newest 200 first so the limit is correct, then return oldest-to-newest
   // so the chat reads top-to-bottom with the latest message at the bottom.
+  const badges = await badgesForUsers(rows.map((r) => ({ id: r.userId, role: r.role })));
   return {
-    messages: rows.map((r) => ({ ...r, handle: r.handle ?? "Player" })).reverse() as ChatMessage[],
+    messages: rows.map(({ userId, ...r }) => ({ ...r, handle: r.handle ?? "Player", badges: badges.get(userId) ?? [] })).reverse() as ChatMessage[],
     resetAt: nextUtcReset(now).toISOString(),
   };
 }

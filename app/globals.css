@@ -1715,3 +1715,52 @@ kbd {
   .range-zone, .range-threshold { transition: none; }
   .range-meter .range-marker, .range-meter .range-marker::before, .range-meter .range-zone, .range-marker-value { animation: none !important; }
 }
+
+/* ---------- Tags (House, Mod, Verified, Not found), notices, private messages ---------- */
+.tag {
+  display: inline-flex; align-items: center; flex: none;
+  margin-left: 0.35rem; border-radius: 9999px; border: 1px solid var(--color-gold-dim);
+  padding: 0 0.4rem; font-family: var(--font-body); font-size: 0.6rem; font-weight: 600; line-height: 1.55;
+  letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
+}
+.tag:first-child { margin-left: 0; }
+.tag-house { color: var(--color-gold-bright); }
+.tag-mod { color: #c4b5fd; border-color: rgb(167 139 250 / 0.55); background: rgb(139 92 246 / 0.12); }
+.tag-verified { color: #34d399; border-color: rgb(52 211 153 / 0.55); background: rgb(16 185 129 / 0.1); }
+/* The "not found" tag is always blue, whatever the theme's accent colour is. */
+.tag-notfound { color: #7db4ff; border-color: rgb(96 165 250 / 0.7); background: rgb(59 130 246 / 0.18); }
+.tag-ban { color: #ff8a80; border-color: rgb(240 68 56 / 0.55); background: rgb(240 68 56 / 0.1); }
+:root[data-theme="icy"] .tag-mod { color: #6d28d9; }
+:root[data-theme="icy"] .tag-verified { color: #047857; }
+:root[data-theme="icy"] .tag-notfound { color: #1d4ed8; border-color: rgb(37 99 235 / 0.6); background: rgb(59 130 246 / 0.12); }
+:root[data-theme="icy"] .tag-ban { color: #b42318; }
+
+.statusbar { margin: 0 auto; max-width: 52rem; padding: 0.75rem 1.5rem 0; display: grid; gap: 0.5rem; }
+.status { border-radius: 0.75rem; border: 1px solid var(--color-gold-dim); padding: 0.6rem 0.9rem; font-size: 0.875rem; background: rgb(var(--accent-rgb) / 0.08); }
+.status-info { border-color: var(--color-gold-dim); }
+.status-ban { border-color: #b5524d; background: rgb(180 35 24 / 0.12); }
+.status-blue { border-color: rgb(96 165 250 / 0.7); background: rgb(59 130 246 / 0.12); }
+:root[data-theme="icy"] .status-blue { border-color: rgb(37 99 235 / 0.55); }
+.card.status-blue { background: linear-gradient(rgb(59 130 246 / 0.12), rgb(59 130 246 / 0.12)), var(--card-bg); }
+
+.nav-badge {
+  position: absolute; top: 0.1rem; right: 0.1rem; min-width: 1.05rem; height: 1.05rem; padding: 0 0.25rem;
+  display: grid; place-items: center; border-radius: 9999px;
+  font-size: 0.62rem; font-weight: 700; line-height: 1; color: #fff; background: #d92d20;
+  box-shadow: 0 0 0 2px var(--color-ink);
+}
+
+.dm-list {
+  display: flex; flex-direction: column; gap: 0.5rem; max-height: 22rem; min-height: 8rem; overflow-y: auto;
+  padding: 0.25rem 0.1rem;
+}
+.dm-msg {
+  align-self: flex-start; max-width: 85%; border-radius: 0.8rem; border: 1px solid var(--color-line);
+  background: var(--stat-bg); padding: 0.45rem 0.7rem;
+}
+.dm-msg.mine { align-self: flex-end; border-color: var(--color-gold-dim); background: rgb(var(--accent-rgb) / 0.1); }
+.dm-meta { display: flex; justify-content: space-between; gap: 0.75rem; font-size: 0.65rem; color: var(--muted); }
+.dm-body { margin-top: 0.15rem; font-size: 0.875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.mod-row { display: flex; width: 100%; flex-direction: column; align-items: flex-start; gap: 0.1rem; padding: 0.45rem 0.6rem; text-align: left; text-transform: none; letter-spacing: normal; font-family: var(--font-body); font-weight: 500; }
+.mod-row.on { border-color: var(--color-gold); }

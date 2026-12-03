@@ -3,6 +3,7 @@ import { SignJWT, jwtVerify } from "jose";
 import { db } from "./db";
 import { users } from "./db/schema";
 import { eq } from "drizzle-orm";
+import { getBan, banMessage } from "./bans";
 
 const SESSION = "pc_session";
 const CSRF = "pc_csrf";
@@ -54,4 +55,21 @@ export async function requireOperator(): Promise<SessionUser> {
 export async function assertCsrf(req: Request) {
   const expected = (await cookies()).get(CSRF)?.value;
   if (!expected || req.headers.get("x-csrf-token") !== expected) throw new HttpError(403, "Bad CSRF token");
+  await assertNotBanned(req);
+}
+
+/** Things a banned player can still do: sign in and out, read their notices, message the moderators, withdraw. */
+const BAN_EXEMPT = ["/api/auth/", "/api/messages", "/api/moderation/", "/api/admin/", "/api/profile/", "/api/me/", "/api/wallet/withdraw"];
+
+/**
+ * Every action that changes something (play, chat, deposit...) passes through assertCsrf, so a temporary ban
+ * is enforced here once instead of in each game. Operators can't be banned.
+ */
+async function assertNotBanned(req: Request) {
+  const path = new URL(req.url).pathname;
+  if (BAN_EXEMPT.some((p) => path.startsWith(p))) return;
+  const u = await getUser();
+  if (!u || u.role === "operator") return;
+  const ban = await getBan(u.id);
+  if (ban) throw new HttpError(403, banMessage(ban));
 }

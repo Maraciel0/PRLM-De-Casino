@@ -152,3 +152,26 @@ By default operator accounts are not ranked. An operator can turn on **Show oper
 Leaderboard page; it applies to everyone, operators are marked "House", and the VIP theme is still decided among
 players only. The switch is stored as `flag:leaderboardShowOperators` in `site_text` (see `lib/flags.ts`), so it needs no
 migration and never appears in the public page text.
+
+## Tags, moderators, private messages and bans
+
+**Tags** sit next to a name in chat and on Profile: `House` (operators), `Mod` (moderators), and one of `Verified` or
+`Not found` (blue). Verified and Not found replace each other: an account has one or neither. Operators switch an account
+between them under **Admin → Tags**. A Not found account sees the notice at the top of every page and on its Profile; the
+notice and the tag names are editable (the notice on the Tags page, the names under Page text). Tags are labels only: they
+don't change what a player can deposit, play or withdraw.
+
+**Moderators** are ordinary player accounts that an operator ticks as "Moderator" on the Tags page. This is stored as a switch
+in `site_text` (`moderator:<id>`), not as a database role, because `lib/play-money.ts` counts `role = 'player'` as real gold and
+`role = 'operator'` as the house's play money. Moderators get the **Moderation** page.
+
+**Private messages** (`/messages` for players, `/moderation` for staff) live in their own `direct_messages` table, created on
+first use. Only the player and staff can read a thread; nothing appears in public chat.
+
+**Temporary bans** stop a player playing, chatting and depositing until they expire. They never block signing in, reading the
+site, messaging the moderators or withdrawing. They are enforced once, in `assertCsrf` (`lib/auth.ts`), which every action runs
+through. Operators can't be banned, and only an operator can ban a moderator. Every ban, unban, tag and appointment is written
+to the audit log.
+
+None of this needs a migration. If you later run `db:generate`, the `direct_messages` table will show up as new; delete that
+statement from the generated migration (the table already exists).
