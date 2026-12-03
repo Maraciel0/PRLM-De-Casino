@@ -57,7 +57,8 @@ After pulling this update run `npm run db:push` to create the `blackjack_rounds`
 
 Players pick a theme from the **Theme** button in the header: Gold (black and gold, the default), Icy (light blue and white),
 Chroma (the full colour spectrum on deep blue), Tropical Lux (turquoise, gold, marble and crimson), Sunset (orange, pink and
-golden hour), Coral (coral, blush and gold on midnight navy), or Onyx VIP (black, champagne and platinum). The choice is remembered per browser in `localStorage`.
+golden hour), Coral (coral, blush and gold on midnight navy), Onyx VIP (black, champagne and platinum), Verdant (green, emerald
+and gold), Crimson (crimson, ruby and gold), or Nebula (deep violet and starlight). The choice is remembered per browser in `localStorage`.
 
 Onyx VIP is unlocked for operators and for players sitting at rank #1 on any leaderboard. A saved VIP theme is ignored once the player no longer qualifies.
 
@@ -76,11 +77,15 @@ Every theme carries an Art Deco layer, defined in `app/globals.css` under "Art D
   - Coral: fans, arches and scales in coral, gold and blue (`blush-deco.svg`)
   - Onyx VIP: marble with a lotus, fans and gold veins (`marble-deco.svg`) over the champagne diamond lattice (`deco-vip.svg`)
   - Chroma: glowing rainbow ribbons ringed with deco pinstripes and four-point stars (`chroma-deco.svg`), drifting slowly
+  - Verdant: gold-fan artwork retuned to emerald and gold (`gold-deco.svg`)
+  - Crimson: blush/fan artwork retuned to crimson and ruby (`blush-deco.svg`)
+  - Nebula: rainbow-ribbon artwork retuned to violet and starlight (`chroma-deco.svg`)
 - **Panel patterns**: cards, stats, menus, chat and game read-outs show a faint theme pattern behind their text
   (`panel-gold.svg`, `icy-panel.svg`, `panel-tropical.svg`, `panel-sunset.svg`, `blush-panel.svg`, `marble-panel.svg`, `panel-chroma.svg`).
   It fades towards the middle of each panel so text stays readable. Tropical Lux panels also get crimson corners and keystones.
 - **Type**: Josefin Sans for buttons, nav and labels, plus one headline face per theme: Limelight (Gold), Poiret One (Icy),
-  Federo (Tropical Lux), Bodoni Moda (Sunset), Marcellus SC (Coral), Italiana (Onyx VIP) and Syncopate (Chroma). Only the active theme's headline face is downloaded.
+  Federo (Tropical Lux), Bodoni Moda (Sunset), Marcellus SC (Coral), Italiana (Onyx VIP), Syncopate (Chroma), Limelight (Verdant),
+  Marcellus SC (Crimson) and Syncopate (Nebula). Only the active theme's headline face is downloaded.
 - **Ornaments**: cards get an inner frame and stepped fan corners, the header and footer get a fan medallion, eyebrows
   get a double rule, and buttons are squarer with a bevelled edge.
 
@@ -152,26 +157,3 @@ By default operator accounts are not ranked. An operator can turn on **Show oper
 Leaderboard page; it applies to everyone, operators are marked "House", and the VIP theme is still decided among
 players only. The switch is stored as `flag:leaderboardShowOperators` in `site_text` (see `lib/flags.ts`), so it needs no
 migration and never appears in the public page text.
-
-## Tags, moderators, private messages and bans
-
-**Tags** sit next to a name in chat and on Profile: `House` (operators), `Mod` (moderators), and one of `Verified` or
-`Not found` (blue). Verified and Not found replace each other: an account has one or neither. Operators switch an account
-between them under **Admin → Tags**. A Not found account sees the notice at the top of every page and on its Profile; the
-notice and the tag names are editable (the notice on the Tags page, the names under Page text). Tags are labels only: they
-don't change what a player can deposit, play or withdraw.
-
-**Moderators** are ordinary player accounts that an operator ticks as "Moderator" on the Tags page. This is stored as a switch
-in `site_text` (`moderator:<id>`), not as a database role, because `lib/play-money.ts` counts `role = 'player'` as real gold and
-`role = 'operator'` as the house's play money. Moderators get the **Moderation** page.
-
-**Private messages** (`/messages` for players, `/moderation` for staff) live in their own `direct_messages` table, created on
-first use. Only the player and staff can read a thread; nothing appears in public chat.
-
-**Temporary bans** stop a player playing, chatting and depositing until they expire. They never block signing in, reading the
-site, messaging the moderators or withdrawing. They are enforced once, in `assertCsrf` (`lib/auth.ts`), which every action runs
-through. Operators can't be banned, and only an operator can ban a moderator. Every ban, unban, tag and appointment is written
-to the audit log.
-
-None of this needs a migration. If you later run `db:generate`, the `direct_messages` table will show up as new; delete that
-statement from the generated migration (the table already exists).

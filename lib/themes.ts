@@ -9,6 +9,9 @@ export const THEMES = [
   { id: "sunset", name: "Sunset", blurb: "Orange, pink and golden hour", swatch: "linear-gradient(135deg, #ff7a9c 0%, #ff9f68 48%, #ffd36b 100%)" },
   { id: "coral", name: "Coral", blurb: "Coral, blush and gold on midnight navy", swatch: "linear-gradient(135deg, #0d1226 0 36%, #ff8f7a 37% 68%, #d49a3a 69% 100%)" },
   { id: "vip", name: "Onyx VIP", blurb: "Unlocked for operators and leaderboard leaders", swatch: "linear-gradient(135deg, #07080c 0 40%, #e8d3a0 41% 74%, #aeb8cc 75% 100%)" },
+  { id: "verdant", name: "Verdant", blurb: "Green, emerald and gold", swatch: "linear-gradient(135deg, #05110c 0 40%, #8fd18a 41% 74%, #d9a728 75% 100%)" },
+  { id: "crimson", name: "Crimson", blurb: "Crimson, ruby and gold", swatch: "linear-gradient(135deg, #160a0f 0 40%, #d94f5f 41% 74%, #e8d3a0 75% 100%)" },
+  { id: "nebula", name: "Nebula", blurb: "Deep violet and starlight", swatch: "linear-gradient(135deg, #0a0618 0 40%, #8b5cf6 41% 74%, #d9a728 75% 100%)" },
 ] as const;
 
 export type ThemeId = (typeof THEMES)[number]["id"];
