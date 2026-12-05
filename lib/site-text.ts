@@ -127,6 +127,9 @@ export const DEFAULT_TEXT: Record<string, string> = {
   memoryWin: "Board cleared.",
   memoryLose: "Out of guesses.",
 
+  pokerTitle: "Poker",
+  pokerIntro: "No-limit Texas Hold'em for up to nine players. Chips cost 1 gold each, and the house takes 10% of every pot won.",
+  pokerChatTitle: "Poker table chat",
   rouletteTitle: "Roulette",
   rouletteIntro: "Bet on a pocket. European rules: 37 pockets, zero is green and loses even-money bets.",
   rouletteReturnNote: "Long-run return: 4.8 gold back per 5 gold staked (4% house edge).",

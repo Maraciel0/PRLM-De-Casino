@@ -102,6 +102,26 @@ runs. Lanes take their colour from the day's track surface (grassy, sandy, snowy
 The leader glows under a small star, the winner gets a turning sunburst and confetti, and finishing positions only appear
 once the race is over. All of it stops for players who turn off motion in their system settings.
 
+## Poker
+
+`/games/poker` is a shared No-Limit Texas Hold'em table for up to nine players (`lib/poker.ts` for the rules,
+`lib/poker-store.ts` for the table, `components/Poker.tsx` for the screen).
+
+- Chips cost 1 gold each. Players buy in for 40–400 chips when they sit down, can add chips between hands, and get
+  their chips back as gold when they leave. Blinds are 1 / 2.
+- The house takes 10% of every pot that is won. An uncalled bet is returned first and is never raked. Side pots are
+  split properly when players are all in for different amounts.
+- The server deals, keeps the deck and everyone's hole cards to itself, and decides whose turn it is. Players' browsers
+  check in every 1.5 seconds; each check-in also applies timeouts and starts the next hand. A player who doesn't act
+  within 30 seconds checks (or folds) and is sat out. Anyone who stops checking in is sat out after 90 seconds, and
+  anyone sat out for 15 minutes is cashed out so their chips aren't stuck.
+- Chips on the table are players' gold, so they count as owed on the Treasury page. The house's share appears as
+  the Poker row in the per-game figures.
+- Operators can watch but not sit: their gold is play money and must not mix with players' gold in a pot.
+- The poker room has its own chat (the "Poker table" tab), which only exists on the poker page and resets daily.
+- The tables (`poker_tables`, `poker_hands`, `poker_chat`) are created automatically on first use. The constants at
+  the top of `lib/poker.ts` set the blinds, buy-in range, house share and timers.
+
 ## Dice
 
 `/games/dice` has two modes. **Pick a number** rolls a real six-sided die and pays when it lands on

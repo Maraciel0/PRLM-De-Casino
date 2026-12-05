@@ -138,3 +138,11 @@ export const horseConfigInput = z.object({
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Horse has an unknown track" });
   }
 });
+
+/** Poker requests. Amounts arrive as gold strings and are checked against the table limits in the store. */
+export const pokerInput = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("sit"), seat: z.number().int().min(0).max(8), amount }),
+  z.object({ action: z.literal("topup"), amount }),
+  z.object({ action: z.literal("raise"), to: amount }),
+  z.object({ action: z.enum(["leave", "sitout", "back", "fold", "check", "call", "allin"]) }),
+]);

@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { usePathname } from "next/navigation";
 import { api, useSession } from "@/components/Client";
 
 type Message = { id: string; handle: string; role: "player" | "operator"; body: string; createdAt: string };
@@ -12,8 +13,15 @@ const clock = (iso: string) => {
 };
 const utcDay = () => new Date().toISOString().slice(0, 10);
 
+type Room = "main" | "poker";
+const ENDPOINT: Record<Room, string> = { main: "/api/chat", poker: "/api/poker/chat" };
+
 export default function Chat() {
   const { user, loading, text } = useSession();
+  // The poker table has its own chat, which exists only on the poker page.
+  const onPoker = (usePathname() ?? "").startsWith("/games/poker");
+  const [picked, setPicked] = useState<Room>("poker");
+  const room: Room = onPoker ? picked : "main";
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
@@ -28,13 +36,16 @@ export default function Chat() {
     if (day.current !== null && day.current !== today) setMessages([]);
     day.current = today;
     try {
-      const data = await api<Data>("/api/chat");
+      const data = await api<Data>(ENDPOINT[room]);
       setMessages(data.messages);
       setErr(null);
     } catch (e) {
       setErr((e as Error).message);
     }
-  }, []);
+  }, [room]);
+
+  // Switching rooms starts from an empty list and the bottom of the new room.
+  useEffect(() => { setMessages([]); lastMessageId.current = null; }, [room]);
 
   useEffect(() => {
     if (!open) return;
@@ -68,7 +79,7 @@ export default function Chat() {
     setBusy(true);
     setErr(null);
     try {
-      const { message } = await api<{ message: Message }>("/api/chat", {
+      const { message } = await api<{ message: Message }>(ENDPOINT[room], {
         method: "POST",
         body: JSON.stringify({ body }),
       });
@@ -92,12 +103,20 @@ export default function Chat() {
   );
 
   return (
-    <div className="chat-shell" role="dialog" aria-label={text.chatTitle ?? "Players' chat"}>
+    <div className="chat-shell" role="dialog" aria-label={room === "poker" ? (text.pokerChatTitle ?? "Poker table chat") : (text.chatTitle ?? "Players' chat")}>
       <div className="chat-head">
         <div className="chat-head-text">
           <p className="eyebrow">{text.chatReset ?? "Resets 00:00 UTC"}</p>
-          <h2 className="text-sm font-semibold">{text.chatTitle ?? "Players' chat"}</h2>
+          <h2 className="text-sm font-semibold">
+            {room === "poker" ? (text.pokerChatTitle ?? "Poker table chat") : (text.chatTitle ?? "Players' chat")}
+          </h2>
         </div>
+        {onPoker && (
+          <div className="chat-tabs" role="tablist" aria-label="Chat rooms">
+            <button role="tab" aria-selected={room === "poker"} className="chat-tab" onClick={() => setPicked("poker")}>Poker table</button>
+            <button role="tab" aria-selected={room === "main"} className="chat-tab" onClick={() => setPicked("main")}>Everyone</button>
+          </div>
+        )}
         <button className="ghost px-2.5 py-1" onClick={() => setOpen(false)} aria-label="Close chat">×</button>
       </div>
       <div ref={list} className="chat-list" role="log" aria-live="polite">
