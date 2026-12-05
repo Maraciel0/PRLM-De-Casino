@@ -1839,3 +1839,137 @@ kbd {
   background: transparent; color: var(--muted); border: 1px solid var(--color-line);
 }
 .chat-tab[aria-selected="true"] { color: var(--color-gold-bright); border-color: var(--color-gold-dim); background: rgb(var(--accent-rgb) / 0.1); }
+
+/* ==========================================================================
+   Casino chips (components/ChipStack.tsx): stacks by value, seen from the side.
+   ========================================================================== */
+.chipstacks { display: inline-flex; align-items: flex-end; gap: 0.35rem; --cs: 1.5rem; }
+.chipstacks.cs-sm { --cs: 1.05rem; gap: 0.25rem; }
+.chipstacks.cs-lg { --cs: 1.9rem; }
+.chipstacks-row { display: inline-flex; align-items: flex-end; gap: calc(var(--cs) * 0.12); }
+.chipstack { display: flex; flex-direction: column-reverse; padding-top: calc(var(--cs) * 0.3); }
+.chip3d {
+  --c: #efe7d2; --stripe: #ffffff; --ink: #2b2b2b;
+  position: relative; display: block; width: var(--cs); height: calc(var(--cs) * 0.3);
+  margin-top: calc(var(--cs) * -0.17); border-radius: 50%;
+  /* the edge: coloured band with white inserts */
+  background:
+    repeating-linear-gradient(90deg, var(--c) 0 14%, var(--stripe) 14% 22%, var(--c) 22% 36%),
+    var(--c);
+  box-shadow: inset 0 calc(var(--cs) * -0.08) 0 rgb(0 0 0 / 0.35), 0 1px 1px rgb(0 0 0 / 0.45);
+  animation: chipdrop 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+/* the top face of each chip, with a ring inlay in the theme's colour */
+.chip3d::after {
+  content: ""; position: absolute; left: 0; right: 0; top: calc(var(--cs) * -0.06); height: 70%; border-radius: 50%;
+  background:
+    radial-gradient(ellipse at center, var(--c) 0 34%, rgb(var(--bright-rgb)) 35% 40%, var(--c) 41% 62%, transparent 63%),
+    repeating-conic-gradient(from 0deg, var(--stripe) 0 12deg, var(--c) 12deg 45deg);
+}
+.chip3d.d1 { --c: #efe7d2; --stripe: #b9ac8b; }
+.chip3d.d5 { --c: #c5273e; }
+.chip3d.d25 { --c: #1f7a5a; }
+.chip3d.d100 { --c: #17181d; --stripe: #d9a728; }
+.chip3d.d500 { --c: #6b3fa0; }
+.chip3d.d1000 { --c: #d9a728; --stripe: #fff1c9; }
+.chipstacks-amount {
+  font-family: var(--font-display); font-size: 0.78rem; font-weight: 700; color: var(--text-strong);
+  font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+}
+.cs-sm .chipstacks-amount { font-size: 0.68rem; }
+.cs-lg .chipstacks-amount { font-size: 0.95rem; color: var(--color-gold-bright); }
+@keyframes chipdrop { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+.poker-bet { padding: 0.05rem 0.45rem 0.1rem 0.25rem; }
+.poker-bet::before { display: none; }
+.poker-pot { display: flex; justify-content: center; }
+
+/* ==========================================================================
+   Card faces: ivory stock with a fine Art Deco frame in the theme's colour.
+   ========================================================================== */
+.pcard-face {
+  box-shadow:
+    inset 0 0 0 calc(var(--cw) * 0.05) #f7f0dc,
+    inset 0 0 0 calc(var(--cw) * 0.05 + 1px) rgb(var(--accent-rgb) / 0.7),
+    0 8px 18px -8px rgb(var(--shade-rgb) / 0.9);
+}
+.pcard-face .pip-big::before {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: calc(var(--cw) * 0.62); aspect-ratio: 1; transform: translate(-50%, -50%) rotate(45deg);
+  border: 1px solid rgb(var(--accent-rgb) / 0.45); outline: 1px solid rgb(var(--accent-rgb) / 0.2); outline-offset: 3px;
+}
+.pcard-face .corner { position: relative; z-index: 1; }
+
+/* ==========================================================================
+   Blackjack: a felt table like the poker table, with a betting circle.
+   ========================================================================== */
+.bjtable {
+  border-radius: 1.2rem 1.2rem 45% 45% / 1.2rem 1.2rem 28% 28%;
+  border: 3px solid var(--color-gold-dim);
+  background:
+    radial-gradient(ellipse at 50% 38%, rgb(var(--accent-rgb) / 0.16), transparent 65%),
+    var(--board-bg);
+  box-shadow:
+    0 0 0 6px var(--inset-bg), 0 0 0 7px rgb(var(--bright-rgb) / 0.45),
+    0 24px 60px -24px rgb(var(--shade-rgb) / 0.9), inset 0 0 60px rgb(var(--shade-rgb) / 0.45);
+  padding-bottom: 4.4rem; margin: 0.6rem 0.5rem 1rem;
+}
+.bjtable::before {
+  content: ""; position: absolute; inset: 0.6rem; pointer-events: none;
+  border: 1px solid rgb(var(--bright-rgb) / 0.25); border-radius: inherit;
+}
+.bj-arc { position: absolute; left: 50%; bottom: 0.2rem; width: min(26rem, 80%); transform: translateX(-50%); pointer-events: none; opacity: 0.6; }
+.bj-arc text { fill: var(--color-gold); font-family: var(--font-display); font-size: 9px; letter-spacing: 0.16em; }
+.bj-spot {
+  position: relative; display: grid; place-items: center; min-width: 6.5rem; min-height: 3.6rem; padding: 0.4rem 0.8rem;
+  border-radius: 50%; border: 2px solid rgb(var(--bright-rgb) / 0.5);
+  outline: 1px solid rgb(var(--bright-rgb) / 0.25); outline-offset: 4px;
+  background: rgb(var(--shade-rgb) / 0.25);
+}
+.bj-spot.has-bet { border-color: var(--color-gold-bright); box-shadow: 0 0 20px -6px rgb(var(--accent-rgb) / 0.8); }
+.bj-spot-label { font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+
+/* ==========================================================================
+   Dice: a die in the theme's colours, resting on a small felt tray.
+   ========================================================================== */
+.die-tray {
+  padding: 1.1rem 1.4rem 0.8rem; border-radius: 1rem;
+  border: 2px solid var(--color-gold-dim);
+  background: radial-gradient(ellipse at 50% 40%, rgb(var(--accent-rgb) / 0.16), transparent 70%), var(--board-bg);
+  box-shadow: 0 0 0 4px var(--inset-bg), 0 0 0 5px rgb(var(--bright-rgb) / 0.4), inset 0 0 40px rgb(var(--shade-rgb) / 0.45);
+}
+.die-face, .die-pick {
+  background:
+    radial-gradient(circle at 30% 24%, rgb(var(--hi-rgb) / 0.16), transparent 55%),
+    linear-gradient(150deg, var(--color-panel-2), var(--color-panel));
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--bright-rgb) / 0.55),
+    inset 0 0 0 5px var(--color-panel),
+    inset 0 0 0 6px rgb(var(--accent-rgb) / 0.35),
+    inset 0 -9px 15px rgb(var(--shade-rgb) / 0.35);
+}
+.die-pip {
+  background: radial-gradient(circle at 35% 28%, rgb(var(--hi-rgb) / 0.9), var(--color-gold-bright) 45%, var(--color-gold) 100%);
+  box-shadow: 0 0 6px rgb(var(--accent-rgb) / 0.7);
+}
+/* the 1 face gets a four-point star in place of its pip */
+.die-face[data-face="1"] .die-pip {
+  width: 92%; border-radius: 0;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+}
+.die-pick { border-color: var(--color-gold-dim); }
+
+/* ==========================================================================
+   Roulette: a sunburst behind the wheel and a star pointer.
+   ========================================================================== */
+.roul-burst {
+  position: absolute; inset: -6%; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(rgb(var(--bright-rgb) / 0.22) 0 2deg, transparent 2deg 10deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 46%, #000 50%, transparent 72%);
+  mask-image: radial-gradient(circle, transparent 46%, #000 50%, transparent 72%);
+}
+.roul-pointer {
+  position: absolute; left: 50%; top: -0.6rem; z-index: 10; width: 1.6rem; transform: translateX(-50%);
+  fill: var(--color-gold-bright); filter: drop-shadow(0 0 6px rgb(var(--accent-rgb) / 0.9)) drop-shadow(0 2px 2px rgb(0 0 0 / 0.5));
+}
+@media (prefers-reduced-motion: reduce) { .chip3d { animation: none; } }

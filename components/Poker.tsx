@@ -4,6 +4,7 @@ import { api, useSession } from "./Client";
 import { formatAmount, parseAmount } from "@/lib/money";
 import { rankOf, suitOf, isRed, RANK_LABELS, SUIT_SYMBOLS } from "@/lib/blackjack";
 import type { PokerView } from "@/lib/poker-store";
+import ChipStack from "./ChipStack";
 
 const POLL_MS = 1500;
 
@@ -130,7 +131,9 @@ export default function Poker() {
                   return c === undefined ? <span key={i} className="poker-slot" /> : <Card key={`${hand?.no ?? lastResult?.no}-${i}`} card={c} />;
                 })}
               </div>
-              {hand && <p className="poker-pot">Pot <strong>{formatAmount(potShown)}</strong></p>}
+              {hand && potShown > 0 && (
+                <div className="poker-pot"><ChipStack amount={potShown} size="lg" /><span className="sr-only">Pot {formatAmount(potShown)}</span></div>
+              )}
               {!hand && lastResult && (
                 <div className="poker-result" role="status">
                   {lastResult.winners.map((w) => (
@@ -187,7 +190,7 @@ export default function Poker() {
                   )}
                 </div>
                 {s && s.bet > 0 && (
-                  <span className="poker-bet" style={{ left: `${betPos.x}%`, top: `${betPos.y}%` }}>{formatAmount(s.bet)}</span>
+                  <span className="poker-bet" style={{ left: `${betPos.x}%`, top: `${betPos.y}%` }}><ChipStack amount={s.bet} size="sm" /></span>
                 )}
               </div>
             );

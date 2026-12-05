@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, useSession } from "./Client";
 import { formatAmount, parseAmount, SCALE } from "@/lib/money";
+import ChipStack from "./ChipStack";
 import { handValue, isBlackjack, rankOf, suitOf, isRed, RANK_LABELS, SUIT_SYMBOLS, type BjResult } from "@/lib/blackjack";
 
 type Round = {
@@ -202,6 +203,10 @@ export default function Blackjack() {
       </div>
 
       <div className="bjtable">
+        <svg className="bj-arc" viewBox="0 0 400 120" aria-hidden="true">
+          <path id="bjArc" d="M20 20 Q200 110 380 20" fill="none" />
+          <text><textPath href="#bjArc" startOffset="50%" textAnchor="middle">BLACKJACK PAYS 3 TO 2 · DEALER STANDS ON ALL 17s</textPath></text>
+        </svg>
         {/* Dealer */}
         <div className="text-center">
           <p className="stat-label mb-1">Dealer</p>
@@ -221,11 +226,16 @@ export default function Blackjack() {
 
         <div className="my-3 flex items-center justify-center gap-3">
           <span className="h-px flex-1 bg-gradient-to-r from-transparent via-gold-dim to-transparent" />
-          {round ? (
-            <span className="betstack">{formatAmount(round.bet * (round.doubled ? 2 : 1))} gold</span>
-          ) : (
-            <span className="betstack">{betOk ? `${bet} gold` : "Place your bet"}</span>
-          )}
+          {/* the betting circle, with the stake as real chips */}
+          <span className={`bj-spot ${round ? "has-bet" : ""}`}>
+            {round ? (
+              <ChipStack amount={round.bet * (round.doubled ? 2 : 1)} size="lg" />
+            ) : betOk ? (
+              <ChipStack amount={betUnits} size="lg" />
+            ) : (
+              <span className="bj-spot-label">Place your bet</span>
+            )}
+          </span>
           <span className="h-px flex-1 bg-gradient-to-r from-transparent via-gold-dim to-transparent" />
         </div>
 
