@@ -38,6 +38,11 @@ export default function Page() {
               <h2 className="mt-3 text-xl font-semibold">{text.rouletteTitle ?? "Roulette"}</h2>
               <p className="mt-1 text-sm text-neutral-400">Bet on a number or colour across 37 pockets. Zero is green.</p>
             </a>
+            <a href="/games/poker" className="card card-link block">
+              <span className="pill">Live · up to 9 players</span>
+              <h2 className="mt-3 text-xl font-semibold">{text.pokerTitle ?? "Poker"}</h2>
+              <p className="mt-1 text-sm text-neutral-400">No-limit Texas Hold&rsquo;em against other players. Chips cost 1 gold each.</p>
+            </a>
             <a href="/games/horses" className="card card-link block">
               <span className="pill">Live</span>
               <h2 className="mt-3 text-xl font-semibold">{text.horseTitle ?? "Horse Racing"}</h2>

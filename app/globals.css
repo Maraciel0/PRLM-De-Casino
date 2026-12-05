@@ -999,6 +999,9 @@ a:hover > .brand-mark .brand-star {
 .bjtable { --cw: 4.4rem; }
 @media (min-width: 640px) { .bjtable { --cw: 5.4rem; } }
 .pcard {
+  /* The face-down state uses the class "hidden", which is also Tailwind's display:none utility.
+     Setting display here (unlayered, so it wins) keeps face-down cards visible as card backs. */
+  display: block;
   position: relative;
   width: var(--cw);
   aspect-ratio: 5 / 7;
@@ -1715,3 +1718,258 @@ kbd {
   .range-zone, .range-threshold { transition: none; }
   .range-meter .range-marker, .range-meter .range-marker::before, .range-meter .range-zone, .range-marker-value { animation: none !important; }
 }
+
+/* ==========================================================================
+   Poker: an oval felt table with nine seats, in the theme's colours.
+   ========================================================================== */
+.poker-table {
+  position: relative; width: 100%; aspect-ratio: 16 / 10; margin: 1.2rem 0 1.6rem;
+}
+.poker-felt {
+  position: absolute; inset: 9% 7%; border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgb(var(--accent-rgb) / 0.16), transparent 65%),
+    var(--board-bg);
+  border: 3px solid var(--color-gold-dim);
+  box-shadow:
+    0 0 0 6px var(--inset-bg), 0 0 0 7px rgb(var(--bright-rgb) / 0.45),
+    0 24px 60px -24px rgb(var(--shade-rgb) / 0.9), inset 0 0 60px rgb(var(--shade-rgb) / 0.45);
+  display: grid; place-items: center;
+}
+/* inner deco ring */
+.poker-felt::before {
+  content: ""; position: absolute; inset: 7%; border-radius: 50%;
+  border: 1px solid rgb(var(--bright-rgb) / 0.3); pointer-events: none;
+}
+.poker-center { position: relative; display: grid; justify-items: center; gap: 0.45rem; text-align: center; padding: 0 1rem; }
+.poker-stage { font-size: 0.66rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.poker-board { display: flex; gap: 0.3rem; min-height: calc(var(--cw) * 1.4); }
+.poker-board .pcard, .poker-hole .pcard { margin-left: 0; }
+.poker-slot {
+  width: var(--cw); aspect-ratio: 5 / 7; border-radius: 0.45rem;
+  border: 1px dashed rgb(var(--bright-rgb) / 0.25);
+}
+.poker-pot { font-size: 0.85rem; color: var(--text); font-variant-numeric: tabular-nums; }
+.poker-pot strong { color: var(--color-gold-bright); font-family: var(--font-display); }
+.poker-result { font-size: 0.82rem; color: var(--text); animation: menuin 0.3s ease-out; }
+.poker-result strong { color: var(--color-gold-bright); }
+.poker-rake { font-size: 0.7rem; color: var(--muted); }
+
+.poker-seat {
+  position: absolute; transform: translate(-50%, -50%); z-index: 2;
+  display: grid; justify-items: center; gap: 0.15rem; width: 7.4rem;
+}
+.poker-hole { display: flex; gap: 0.15rem; margin-bottom: -0.55rem; z-index: 0; }
+.poker-hole .pcard.pk-small { width: calc(var(--cw) * 0.78); }
+.poker-plate {
+  position: relative; z-index: 1; display: grid; justify-items: center; width: 100%; overflow: hidden;
+  padding: 0.3rem 0.5rem 0.4rem; border-radius: 0.4rem;
+  border: 1px solid var(--color-gold-dim); background: var(--badge-bg);
+  box-shadow: 0 8px 20px -10px rgb(var(--shade-rgb) / 0.9);
+}
+.poker-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.74rem; color: var(--text); }
+.poker-stack { font-family: var(--font-display); font-size: 0.82rem; color: var(--color-gold-bright); font-variant-numeric: tabular-nums; }
+.poker-tag {
+  margin-top: 0.1rem; padding: 0 0.4rem; border-radius: 9999px; font-size: 0.58rem; letter-spacing: 0.1em;
+  text-transform: uppercase; border: 1px solid var(--color-gold-dim); color: var(--color-gold-bright);
+}
+.poker-tag.muted { color: var(--muted); }
+.poker-timer {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 3px; transform-origin: left;
+  background: linear-gradient(90deg, var(--color-gold), var(--color-gold-bright));
+  transition: transform 0.25s linear;
+}
+.poker-seat.is-you .poker-plate { border-color: var(--color-gold-bright); }
+.poker-seat.is-acting .poker-plate {
+  border-color: var(--color-gold-bright);
+  box-shadow: 0 0 0 2px rgb(var(--bright-rgb) / 0.35), 0 0 22px -4px rgb(var(--accent-rgb) / 0.9);
+}
+.poker-seat.is-folded { opacity: 0.55; }
+.poker-seat.is-winner .poker-plate { animation: zoneGlow 0.9s ease-out 3; border-color: var(--color-gold-bright); }
+.poker-button {
+  position: absolute; right: -0.4rem; bottom: 0.1rem; z-index: 2; display: grid; place-items: center;
+  width: 1.2rem; height: 1.2rem; border-radius: 9999px;
+  background: var(--text-strong); color: var(--color-ink); font-family: var(--font-display); font-size: 0.62rem; font-weight: 700;
+  box-shadow: 0 0 0 2px var(--color-gold);
+}
+.poker-sit {
+  padding: 0.4rem 0.7rem; font-size: 0.7rem; border-style: dashed;
+  background: var(--ghost-bg); color: var(--ghost-text); box-shadow: none;
+}
+.poker-seat.empty .poker-sit:disabled { opacity: 0.35; }
+.poker-bet {
+  position: absolute; transform: translate(-50%, -50%); z-index: 1;
+  display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.1rem 0.5rem 0.1rem 0.2rem;
+  border-radius: 9999px; background: var(--badge-bg); border: 1px solid var(--color-gold-dim);
+  font-family: var(--font-display); font-size: 0.72rem; color: var(--text-strong); font-variant-numeric: tabular-nums;
+}
+.poker-bet::before {
+  content: ""; width: 0.8rem; height: 0.8rem; border-radius: 9999px;
+  background: var(--chip-bg); border: 2px dashed var(--color-gold);
+}
+.poker-panel {
+  display: grid; gap: 0.6rem; padding: 0.8rem 1rem; border-radius: 0.5rem;
+  border: 1px solid var(--color-line); background: var(--inset-bg);
+}
+.poker-panel.flex { display: flex; }
+.poker-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.8rem 1rem; border-radius: 0.5rem;
+  border: 1px solid var(--color-gold-bright); background: var(--inset-bg);
+  box-shadow: 0 0 24px -10px rgb(var(--accent-rgb) / 0.8);
+  animation: menuin 0.2s ease-out;
+}
+.poker-raise { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; flex: 1; min-width: 16rem; }
+.poker-raise input[type="range"] { flex: 1; min-width: 8rem; padding: 0; accent-color: var(--color-gold); }
+@media (max-width: 640px) {
+  .poker-table { aspect-ratio: 4 / 5; margin-top: 2rem; }
+  .poker-felt { inset: 10% 6%; }
+  .poker-seat { width: 5.2rem; }
+  .poker-name { font-size: 0.64rem; }
+  .poker-stack { font-size: 0.72rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .poker-result, .poker-actions, .poker-seat.is-winner .poker-plate { animation: none; }
+  .poker-timer { transition: none; }
+}
+/* Chat room tabs (only shown on the poker page) */
+.chat-head { flex-wrap: wrap; }
+.chat-tabs { display: flex; gap: 0.25rem; width: 100%; order: 3; }
+.chat-tab {
+  flex: 1; padding: 0.3rem 0.5rem; font-size: 0.66rem; box-shadow: none;
+  background: transparent; color: var(--muted); border: 1px solid var(--color-line);
+}
+.chat-tab[aria-selected="true"] { color: var(--color-gold-bright); border-color: var(--color-gold-dim); background: rgb(var(--accent-rgb) / 0.1); }
+
+/* ==========================================================================
+   Casino chips (components/ChipStack.tsx): stacks by value, seen from the side.
+   ========================================================================== */
+.chipstacks { display: inline-flex; align-items: flex-end; gap: 0.35rem; --cs: 1.5rem; }
+.chipstacks.cs-sm { --cs: 1.05rem; gap: 0.25rem; }
+.chipstacks.cs-lg { --cs: 1.9rem; }
+.chipstacks-row { display: inline-flex; align-items: flex-end; gap: calc(var(--cs) * 0.12); }
+.chipstack { display: flex; flex-direction: column-reverse; padding-top: calc(var(--cs) * 0.3); }
+.chip3d {
+  --c: #efe7d2; --stripe: #ffffff; --ink: #2b2b2b;
+  position: relative; display: block; width: var(--cs); height: calc(var(--cs) * 0.3);
+  margin-top: calc(var(--cs) * -0.17); border-radius: 50%;
+  /* the edge: coloured band with white inserts */
+  background:
+    repeating-linear-gradient(90deg, var(--c) 0 14%, var(--stripe) 14% 22%, var(--c) 22% 36%),
+    var(--c);
+  box-shadow: inset 0 calc(var(--cs) * -0.08) 0 rgb(0 0 0 / 0.35), 0 1px 1px rgb(0 0 0 / 0.45);
+  animation: chipdrop 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+/* the top face of each chip, with a ring inlay in the theme's colour */
+.chip3d::after {
+  content: ""; position: absolute; left: 0; right: 0; top: calc(var(--cs) * -0.06); height: 70%; border-radius: 50%;
+  background:
+    radial-gradient(ellipse at center, var(--c) 0 34%, rgb(var(--bright-rgb)) 35% 40%, var(--c) 41% 62%, transparent 63%),
+    repeating-conic-gradient(from 0deg, var(--stripe) 0 12deg, var(--c) 12deg 45deg);
+}
+.chip3d.d1 { --c: #efe7d2; --stripe: #b9ac8b; }
+.chip3d.d5 { --c: #c5273e; }
+.chip3d.d25 { --c: #1f7a5a; }
+.chip3d.d100 { --c: #17181d; --stripe: #d9a728; }
+.chip3d.d500 { --c: #6b3fa0; }
+.chip3d.d1000 { --c: #d9a728; --stripe: #fff1c9; }
+.chipstacks-amount {
+  font-family: var(--font-display); font-size: 0.78rem; font-weight: 700; color: var(--text-strong);
+  font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+}
+.cs-sm .chipstacks-amount { font-size: 0.68rem; }
+.cs-lg .chipstacks-amount { font-size: 0.95rem; color: var(--color-gold-bright); }
+@keyframes chipdrop { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+.poker-bet { padding: 0.05rem 0.45rem 0.1rem 0.25rem; }
+.poker-bet::before { display: none; }
+.poker-pot { display: flex; justify-content: center; }
+
+/* ==========================================================================
+   Card faces: ivory stock with a fine Art Deco frame in the theme's colour.
+   ========================================================================== */
+.pcard-face {
+  box-shadow:
+    inset 0 0 0 calc(var(--cw) * 0.05) #f7f0dc,
+    inset 0 0 0 calc(var(--cw) * 0.05 + 1px) rgb(var(--accent-rgb) / 0.7),
+    0 8px 18px -8px rgb(var(--shade-rgb) / 0.9);
+}
+.pcard-face .pip-big::before {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: calc(var(--cw) * 0.62); aspect-ratio: 1; transform: translate(-50%, -50%) rotate(45deg);
+  border: 1px solid rgb(var(--accent-rgb) / 0.45); outline: 1px solid rgb(var(--accent-rgb) / 0.2); outline-offset: 3px;
+}
+.pcard-face .corner { position: relative; z-index: 1; }
+
+/* ==========================================================================
+   Blackjack: a felt table like the poker table, with a betting circle.
+   ========================================================================== */
+.bjtable {
+  border-radius: 1.2rem 1.2rem 45% 45% / 1.2rem 1.2rem 28% 28%;
+  border: 3px solid var(--color-gold-dim);
+  background:
+    radial-gradient(ellipse at 50% 38%, rgb(var(--accent-rgb) / 0.16), transparent 65%),
+    var(--board-bg);
+  box-shadow:
+    0 0 0 6px var(--inset-bg), 0 0 0 7px rgb(var(--bright-rgb) / 0.45),
+    0 24px 60px -24px rgb(var(--shade-rgb) / 0.9), inset 0 0 60px rgb(var(--shade-rgb) / 0.45);
+  padding-bottom: 4.4rem; margin: 0.6rem 0.5rem 1rem;
+}
+.bjtable::before {
+  content: ""; position: absolute; inset: 0.6rem; pointer-events: none;
+  border: 1px solid rgb(var(--bright-rgb) / 0.25); border-radius: inherit;
+}
+.bj-arc { position: absolute; left: 50%; bottom: 0.2rem; width: min(26rem, 80%); transform: translateX(-50%); pointer-events: none; opacity: 0.6; }
+.bj-arc text { fill: var(--color-gold); font-family: var(--font-display); font-size: 9px; letter-spacing: 0.16em; }
+.bj-spot {
+  position: relative; display: grid; place-items: center; min-width: 6.5rem; min-height: 3.6rem; padding: 0.4rem 0.8rem;
+  border-radius: 50%; border: 2px solid rgb(var(--bright-rgb) / 0.5);
+  outline: 1px solid rgb(var(--bright-rgb) / 0.25); outline-offset: 4px;
+  background: rgb(var(--shade-rgb) / 0.25);
+}
+.bj-spot.has-bet { border-color: var(--color-gold-bright); box-shadow: 0 0 20px -6px rgb(var(--accent-rgb) / 0.8); }
+.bj-spot-label { font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+
+/* ==========================================================================
+   Dice: a die in the theme's colours, resting on a small felt tray.
+   ========================================================================== */
+.die-tray {
+  padding: 1.1rem 1.4rem 0.8rem; border-radius: 1rem;
+  border: 2px solid var(--color-gold-dim);
+  background: radial-gradient(ellipse at 50% 40%, rgb(var(--accent-rgb) / 0.16), transparent 70%), var(--board-bg);
+  box-shadow: 0 0 0 4px var(--inset-bg), 0 0 0 5px rgb(var(--bright-rgb) / 0.4), inset 0 0 40px rgb(var(--shade-rgb) / 0.45);
+}
+.die-face, .die-pick {
+  background:
+    radial-gradient(circle at 30% 24%, rgb(var(--hi-rgb) / 0.16), transparent 55%),
+    linear-gradient(150deg, var(--color-panel-2), var(--color-panel));
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--bright-rgb) / 0.55),
+    inset 0 0 0 5px var(--color-panel),
+    inset 0 0 0 6px rgb(var(--accent-rgb) / 0.35),
+    inset 0 -9px 15px rgb(var(--shade-rgb) / 0.35);
+}
+.die-pip {
+  background: radial-gradient(circle at 35% 28%, rgb(var(--hi-rgb) / 0.9), var(--color-gold-bright) 45%, var(--color-gold) 100%);
+  box-shadow: 0 0 6px rgb(var(--accent-rgb) / 0.7);
+}
+/* the 1 face gets a four-point star in place of its pip */
+.die-face[data-face="1"] .die-pip {
+  width: 92%; border-radius: 0;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+}
+.die-pick { border-color: var(--color-gold-dim); }
+
+/* ==========================================================================
+   Roulette: a sunburst behind the wheel and a star pointer.
+   ========================================================================== */
+.roul-burst {
+  position: absolute; inset: -6%; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(rgb(var(--bright-rgb) / 0.22) 0 2deg, transparent 2deg 10deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 46%, #000 50%, transparent 72%);
+  mask-image: radial-gradient(circle, transparent 46%, #000 50%, transparent 72%);
+}
+.roul-pointer {
+  position: absolute; left: 50%; top: -0.6rem; z-index: 10; width: 1.6rem; transform: translateX(-50%);
+  fill: var(--color-gold-bright); filter: drop-shadow(0 0 6px rgb(var(--accent-rgb) / 0.9)) drop-shadow(0 2px 2px rgb(0 0 0 / 0.5));
+}
+@media (prefers-reduced-motion: reduce) { .chip3d { animation: none; } }

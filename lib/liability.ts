@@ -5,6 +5,7 @@ import { getSettings } from "./settings";
 import { HttpError } from "./auth";
 import { isPlayMoney, isRealMoney } from "./play-money";
 import { ensureFeeColumns } from "./fees";
+import { pokerChipsHeld } from "./poker-store";
 
 /**
  * Gold actually on hand: what players' confirmed deposits brought in (amount + fee - export tax)
@@ -23,7 +24,7 @@ export async function getTreasury(): Promise<number> {
   return Number(d?.s ?? 0) - Number(w?.s ?? 0);
 }
 
-/** Balances owed to players, plus withdrawals committed but not yet sent. Operator play money is left out. */
+/** Balances owed to players (wallets and poker chips), plus withdrawals committed but not yet sent. Operator play money is left out. */
 export async function getLiability(): Promise<{ owed: number; held: number; total: number }> {
   const [w] = await db.select({ s: sql<number>`coalesce(sum(${wallets.balance}), 0)::bigint` }).from(wallets)
     .where(isRealMoney(wallets.userId));
@@ -31,7 +32,9 @@ export async function getLiability(): Promise<{ owed: number; held: number; tota
     .from(transfers)
     .where(and(eq(transfers.direction, "withdraw"), inArray(transfers.status, ["held", "awaiting_operator"]), isRealMoney(transfers.userId)));
 
-  const owed = Number(w?.s ?? 0), held = Number(h?.s ?? 0);
+  // Chips at the poker table are players' gold too (operators can't sit down), so they are owed.
+  const poker = await pokerChipsHeld().catch(() => 0);
+  const owed = Number(w?.s ?? 0) + poker, held = Number(h?.s ?? 0);
   return { owed, held, total: owed + held };
 }
 

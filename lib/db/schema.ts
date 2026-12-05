@@ -254,3 +254,33 @@ export const siteText = pgTable("site_text", {
   key: text("key").primaryKey(),
   value: text("value").notNull(),
 });
+
+/** One row per poker table. `state` is the whole table (see lib/poker.ts); `chips` is what it holds for players. */
+export const pokerTables = pgTable("poker_tables", {
+  id: text("id").primaryKey(),
+  state: jsonb("state").notNull(),
+  chips: bigint("chips", { mode: "number" }).notNull().default(0),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Finished poker hands, for history and the house's figures. */
+export const pokerHands = pgTable("poker_hands", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  tableId: text("table_id").notNull(),
+  handNo: integer("hand_no").notNull(),
+  pot: bigint("pot", { mode: "number" }).notNull(),
+  rake: bigint("rake", { mode: "number" }).notNull(),
+  /** What house-backed operator seats won minus what they put in. */
+  houseNet: bigint("house_net", { mode: "number" }).notNull().default(0),
+  winners: jsonb("winners").notNull(),
+  board: jsonb("board").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("poker_hands_table_idx").on(t.tableId, t.createdAt)]);
+
+/** The poker room's own chat, separate from the players' chat. */
+export const pokerChat = pgTable("poker_chat", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  body: text("body").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("poker_chat_created_idx").on(t.createdAt)]);

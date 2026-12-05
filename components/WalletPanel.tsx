@@ -13,13 +13,16 @@ export default function WalletPanel() {
   const playMoney = user?.role === "operator";
   const [balance, setBalance] = useState(0);
   const [moves, setMoves] = useState<T[]>([]);
+  // Wallet entries that carry a note for the player, such as chips returned from an idle poker seat.
+  const [notes, setNotes] = useState<{ id: string; delta: number; ref: string | null; createdAt: string }[]>([]);
   const [depositFee, setDepositFee] = useState(0);
   const [amount, setAmount] = useState("");
   const [txId, setTxId] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
 
   const load = () =>
-    api<{ balance: number; transfers: T[]; depositFee?: number }>("/api/wallet").then((d) => {
+    api<{ balance: number; transfers: T[]; depositFee?: number; entries?: { id: string; kind: string; delta: number; ref: string | null; createdAt: string }[] }>("/api/wallet").then((d) => {
+      setNotes((d.entries ?? []).filter((e) => e.kind === "poker_idle_cashout"));
       setBalance(d.balance);
       setMoves(d.transfers);
       setDepositFee(d.depositFee ?? 0);
@@ -140,6 +143,12 @@ export default function WalletPanel() {
                 {t.direction === "deposit" ? "+" : "−"}{formatAmount(t.amount)}
               </span>
               <span className="text-neutral-500">{t.refCode} · {t.status}</span>
+            </li>
+          ))}
+          {notes.map((n) => (
+            <li key={n.id} className="flex justify-between gap-3 py-2">
+              <span className="text-emerald-400">+{formatAmount(n.delta)}</span>
+              <span className="text-right text-neutral-500">{n.ref} · {new Date(n.createdAt).toLocaleDateString()}</span>
             </li>
           ))}
           {!signedIn && (
