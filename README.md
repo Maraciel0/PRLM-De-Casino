@@ -113,11 +113,18 @@ once the race is over. All of it stops for players who turn off motion in their 
   split properly when players are all in for different amounts.
 - The server deals, keeps the deck and everyone's hole cards to itself, and decides whose turn it is. Players' browsers
   check in every 1.5 seconds; each check-in also applies timeouts and starts the next hand. A player who doesn't act
-  within 30 seconds checks (or folds) and is sat out. Anyone who stops checking in is sat out after 90 seconds, and
-  anyone sat out for 15 minutes is cashed out so their chips aren't stuck.
+  within 2 minutes checks (or folds) and is sat out. Anyone who stops checking in is sat out after 3 minutes, and
+  after 2 hours without playing a player leaves the table: their chips go back to their wallet, with a note in their
+  wallet history.
 - Chips on the table are players' gold, so they count as owed on the Treasury page. The house's share appears as
   the Poker row in the per-game figures.
-- Operators can watch but not sit: their gold is play money and must not mix with players' gold in a pot.
+- Operators sit at the same table as players and choose, between hands, how their seat is backed:
+  - **Play gold (can't win):** their own play gold. Each pot is settled twice: players' gold goes to the best hand
+    among the players still in it (less 10%), or back to them (less 10%) if none is left; an operator with the best
+    hand overall is paid the whole pot, less 10%, in play gold. Real gold never passes to the operator.
+  - **Play for the house:** the chips are the house's real gold (not from the operator's wallet). Players can win them,
+    and whatever the seat wins is house profit. These chips are not counted as owed, and the Poker row in the admin
+    figures includes the seat's wins and losses.
 - The poker room has its own chat (the "Poker table" tab), which only exists on the poker page and resets daily.
 - The tables (`poker_tables`, `poker_hands`, `poker_chat`) are created automatically on first use. The constants at
   the top of `lib/poker.ts` set the blinds, buy-in range, house share and timers.

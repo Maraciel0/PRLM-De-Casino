@@ -48,6 +48,9 @@ export default function Poker() {
   const [topUp, setTopUp] = useState("");
   const [balance, setBalance] = useState(0);
   const [, setTick] = useState(0);
+  const table = "main";
+  // Operators choose how their seat is backed: their own play gold, or the house's gold.
+  const [mode, setMode] = useState<"play" | "house">("play");
   const skew = useRef(0);
 
   useEffect(() => { if (!loading) setBalance(sessionBalance); }, [loading, sessionBalance]);
@@ -58,9 +61,9 @@ export default function Poker() {
   }, []);
 
   const load = useCallback(async () => {
-    try { accept(await api<PokerView>("/api/poker")); setErr((e) => (e === "Connection lost" ? null : e)); }
+    try { accept(await api<PokerView>(`/api/poker?table=${table}`)); setErr((e) => (e === "Connection lost" ? null : e)); }
     catch { setErr("Connection lost"); }
-  }, [accept]);
+  }, [accept, table]);
 
   useEffect(() => {
     void load();
@@ -73,7 +76,7 @@ export default function Poker() {
     if (busy) return;
     setBusy(true); setErr(null);
     try {
-      accept(await api<PokerView>("/api/poker", { method: "POST", body: JSON.stringify(body) }));
+      accept(await api<PokerView>("/api/poker", { method: "POST", body: JSON.stringify({ ...body, table }) }));
       if (["sit", "topup", "leave"].includes(String(body.action))) {
         api<{ balance: number }>("/api/wallet").then((w) => setBalance(w.balance)).catch(() => {});
       }
@@ -119,6 +122,29 @@ export default function Poker() {
           </div>
         </div>
 
+        {isOperator && (
+          <div className="space-y-2">
+            <div className="dice-tabs" role="tablist" aria-label="Play for">
+              {(["play", "house"] as const).map((m) => {
+                const current = me ? (me.house ? "house" : "play") : mode;
+                return (
+                  <button key={m} className="dice-tab" role="tab" aria-pressed={current === m}
+                    disabled={busy || (!!me && me.inHand)}
+                    onClick={() => { setMode(m); if (me && current !== m) void send({ action: "mode", mode: m }); }}>
+                    {m === "play" ? "Play gold (can't win)" : "Play for the house"}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-xs text-neutral-500">
+              {(me ? me.house : mode === "house")
+                ? "Your chips are the house's real gold, not from your wallet. Players can win them, and anything you win goes to house profit."
+                : "You play with your own play gold. It's kept apart from players' gold: they can't win your chips and you can't win theirs."}
+              {me?.inHand && " You can switch between hands."}
+            </p>
+          </div>
+        )}
+
         <div className="poker-table" style={{ ["--cw" as string]: "clamp(2.1rem, 5.2vw, 3.2rem)" }}>
           <div className="poker-felt">
             <div className="poker-center">
@@ -137,7 +163,10 @@ export default function Poker() {
               {!hand && lastResult && (
                 <div className="poker-result" role="status">
                   {lastResult.winners.map((w) => (
-                    <p key={w.seat}><strong>{w.handle}</strong> wins {formatAmount(w.amount)}{w.label ? ` · ${w.label}` : ""}</p>
+                    <p key={w.seat}><strong>{w.handle}</strong> wins {formatAmount(w.amount)}{w.play ? " play gold" : w.house ? " for the house" : ""}{w.label ? ` · ${w.label}` : ""}</p>
+                  ))}
+                  {(lastResult.refunds ?? []).map((r) => (
+                    <p key={`r${r.seat}`} className="poker-rake">{r.handle} gets {formatAmount(r.amount)} back</p>
                   ))}
                   <p className="poker-rake">Pot {formatAmount(lastResult.pot)} · house 10% {formatAmount(lastResult.rake)}</p>
                 </div>
@@ -171,6 +200,8 @@ export default function Poker() {
                         <span className="poker-name">{s.handle}{s.isYou ? " (you)" : ""}</span>
                         <span className="poker-stack">{formatAmount(s.stack)}</span>
                         {s.shownLabel && <span className="poker-tag">{s.shownLabel}</span>}
+                        {s.play && <span className="poker-tag muted">Play gold</span>}
+                        {s.house && <span className="poker-tag">House</span>}
                         {s.allIn && <span className="poker-tag">All in</span>}
                         {s.folded && <span className="poker-tag muted">Folded</span>}
                         {s.sittingOut && !s.inHand && <span className="poker-tag muted">Sitting out</span>}
@@ -181,11 +212,11 @@ export default function Poker() {
                   ) : (
                     <button
                       className="poker-sit"
-                      disabled={!user || mySeat !== null || isOperator}
+                      disabled={!user || mySeat !== null}
                       onClick={() => setChoosing(i)}
-                      title={!user ? "Sign in to play" : isOperator ? "Operators can watch only" : mySeat !== null ? "You already have a seat" : "Sit here"}
+                      title={!user ? "Sign in to play" : mySeat !== null ? "You already have a seat" : "Sit here"}
                     >
-                      {mySeat === null && user && !isOperator ? "Sit here" : "Open"}
+                      {mySeat === null && user ? "Sit here" : "Open"}
                     </button>
                   )}
                 </div>
@@ -201,13 +232,13 @@ export default function Poker() {
         {choosing !== null && mySeat === null && (
           <div className="poker-panel">
             <p className="text-sm">
-              Seat {choosing + 1}: buy in for {formatAmount(limits.minBuyIn)}–{formatAmount(limits.maxBuyIn)} chips (1 chip = 1 gold).
+              Seat {choosing + 1}: buy in for {formatAmount(limits.minBuyIn)}–{formatAmount(limits.maxBuyIn)} chips ({isOperator ? (mode === "house" ? "the house's gold, not your wallet" : "1 chip = 1 play gold") : "1 chip = 1 gold"}).
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <input className="max-w-[9rem]" value={buyIn} onChange={(e) => setBuyIn(e.target.value)} inputMode="decimal" aria-label="Buy-in amount" />
               <button disabled={busy} onClick={async () => {
                 let amount = 0; try { amount = parseAmount(buyIn); } catch { setErr("Enter an amount"); return; }
-                if (await send({ action: "sit", seat: choosing, amount: formatAmount(amount).replace(/,/g, "") })) setChoosing(null);
+                if (await send({ action: "sit", seat: choosing, amount: formatAmount(amount).replace(/,/g, ""), ...(isOperator ? { mode } : {}) })) setChoosing(null);
               }}>Buy in &amp; sit</button>
               <button className="ghost" onClick={() => setChoosing(null)}>Cancel</button>
             </div>
@@ -255,7 +286,6 @@ export default function Poker() {
 
         {err && <p className="text-sm text-red-400">{err}</p>}
         {!user && <p className="text-sm text-neutral-400">You&rsquo;re watching. <a href="/login" className="text-gold-bright underline">Sign in</a> to take a seat.</p>}
-        {isOperator && <p className="text-sm text-neutral-500">Operator gold is play money and can&rsquo;t join a shared pot, so operators can watch but not sit.</p>}
       </section>
 
       <section className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -266,7 +296,9 @@ export default function Poker() {
             <li>Blinds {formatAmount(limits.smallBlind)} / {formatAmount(limits.bigBlind)}. Buy in for {formatAmount(limits.minBuyIn)}–{formatAmount(limits.maxBuyIn)} chips.</li>
             <li>1 chip = 1 gold. Leave the table any time to cash your chips back into gold.</li>
             <li>The house takes {limits.rakeBps / 100}% of every pot won. Uncalled bets are returned in full.</li>
-            <li>You have {limits.actionMs / 1000} seconds to act, or you check (or fold) and sit out.</li>
+            <li>You have {limits.actionMs / 60_000} minutes to act, or you check (or fold) and sit out.</li>
+            <li>After 2 hours without playing, you leave the table and your chips go back to your wallet.</li>
+            <li>Operators sit with you either with play gold (kept apart: neither side can win the other&rsquo;s) or for the house (real house gold you can win). Their seat shows which.</li>
           </ul>
         </div>
         <div className="card">

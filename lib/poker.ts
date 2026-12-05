@@ -17,19 +17,24 @@ export const BIG_BLIND = 2 * SCALE;
 export const MIN_BUY_IN = 40 * SCALE;
 export const MAX_BUY_IN = 400 * SCALE;
 export const POKER_RAKE_BPS = 1000; // 10% of each pot won goes to the house
-export const ACTION_MS = 30_000;
+export const ACTION_MS = 120_000;          // each player has 2 minutes to act
 export const SHOWDOWN_PAUSE_MS = 7_000;
 export const FOLD_WIN_PAUSE_MS = 3_500;
-export const IDLE_SIT_OUT_MS = 90_000;      // no poll for this long: sit out
-export const SITTING_OUT_LEAVE_MS = 15 * 60_000; // sat out this long: cashed out and seat freed
+export const IDLE_SIT_OUT_MS = 180_000;     // page closed (no check-in) this long: sit out
+export const SITTING_OUT_LEAVE_MS = 2 * 60 * 60_000; // 2 hours without playing: cashed out and seat freed
 
 export type Seat = {
   userId: string; handle: string; stack: number;
+  /** Operator playing with play gold (lib/play-money.ts): sealed off from players' real gold in every pot. */
+  play?: boolean;
+  /** Operator playing for the house: the chips are the house's own gold, so players can win them and
+   *  anything they win is house profit. Never counted as owed to anyone. */
+  house?: boolean;
   sittingOut: boolean; lastSeen: number; sitOutSince: number | null;
 } | null;
 
 export type HandPlayer = {
-  seat: number; userId: string; handle: string; hole: number[];
+  seat: number; userId: string; handle: string; hole: number[]; play?: boolean; house?: boolean;
   bet: number;   // chips in front of the player on this street
   total: number; // chips put in over the whole hand
   folded: boolean; allIn: boolean; acted: boolean; left: boolean;
@@ -47,7 +52,11 @@ export type Hand = {
 
 export type Result = {
   no: number; board: number[]; pot: number; rake: number; endedAt: number; showdown: boolean;
-  winners: { seat: number; userId: string; handle: string; amount: number; label: string | null }[];
+  winners: { seat: number; userId: string; handle: string; amount: number; label: string | null; play?: boolean; house?: boolean }[];
+  /** Real players' gold handed back when no real player was left in a pot (an operator won it). */
+  refunds?: { seat: number; handle: string; amount: number }[];
+  /** What house-backed seats won minus what they put in, this hand. */
+  houseNet?: number;
   shown: { seat: number; handle: string; cards: number[]; label: string }[];
   returned: { seat: number; amount: number } | null;
 };
@@ -57,7 +66,7 @@ export type TableState = {
   nextHandAt: number | null; handNo: number; dealer: number;
   log: { at: number; text: string }[];
   /** Chips owed to players who left during a hand (a returned bet). The store pays them into wallets. */
-  owed: { userId: string; amount: number }[];
+  owed: { userId: string; amount: number; play?: boolean; house?: boolean }[];
 };
 
 export const emptyTable = (): TableState => ({
@@ -67,9 +76,10 @@ export const emptyTable = (): TableState => ({
 
 /** Chips on the table that still belong to players: stacks plus everything bet in the current hand. */
 export function chipsOnTable(s: TableState): number {
-  const stacks = s.seats.reduce((a, x) => a + (x?.stack ?? 0), 0);
-  const inPot = s.hand?.players.reduce((a, p) => a + p.total, 0) ?? 0;
-  const owed = (s.owed ?? []).reduce((a, o) => a + o.amount, 0);
+  // Players' real gold only: operators' play chips and the house's own chips are not owed to anyone.
+  const stacks = s.seats.reduce((a, x) => a + (x && !x.play && !x.house ? x.stack : 0), 0);
+  const inPot = s.hand?.players.reduce((a, p) => a + (p.play || p.house ? 0 : p.total), 0) ?? 0;
+  const owed = (s.owed ?? []).reduce((a, o) => a + (o.play || o.house ? 0 : o.amount), 0);
   return stacks + inPot + owed;
 }
 
@@ -171,7 +181,7 @@ export function startHand(s: TableState, now: number): boolean {
   s.handNo += 1;
   s.dealer = dealer;
   const players: HandPlayer[] = seats.map((i) => ({
-    seat: i, userId: s.seats[i]!.userId, handle: s.seats[i]!.handle, hole: [],
+    seat: i, userId: s.seats[i]!.userId, handle: s.seats[i]!.handle, hole: [], play: !!s.seats[i]!.play, house: !!s.seats[i]!.house,
     bet: 0, total: 0, folded: false, allIn: false, acted: false, left: false,
   }));
   // deal two cards each, one at a time, starting left of the dealer
@@ -239,41 +249,78 @@ function finish(s: TableState, h: Hand, now: number) {
   const scores = new Map(contenders.map((p) => [p.seat, bestHand([...p.hole, ...h.board])]));
   const levels = [...new Set(h.players.map((p) => p.total).filter((t) => t > 0))].sort((a, b) => a - b);
   const won = new Map<number, number>();
-  let prev = 0, carry = 0, potTotal = 0, rakeTotal = 0;
+  const refunded = new Map<number, number>();
+  const add = (m: Map<number, number>, seat: number, n: number) => { if (n > 0) m.set(seat, (m.get(seat) ?? 0) + n); };
+  const rakeOf = (n: number) => Math.floor((n * POKER_RAKE_BPS) / 10_000);
+  const leftOfDealer = (a: HandPlayer, b: HandPlayer) =>
+    ((a.seat - h.dealer + SEATS) % SEATS || SEATS) - ((b.seat - h.dealer + SEATS) % SEATS || SEATS);
+  const splitTo = (winners: HandPlayer[], amount: number) => {
+    const each = Math.floor(amount / winners.length);
+    let odd = amount - each * winners.length; // odd units go to the first winner left of the dealer
+    for (const w of [...winners].sort(leftOfDealer)) { add(won, w.seat, each + (odd > 0 ? 1 : 0)); if (odd > 0) odd--; }
+  };
+
+  // Each pot (main, then side pots) is settled twice over:
+  // House-backed seats count as real gold here, so players can win the house's chips and the house theirs.
+  //  - Real gold (players' and the house's chips) goes to the best hand among the real players still in it, less the
+  //    house's 10%. If no real player is left in it (an operator won), it goes back to the players who
+  //    put it in, less the 10%. So real gold never passes to an operator.
+  //  - Operators are paid in play gold: an operator holding the best hand overall gets the whole pot,
+  //    less 10%, as play gold. Operator chips that lose simply disappear.
+  let prev = 0, carryReal = new Map<number, number>(), carryPlay = 0, potTotal = 0, rakeTotal = 0;
   for (const level of levels) {
-    let pot = carry;
-    for (const p of h.players) pot += Math.min(p.total, level) - Math.min(p.total, prev);
+    const inThis = new Map(carryReal);
+    let playPot = carryPlay;
+    for (const p of h.players) {
+      const c = Math.min(p.total, level) - Math.min(p.total, prev);
+      if (c <= 0) continue;
+      if (p.play) playPot += c; else inThis.set(p.seat, (inThis.get(p.seat) ?? 0) + c);
+    }
     prev = level;
     const eligible = contenders.filter((p) => p.total >= level);
-    if (!eligible.length) { carry = pot; continue; } // folded money above every live stack: rolls into the next pot
-    carry = 0;
-    const rake = Math.floor((pot * POKER_RAKE_BPS) / 10_000);
-    const share = pot - rake;
-    potTotal += pot; rakeTotal += rake;
+    if (!eligible.length) { carryReal = inThis; carryPlay = playPot; continue; } // rolls into the next pot
+    carryReal = new Map(); carryPlay = 0;
+    const realPot = [...inThis.values()].reduce((a, b) => a + b, 0);
+
+    if (realPot > 0) {
+      const realIn = eligible.filter((p) => !p.play);
+      if (realIn.length) {
+        const rake = rakeOf(realPot);
+        const best = Math.max(...realIn.map((p) => scores.get(p.seat)!.score));
+        splitTo(realIn.filter((p) => scores.get(p.seat)!.score === best), realPot - rake);
+        rakeTotal += rake;
+      } else {
+        for (const [seat, c] of inThis) { const r = rakeOf(c); add(refunded, seat, c - r); rakeTotal += r; }
+      }
+      potTotal += realPot;
+    }
+
     const best = Math.max(...eligible.map((p) => scores.get(p.seat)!.score));
-    const winners = eligible.filter((p) => scores.get(p.seat)!.score === best)
-      .sort((a, b) => ((a.seat - h.dealer + SEATS) % SEATS || SEATS) - ((b.seat - h.dealer + SEATS) % SEATS || SEATS));
-    const each = Math.floor(share / winners.length);
-    let odd = share - each * winners.length; // odd units go to the first winner left of the dealer
-    for (const w of winners) {
-      const amount = each + (odd > 0 ? 1 : 0); if (odd > 0) odd--;
-      won.set(w.seat, (won.get(w.seat) ?? 0) + amount);
+    const top = eligible.filter((p) => scores.get(p.seat)!.score === best);
+    const opsTop = top.filter((p) => p.play);
+    if (opsTop.length) {
+      const whole = realPot + playPot;
+      const share = Math.floor((whole - rakeOf(whole)) / top.length);
+      for (const o of opsTop) add(won, o.seat, share);
     }
   }
-  if (carry > 0 && contenders.length) { // leftover with no eligible live player (cannot normally happen)
-    const w = contenders[0]; won.set(w.seat, (won.get(w.seat) ?? 0) + carry); potTotal += carry;
-  }
   for (const [seat, amount] of won) credit(s, player(h, seat)!, amount);
+  for (const [seat, amount] of refunded) credit(s, player(h, seat)!, amount);
+  let houseNet = 0;
+  for (const p of h.players) if (p.house) houseNet += (won.get(p.seat) ?? 0) + (refunded.get(p.seat) ?? 0) - p.total;
 
   const result: Result = {
     no: h.no, board: h.board, pot: potTotal, rake: rakeTotal, endedAt: now, showdown, returned,
     winners: [...won.entries()].map(([seat, amount]) => {
       const p = player(h, seat)!;
-      return { seat, userId: p.userId, handle: p.handle, amount, label: showdown ? scores.get(seat)!.label : null };
+      return { seat, userId: p.userId, handle: p.handle, amount, label: showdown ? scores.get(seat)!.label : null, play: !!p.play, house: !!p.house };
     }),
+    houseNet,
+    refunds: [...refunded.entries()].map(([seat, amount]) => ({ seat, handle: player(h, seat)!.handle, amount })),
     shown: showdown ? contenders.map((p) => ({ seat: p.seat, handle: p.handle, cards: p.hole, label: scores.get(p.seat)!.label })) : [],
   };
-  for (const w of result.winners) log(s, `${w.handle} wins ${fmt(w.amount)}${w.label ? ` with ${w.label.toLowerCase()}` : ""}`, now);
+  for (const w of result.winners) log(s, `${w.handle} wins ${fmt(w.amount)}${w.play ? " play gold" : w.house ? " for the house" : ""}${w.label ? ` with ${w.label.toLowerCase()}` : ""}`, now);
+  for (const r of result.refunds ?? []) log(s, `${r.handle} gets ${fmt(r.amount)} back (no player left to win it)`, now);
   s.lastResult = result;
   s.hand = null;
   s.nextHandAt = now + (showdown ? SHOWDOWN_PAUSE_MS : FOLD_WIN_PAUSE_MS);
@@ -284,7 +331,7 @@ function credit(s: TableState, p: HandPlayer, amount: number) {
   const seat = s.seats[p.seat];
   // A player who left folded, so they cannot win a pot, but an uncalled bet of theirs can come back.
   if (seat && seat.userId === p.userId) seat.stack += amount;
-  else (s.owed ??= []).push({ userId: p.userId, amount });
+  else (s.owed ??= []).push({ userId: p.userId, amount, play: !!p.play, house: !!p.house });
 }
 
 const fmt = (units: number) => `${(units / SCALE).toLocaleString(undefined, { maximumFractionDigits: 4 })}`;

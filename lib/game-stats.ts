@@ -81,10 +81,10 @@ async function roulette(): Promise<GameStat> {
   });
 }
 
-/** Poker: the house's only takings are its share of each pot won. */
+/** Poker: the house's share of each pot won, plus whatever operators playing for the house won or lost. */
 async function poker(): Promise<GameStat> {
-  const t = await pokerStats().catch(() => ({ rounds: 0, pot: 0, rake: 0 }));
-  return stat("poker", "Poker", { rounds: t.rounds, wagered: t.pot, returned: t.pot - t.rake });
+  const t = await pokerStats().catch(() => ({ rounds: 0, pot: 0, rake: 0, houseNet: 0 }));
+  return stat("poker", "Poker", { rounds: t.rounds, wagered: t.pot, returned: t.pot - t.rake - t.houseNet });
 }
 
 /** Finished rounds only, so profit matches gold actually paid back. Operator play-money rounds are left out. */

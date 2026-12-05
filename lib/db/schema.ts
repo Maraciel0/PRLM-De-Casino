@@ -270,6 +270,8 @@ export const pokerHands = pgTable("poker_hands", {
   handNo: integer("hand_no").notNull(),
   pot: bigint("pot", { mode: "number" }).notNull(),
   rake: bigint("rake", { mode: "number" }).notNull(),
+  /** What house-backed operator seats won minus what they put in. */
+  houseNet: bigint("house_net", { mode: "number" }).notNull().default(0),
   winners: jsonb("winners").notNull(),
   board: jsonb("board").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

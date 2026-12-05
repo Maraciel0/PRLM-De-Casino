@@ -140,8 +140,10 @@ export const horseConfigInput = z.object({
 });
 
 /** Poker requests. Amounts arrive as gold strings and are checked against the table limits in the store. */
+export const pokerTableInput = z.enum(["main"]).default("main");
 export const pokerInput = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("sit"), seat: z.number().int().min(0).max(8), amount }),
+  z.object({ action: z.literal("sit"), seat: z.number().int().min(0).max(8), amount, mode: z.enum(["play", "house"]).optional() }),
+  z.object({ action: z.literal("mode"), mode: z.enum(["play", "house"]) }),
   z.object({ action: z.literal("topup"), amount }),
   z.object({ action: z.literal("raise"), to: amount }),
   z.object({ action: z.enum(["leave", "sitout", "back", "fold", "check", "call", "allin"]) }),

@@ -12,6 +12,10 @@ import {
 } from "./poker";
 
 export const MAIN_TABLE = "main";
+export type TableId = typeof MAIN_TABLE;
+/** How an operator's seat is backed: their own play gold, or the house's real gold. */
+export type OperatorMode = "play" | "house";
+export const IDLE_CASHOUT_NOTE = "Returned from the poker table after 2 hours without playing";
 
 let ready: Promise<void> | null = null;
 
@@ -27,6 +31,7 @@ export function ensurePokerTables(): Promise<void> {
         pot bigint NOT NULL, rake bigint NOT NULL, winners jsonb NOT NULL, board jsonb NOT NULL,
         created_at timestamptz NOT NULL DEFAULT now())`);
       await db.execute(sql`CREATE INDEX IF NOT EXISTS poker_hands_table_idx ON poker_hands (table_id, created_at)`);
+      await db.execute(sql`ALTER TABLE poker_hands ADD COLUMN IF NOT EXISTS house_net bigint NOT NULL DEFAULT 0`);
       await db.execute(sql`CREATE TABLE IF NOT EXISTS poker_chat (
         id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -44,11 +49,11 @@ type Stored = TableState & { recordedNo?: number };
  * record finished hands and save. Everything happens in one transaction, so two players can never
  * act on the same state.
  */
-async function withTable<T>(userId: string | null, fn: (s: Stored, tx: Tx, now: number) => Promise<T> | T): Promise<{ state: Stored; out: T }> {
+async function withTable<T>(tableId: TableId, userId: string | null, fn: (s: Stored, tx: Tx, now: number) => Promise<T> | T): Promise<{ state: Stored; out: T }> {
   await ensurePokerTables();
   return db.transaction(async (tx) => {
-    await tx.insert(pokerTables).values({ id: MAIN_TABLE, state: emptyTable() }).onConflictDoNothing();
-    const [row] = await tx.select().from(pokerTables).where(eq(pokerTables.id, MAIN_TABLE)).for("update").limit(1);
+    await tx.insert(pokerTables).values({ id: tableId, state: emptyTable() }).onConflictDoNothing();
+    const [row] = await tx.select().from(pokerTables).where(eq(pokerTables.id, tableId)).for("update").limit(1);
     const s = row.state as Stored;
     s.owed ??= [];
     const now = Date.now();
@@ -57,34 +62,37 @@ async function withTable<T>(userId: string | null, fn: (s: Stored, tx: Tx, now: 
     if (me >= 0) s.seats[me]!.lastSeen = now;
 
     tick(s, now);
-    await recordHand(tx, s);
+    await recordHand(tx, s, tableId);
     const out = await fn(s, tx, now);
-    await recordHand(tx, s);
+    await recordHand(tx, s, tableId);
 
-    // Players who have sat out too long, outside a hand, are cashed out so their chips aren't stuck.
+    // After 2 hours without playing, a player leaves the table: their chips go back to their wallet,
+    // with a note in their wallet history saying why.
     for (let i = 0; i < SEATS; i++) {
       const seat = s.seats[i];
       const inHand = s.hand?.players.some((p) => p.seat === i && !p.folded);
       if (seat && seat.sittingOut && seat.sitOutSince !== null && now - seat.sitOutSince > SITTING_OUT_LEAVE_MS && !inHand) {
-        if (seat.stack > 0) await applyDelta(tx, seat.userId, seat.stack, "poker_cashout", MAIN_TABLE);
+        if (seat.stack > 0 && !seat.house) await applyDelta(tx, seat.userId, seat.stack, "poker_idle_cashout", IDLE_CASHOUT_NOTE);
+        s.log = [...s.log, { at: now, text: `${seat.handle} left after 2 hours without playing; chips returned to their wallet` }].slice(-30);
         s.seats[i] = null;
       }
     }
-    for (const o of s.owed) await applyDelta(tx, o.userId, o.amount, "poker_cashout", MAIN_TABLE);
+    // House chips owed back simply return to the house; everyone else's go to their wallet.
+    for (const o of s.owed) if (!o.house) await applyDelta(tx, o.userId, o.amount, "poker_cashout", tableId);
     s.owed = [];
 
     await tx.update(pokerTables).set({ state: s, chips: chipsOnTable(s), updatedAt: new Date(now) })
-      .where(eq(pokerTables.id, MAIN_TABLE));
+      .where(eq(pokerTables.id, tableId));
     return { state: s, out };
   });
 }
 
-async function recordHand(tx: Tx, s: Stored) {
+async function recordHand(tx: Tx, s: Stored, tableId: TableId) {
   const r = s.lastResult;
   if (!r || (s.recordedNo ?? 0) >= r.no) return;
   s.recordedNo = r.no;
   await tx.insert(pokerHands).values({
-    tableId: MAIN_TABLE, handNo: r.no, pot: r.pot, rake: r.rake,
+    tableId, handNo: r.no, pot: r.pot, rake: r.rake, houseNet: r.houseNet ?? 0,
     winners: r.winners.map((w) => ({ userId: w.userId, handle: w.handle, amount: w.amount, label: w.label })),
     board: r.board,
   });
@@ -93,7 +101,7 @@ async function recordHand(tx: Tx, s: Stored) {
 // ------------------------------------------------------------------ the view each player gets
 
 /** What one viewer may see: their own hole cards only, everyone's cards at showdown. */
-export function viewFor(s: Stored, userId: string | null) {
+export function viewFor(s: Stored, userId: string | null, table: TableId = MAIN_TABLE) {
   const h = s.hand;
   const mySeat = userId ? s.seats.findIndex((x) => x?.userId === userId) : -1;
   const shownAt = new Map((s.lastResult?.shown ?? []).map((x) => [x.seat, x]));
@@ -103,7 +111,7 @@ export function viewFor(s: Stored, userId: string | null) {
     const mine = i === mySeat;
     const shown = !h ? shownAt.get(i) : undefined;
     return {
-      seat: i, handle: x.handle, stack: x.stack, sittingOut: x.sittingOut, isYou: mine,
+      seat: i, handle: x.handle, stack: x.stack, sittingOut: x.sittingOut, isYou: mine, play: !!x.play, house: !!x.house,
       inHand: !!p, folded: p?.folded ?? false, allIn: p?.allIn ?? false, bet: p?.bet ?? 0,
       cards: p && !p.folded ? (mine ? p.hole : null) : shown ? shown.cards : null,
       hasCards: !!p && !p.folded,
@@ -115,6 +123,7 @@ export function viewFor(s: Stored, userId: string | null) {
   const myTurn = !!h && h.toAct === mySeat && !!me;
   return {
     serverNow: Date.now(),
+    table,
     limits: { minBuyIn: MIN_BUY_IN, maxBuyIn: MAX_BUY_IN, smallBlind: SMALL_BLIND, bigBlind: BIG_BLIND, rakeBps: POKER_RAKE_BPS, actionMs: ACTION_MS, seats: SEATS },
     seats,
     mySeat: mySeat >= 0 ? mySeat : null,
@@ -143,26 +152,32 @@ export type PokerView = ReturnType<typeof viewFor>;
 
 // ------------------------------------------------------------------ requests
 
-export async function getPokerState(user: SessionUser | null) {
-  const { state } = await withTable(user?.id ?? null, () => null);
-  return viewFor(state, user?.id ?? null);
+export async function getPokerState(user: SessionUser | null, table: TableId = MAIN_TABLE) {
+  const { state } = await withTable(table, user?.id ?? null, () => null);
+  return viewFor(state, user?.id ?? null, table);
 }
 
 export type PokerRequest =
-  | { action: "sit"; seat: number; amount: number }
+  | { action: "sit"; seat: number; amount: number; mode?: OperatorMode }
+  | { action: "mode"; mode: OperatorMode }
   | { action: "topup"; amount: number }
   | { action: "leave" } | { action: "sitout" } | { action: "back" }
   | { action: "fold" } | { action: "check" } | { action: "call" } | { action: "allin" }
   | { action: "raise"; to: number };
 
-export async function pokerAction(user: SessionUser, req: PokerRequest) {
-  if (req.action === "sit" || req.action === "topup") {
-    // Operator gold is play money and must never mix with players' gold in a shared pot.
-    if (user.role === "operator") throw new HttpError(403, "Operators play with play gold, which can't join a shared pot. Watch from the rail instead.");
+export async function pokerAction(user: SessionUser, req: PokerRequest, table: TableId = MAIN_TABLE) {
+  // Operators choose how their seat is backed (and can switch between hands):
+  //  - "play": their own play gold (lib/play-money.ts), sealed off from players' gold by the engine;
+  //  - "house": the house's real gold. It doesn't come from or go to their wallet; players can win it,
+  //    and anything it wins is house profit.
+  const operator = user.role === "operator";
+  const wantsHouse = operator && (req.action === "sit" || req.action === "mode") && req.mode === "house";
+  if (req.action === "mode" && !operator) throw new HttpError(403, "Only operators choose how their seat is backed");
+  if ((req.action === "sit" || req.action === "topup") && !operator) {
     if (!user.linked) throw new HttpError(409, "Link your account first");
-    await assertCanBet();
   }
-  const { state } = await withTable(user.id, async (s, tx, now) => {
+  if (req.action === "sit" || req.action === "topup" || wantsHouse) await assertCanBet();
+  const { state } = await withTable(table, user.id, async (s, tx, now) => {
     const mine = s.seats.findIndex((x) => x?.userId === user.id);
     try {
       switch (req.action) {
@@ -170,9 +185,13 @@ export async function pokerAction(user: SessionUser, req: PokerRequest) {
           if (mine >= 0) throw new HttpError(409, "You already have a seat");
           if (req.seat < 0 || req.seat >= SEATS || s.seats[req.seat]) throw new HttpError(409, "That seat is taken");
           if (req.amount < MIN_BUY_IN || req.amount > MAX_BUY_IN) throw new HttpError(400, `Buy in for ${MIN_BUY_IN / 10_000} to ${MAX_BUY_IN / 10_000} chips`);
-          await applyDelta(tx, user.id, -req.amount, "poker_buyin", MAIN_TABLE);
-          s.seats[req.seat] = { userId: user.id, handle: user.handle ?? "Player", stack: req.amount, sittingOut: false, lastSeen: now, sitOutSince: null };
-          s.log = [...s.log, { at: now, text: `${user.handle ?? "Player"} sits down with ${req.amount / 10_000} chips` }].slice(-30);
+          const house = operator && req.mode === "house";
+          if (!house) await applyDelta(tx, user.id, -req.amount, "poker_buyin", table);
+          s.seats[req.seat] = {
+            userId: user.id, handle: user.handle ?? "Player", stack: req.amount, sittingOut: false,
+            lastSeen: now, sitOutSince: null, play: operator && !house, house,
+          };
+          s.log = [...s.log, { at: now, text: `${user.handle ?? "Player"} sits down with ${req.amount / 10_000} ${house ? "chips for the house" : operator ? "play chips" : "chips"}` }].slice(-30);
           tick(s, now); // may start a hand now that there are enough players
           return;
         }
@@ -181,15 +200,28 @@ export async function pokerAction(user: SessionUser, req: PokerRequest) {
           if (s.hand?.players.some((p) => p.seat === mine && !p.folded)) throw new HttpError(409, "Add chips between hands");
           const seat = s.seats[mine]!;
           if (seat.stack + req.amount > MAX_BUY_IN) throw new HttpError(400, `A stack can hold at most ${MAX_BUY_IN / 10_000} chips`);
-          await applyDelta(tx, user.id, -req.amount, "poker_buyin", MAIN_TABLE);
+          if (!seat.house) await applyDelta(tx, user.id, -req.amount, "poker_buyin", table);
           seat.stack += req.amount;
+          return;
+        }
+        case "mode": {
+          if (mine < 0) throw new HttpError(409, "Take a seat first");
+          if (s.hand?.players.some((p) => p.seat === mine)) throw new HttpError(409, "Switch between hands");
+          const seat = s.seats[mine]!;
+          const house = req.mode === "house";
+          if (!!seat.house === house) return;
+          // Cash the stack out under the old backing and back it again under the new one.
+          if (house) await applyDelta(tx, user.id, seat.stack, "poker_cashout", table); // play gold back to the wallet
+          else await applyDelta(tx, user.id, -seat.stack, "poker_buyin", table);       // play gold from the wallet
+          seat.house = house; seat.play = !house;
+          s.log = [...s.log, { at: now, text: `${seat.handle} now plays ${house ? "for the house" : "with play gold"}` }].slice(-30);
           return;
         }
         case "leave": {
           if (mine < 0) return;
           foldOut(s, mine, now, "left the table");
           const seat = s.seats[mine]!;
-          if (seat.stack > 0) await applyDelta(tx, user.id, seat.stack, "poker_cashout", MAIN_TABLE);
+          if (seat.stack > 0 && !seat.house) await applyDelta(tx, user.id, seat.stack, "poker_cashout", table);
           s.seats[mine] = null;
           s.log = [...s.log, { at: now, text: `${seat.handle} leaves the table` }].slice(-30);
           return;
@@ -218,7 +250,7 @@ export async function pokerAction(user: SessionUser, req: PokerRequest) {
       throw e;
     }
   });
-  return viewFor(state, user.id);
+  return viewFor(state, user.id, table);
 }
 
 // ------------------------------------------------------------------ figures for the house
@@ -236,8 +268,9 @@ export async function pokerStats() {
     rounds: sql<number>`count(*)::int`,
     pot: sql<number>`coalesce(sum(${pokerHands.pot}), 0)::bigint`,
     rake: sql<number>`coalesce(sum(${pokerHands.rake}), 0)::bigint`,
+    houseNet: sql<number>`coalesce(sum(${pokerHands.houseNet}), 0)::bigint`,
   }).from(pokerHands);
-  return { rounds: Number(r?.rounds ?? 0), pot: Number(r?.pot ?? 0), rake: Number(r?.rake ?? 0) };
+  return { rounds: Number(r?.rounds ?? 0), pot: Number(r?.pot ?? 0), rake: Number(r?.rake ?? 0), houseNet: Number(r?.houseNet ?? 0) };
 }
 
 // ------------------------------------------------------------------ the poker room's chat
