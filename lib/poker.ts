@@ -414,7 +414,7 @@ export function foldOut(s: TableState, seat: number, now: number, why: string) {
 }
 
 /** Timeouts, idle players and starting the next hand. Safe to call on every request. */
-export function tick(s: TableState, now: number) {
+export function tick(s: TableState, now: number, opts: { noNewHands?: boolean } = {}) {
   const h = s.hand;
   if (h && h.toAct !== null && h.deadline !== null && now >= h.deadline) {
     const seat = h.toAct;
@@ -431,6 +431,6 @@ export function tick(s: TableState, now: number) {
     if (seat && !seat.sittingOut && now - seat.lastSeen > IDLE_SIT_OUT_MS) { seat.sittingOut = true; seat.sitOutSince = now; }
   }
   if (!s.hand && (s.nextHandAt === null || now >= s.nextHandAt)) {
-    if (!startHand(s, now)) s.nextHandAt = null;
+    if (opts.noNewHands || !startHand(s, now)) s.nextHandAt = null;
   }
 }

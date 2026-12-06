@@ -66,7 +66,7 @@ export const POST = route(async (req: Request, ctx: Ctx) => {
 
   if (seg[0] === "dice" && seg[1] === "roll") {
     const { bet, chanceBps, direction, idempotencyKey } = rollInput.parse(await req.json());
-    const s = await assertCanBet();
+    const s = await assertCanBet("dice", "range");
     if (bet < s.minBet) return fail(400, `Minimum bet is ${s.minBet / 10_000}`);
 
     const mult = multiplierBps(chanceBps, s.houseEdgeBps);
@@ -102,8 +102,8 @@ export const POST = route(async (req: Request, ctx: Ctx) => {
   }
 
   if (seg[0] === "memory" && seg[1] === "start") {
-    await assertCanBet();
     const { difficulty } = memoryStartInput.parse(await req.json().catch(() => ({})));
+    await assertCanBet("memory", difficulty);
     const d = DIFFICULTIES[difficulty];
 
     const result = await db.transaction(async (tx) => {

@@ -270,7 +270,7 @@ export async function placeBet(userId: string, horseId: string, amount: number, 
   await ensureHorseData();
   const schedule = scheduleAt(now);
   if (!schedule.bettingOpen) throw new HttpError(409, "Betting is closed");
-  await assertCanBet();
+  await assertCanBet("horses");
   if (amount < HORSE_MIN_BET) throw new HttpError(400, `Minimum bet is ${formatAmount(HORSE_MIN_BET)}`);
 
   const { trackRows, horseRows } = await configRows();

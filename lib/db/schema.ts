@@ -34,6 +34,8 @@ export const settings = pgTable("settings", {
   bankroll: bigint("bankroll", { mode: "number" }).notNull().default(5_000_000),
   stopLossLiability: bigint("stop_loss_liability", { mode: "number" }).notNull().default(4_000_000),
   paused: boolean("paused").notNull().default(false),
+  /** Games an operator has paused on their own page (see lib/games.ts). */
+  pausedGames: jsonb("paused_games").notNull().default([]),
   payoutSlaMinutes: integer("payout_sla_minutes").notNull().default(30),
   /** No longer used: the old flat deposit fee. Kept so existing databases still match. */
   depositFee: bigint("deposit_fee", { mode: "number" }).notNull().default(0),

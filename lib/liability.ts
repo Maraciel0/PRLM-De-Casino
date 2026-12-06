@@ -3,6 +3,7 @@ import { wallets, transfers } from "./db/schema";
 import { and, eq, gte, inArray, lt, sql } from "drizzle-orm";
 import { getSettings } from "./settings";
 import { HttpError } from "./auth";
+import { isPaused, pausedList, pausedName, type GameId } from "./games";
 import { isPlayMoney, isRealMoney } from "./play-money";
 import { ensureFeeColumns } from "./fees";
 import { pokerChipsHeld } from "./poker-store";
@@ -65,9 +66,13 @@ export async function getPL(): Promise<number> {
   return t - l.total;
 }
 
-export async function assertCanBet() {
+/** Refuses a new bet while the tables, this game or this part of it are paused, or past the stop-loss. */
+export async function assertCanBet(game?: GameId, part?: string) {
   const s = await getSettings();
   if (s.paused) throw new HttpError(423, "Tables are paused by the house");
+  if (game && isPaused(pausedList(s.pausedGames), game, part)) {
+    throw new HttpError(423, `${pausedName(game, part)} is paused by the house`);
+  }
 
   const [t, l] = await Promise.all([getTreasury(), getLiability()]);
   if (l.total - t > s.stopLossLiability) {

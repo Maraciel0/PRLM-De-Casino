@@ -4,6 +4,7 @@ import { desc, eq } from "drizzle-orm";
 import { getUser, requireUser, assertCsrf, HttpError } from "@/lib/auth";
 import { rouletteSpinInput } from "@/lib/validation";
 import { assertCanBet } from "@/lib/liability";
+import { ROULETTE_PART } from "@/lib/games";
 import { getSettings } from "@/lib/settings";
 import { invalidateLeaderboards } from "@/lib/leaderboard";
 import { applyDelta } from "@/lib/wallet";
@@ -56,7 +57,7 @@ export const POST = route(async (req: Request) => {
   if (!limit(`play:${u.id}`, 60, 60_000)) return fail(429, "Slow down");
 
   const { bet, betType, pick } = rouletteSpinInput.parse(await req.json());
-  const s = await assertCanBet();
+  const s = await assertCanBet("roulette", ROULETTE_PART[betType]);
   if (bet < s.minBet) return fail(400, `Minimum bet is ${formatAmount(s.minBet)}`);
   const maxBet = maxRouletteBet(betType, s.maxWin);
   if (bet > maxBet) return fail(400, `Maximum bet is ${formatAmount(maxBet)}`);

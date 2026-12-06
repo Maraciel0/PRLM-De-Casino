@@ -28,6 +28,7 @@ export function ensureFeeColumns(): Promise<void> {
     ready = (async () => {
       await db.execute(sql`ALTER TABLE settings ADD COLUMN IF NOT EXISTS deposit_fee bigint NOT NULL DEFAULT 0`);
       await db.execute(sql`ALTER TABLE settings ADD COLUMN IF NOT EXISTS export_tax_bps integer NOT NULL DEFAULT 0`);
+      await db.execute(sql`ALTER TABLE settings ADD COLUMN IF NOT EXISTS paused_games jsonb NOT NULL DEFAULT '[]'::jsonb`);
       await db.execute(sql`ALTER TABLE settings ADD COLUMN IF NOT EXISTS deposit_fee_bps integer NOT NULL DEFAULT 0`);
       await db.execute(sql`ALTER TABLE transfers ADD COLUMN IF NOT EXISTS fee bigint NOT NULL DEFAULT 0`);
       await db.execute(sql`ALTER TABLE transfers ADD COLUMN IF NOT EXISTS tax bigint NOT NULL DEFAULT 0`);

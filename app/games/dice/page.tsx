@@ -1,3 +1,4 @@
+import GamePause from "@/components/GamePause";
 import Dice from "@/components/Dice";
 
 export default function Page() {
@@ -6,6 +7,7 @@ export default function Page() {
       <a href="/games" className="inline-flex items-center gap-2 text-sm text-neutral-400 underline decoration-neutral-600 underline-offset-4 hover:text-gold-bright">
         <span aria-hidden="true">&larr;</span> Back to games
       </a>
+      <GamePause game="dice" />
       <Dice />
     </div>
   );
