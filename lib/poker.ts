@@ -57,6 +57,10 @@ export type Result = {
   refunds?: { seat: number; handle: string; amount: number }[];
   /** What house-backed seats won minus what they put in, this hand. */
   houseNet?: number;
+  /** What house-backed seats put into the pot this hand. */
+  houseIn?: number;
+  /** Each player's result for the hand in real gold (won minus put in). Operators are left out. */
+  nets?: { userId: string; net: number }[];
   shown: { seat: number; handle: string; cards: number[]; label: string }[];
   returned: { seat: number; amount: number } | null;
 };
@@ -312,8 +316,13 @@ function finish(s: TableState, h: Hand, now: number) {
   }
   for (const [seat, amount] of won) credit(s, player(h, seat)!, amount);
   for (const [seat, amount] of refunded) credit(s, player(h, seat)!, amount);
-  let houseNet = 0;
-  for (const p of h.players) if (p.house) houseNet += (won.get(p.seat) ?? 0) + (refunded.get(p.seat) ?? 0) - p.total;
+  let houseNet = 0, houseIn = 0;
+  const nets: { userId: string; net: number }[] = [];
+  for (const p of h.players) {
+    const back = (won.get(p.seat) ?? 0) + (refunded.get(p.seat) ?? 0);
+    if (p.house) { houseNet += back - p.total; houseIn += p.total; }
+    else if (!p.play) nets.push({ userId: p.userId, net: back - p.total });
+  }
 
   const result: Result = {
     no: h.no, board: h.board, pot: potTotal, rake: rakeTotal, endedAt: now, showdown, returned,
@@ -321,7 +330,7 @@ function finish(s: TableState, h: Hand, now: number) {
       const p = player(h, seat)!;
       return { seat, userId: p.userId, handle: p.handle, amount, label: showdown ? scores.get(seat)!.label : null, play: !!p.play, house: !!p.house };
     }),
-    houseNet,
+    houseNet, houseIn, nets,
     refunds: [...refunded.entries()].map(([seat, amount]) => ({ seat, handle: player(h, seat)!.handle, amount })),
     shown: showdown ? contenders.map((p) => ({ seat: p.seat, handle: p.handle, cards: p.hole, label: scores.get(p.seat)!.label })) : [],
   };
