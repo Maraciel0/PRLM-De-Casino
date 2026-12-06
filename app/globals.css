@@ -2063,3 +2063,4 @@ button.mod-row.on { border-color: var(--color-gold); background: rgb(var(--accen
 
 /* Signed-out password-change request: the confirmation with the request code */
 .pw-done { padding: 0.8rem 1rem; border-radius: 0.5rem; border: 1px solid var(--color-gold-dim); background: var(--inset-bg); box-shadow: inset 3px 0 0 var(--color-gold-bright); }
+.poker-pot { flex-direction: column; align-items: center; gap: 0.15rem; }
