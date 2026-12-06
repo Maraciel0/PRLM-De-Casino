@@ -16,7 +16,7 @@ export const SMALL_BLIND = 1 * SCALE;
 export const BIG_BLIND = 2 * SCALE;
 export const MIN_BUY_IN = 40 * SCALE;
 export const MAX_BUY_IN = 400 * SCALE;
-export const POKER_RAKE_BPS = 1000; // 10% of each pot won goes to the house
+export const POKER_RAKE_BPS = 2000; // 20% of each pot won goes to the house
 export const ACTION_MS = 120_000;          // each player has 2 minutes to act
 export const SHOWDOWN_PAUSE_MS = 7_000;
 export const FOLD_WIN_PAUSE_MS = 3_500;
@@ -276,11 +276,11 @@ function finish(s: TableState, h: Hand, now: number) {
   //  - If a player ties with a play-gold operator, the real gold is split one share per winner: the
   //    players keep theirs (less 10%) and the operator's shares go back to whoever put the gold in.
   //  - If a player (or house seat) holds the best hand, they win the real gold in the pot as usual,
-  //    less the house's 10%. The play-gold operator's chips simply disappear, so the house loses nothing.
+  //    less the house's rake. The play-gold operator's chips simply disappear, so the house loses nothing.
   //    If the only real gold in the pot is the winner's own, it just goes back to them, untouched.
   //  - If only a play-gold operator holds the best hand, the hand doesn't count for real gold: everyone
   //    who put real gold into that pot gets all of it back, with nothing taken by the house. The operator
-  //    is paid in play gold (the whole pot, less 10%).
+  //    is paid in play gold (the whole pot, less the rake).
   let prev = 0, carryReal = new Map<number, number>(), carryPlay = 0, potTotal = 0, rakeTotal = 0;
   for (const level of levels) {
     const inThis = new Map(carryReal);
