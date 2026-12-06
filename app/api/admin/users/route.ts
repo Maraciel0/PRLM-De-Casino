@@ -4,6 +4,7 @@ import { asc, desc, eq, ilike, sql } from "drizzle-orm";
 import { requireOperator } from "@/lib/auth";
 import { route, json } from "@/lib/http";
 import { getHouseProfitByUser } from "@/lib/user-profit";
+import { weekWindow } from "@/lib/week";
 
 export const dynamic = "force-dynamic";
 const PAGE_SIZE = 25;
@@ -29,7 +30,10 @@ export const GET = route(async (req: Request) => {
     : sort === "active" ? [sql`${lastActive} desc nulls last`]
     : [desc(users.createdAt)];
 
-  const [rows, [matching], [summary], profitByUser] = await Promise.all([
+  // House profit per user resets every UTC week (Sunday 00:00); balances don't.
+  const thisWeek = weekWindow();
+  const lastWeek = { start: new Date(thisWeek.start.getTime() - 7 * 86_400_000), end: thisWeek.start };
+  const [rows, [matching], [summary], profitByUser, lastWeekByUser] = await Promise.all([
     db.select({
       id: users.id,
       handle: users.handle,
@@ -53,11 +57,13 @@ export const GET = route(async (req: Request) => {
       playHeld: sql<number>`coalesce(sum(${wallets.balance}) filter (where ${users.role} = 'operator'), 0)::float8`,
     }).from(users).leftJoin(wallets, eq(wallets.userId, users.id)),
 
-    getHouseProfitByUser(),
+    getHouseProfitByUser(thisWeek),
+    getHouseProfitByUser(lastWeek),
   ]);
 
   return json({
-    rows: rows.map((r) => ({ ...r, balance: r.balance ?? 0, houseProfit: profitByUser.get(r.id) ?? 0 })),
+    rows: rows.map((r) => ({ ...r, balance: r.balance ?? 0, houseProfit: profitByUser.get(r.id) ?? 0, houseProfitLastWeek: lastWeekByUser.get(r.id) ?? 0 })),
+    weekStart: thisWeek.start.toISOString(),
     page,
     pageSize: PAGE_SIZE,
     matching: matching?.n ?? 0,

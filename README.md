@@ -17,6 +17,13 @@ Set `OPERATOR_HANDLES` to your own handle, then link your account — you get th
 Go to `/admin/settings` and set `bankroll` and `stopLossLiability` to your real numbers before
 opening the tables. Default is 500 gold bankroll.
 
+## Weekly profit
+
+Admin → Treasury shows profit for the current UTC week (Sunday 00:00 to Sunday 00:00), game by game: dice pick a
+number, dice over/under, memory, blackjack, roulette, horse racing and poker, plus deposit fees less export tax.
+Last week's table sits underneath. Gold on hand and owed are running balances and never reset; all-time profit is
+shown in one line. Admin → Users shows each player's house profit for this week and last week; balances don't reset.
+
 ## Numbers that govern everything
 
 - `houseEdgeBps` 300 = 3%. Dice payouts are derived from it; never edit that payout table by hand. Roulette targets a 96% long-run return (4% edge), paid as 4.8 gold back per 5 gold staked.

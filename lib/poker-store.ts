@@ -93,7 +93,7 @@ async function recordHand(tx: Tx, s: Stored, tableId: TableId) {
   s.recordedNo = r.no;
   await tx.insert(pokerHands).values({
     tableId, handNo: r.no, pot: r.pot, rake: r.rake, houseNet: r.houseNet ?? 0,
-    winners: r.winners.map((w) => ({ userId: w.userId, handle: w.handle, amount: w.amount, label: w.label })),
+    winners: r.winners.map((w) => ({ userId: w.userId, handle: w.handle, amount: w.amount, label: w.label, play: !!w.play, house: !!w.house })),
     board: r.board,
   });
 }

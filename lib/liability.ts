@@ -1,6 +1,6 @@
 import { db } from "./db";
 import { wallets, transfers } from "./db/schema";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, lt, sql } from "drizzle-orm";
 import { getSettings } from "./settings";
 import { HttpError } from "./auth";
 import { isPlayMoney, isRealMoney } from "./play-money";
@@ -38,14 +38,17 @@ export async function getLiability(): Promise<{ owed: number; held: number; tota
   return { owed, held, total: owed + held };
 }
 
-/** Deposit fees charged and export tax lost on players' confirmed deposits, all time. */
-export async function getFeeTotals(): Promise<{ fees: number; tax: number }> {
+/** Deposit fees charged and export tax lost on players' confirmed deposits: all time, or confirmed within a window. */
+export async function getFeeTotals(w?: { start: Date; end: Date }): Promise<{ fees: number; tax: number }> {
   await ensureFeeColumns();
   const [r] = await db.select({
     fees: sql<number>`coalesce(sum(${transfers.fee}), 0)::bigint`,
     tax: sql<number>`coalesce(sum(${transfers.tax}), 0)::bigint`,
   }).from(transfers)
-    .where(and(eq(transfers.direction, "deposit"), eq(transfers.status, "confirmed"), isRealMoney(transfers.userId)));
+    .where(and(
+      eq(transfers.direction, "deposit"), eq(transfers.status, "confirmed"), isRealMoney(transfers.userId),
+      w ? and(gte(transfers.updatedAt, w.start), lt(transfers.updatedAt, w.end)) : undefined,
+    ));
   return { fees: Number(r?.fees ?? 0), tax: Number(r?.tax ?? 0) };
 }
 

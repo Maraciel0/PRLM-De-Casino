@@ -10,6 +10,7 @@ import { getSettings, updateSettings } from "@/lib/settings";
 import { getAllAnnouncements } from "@/lib/announcements";
 import { getSiteText } from "@/lib/site-text";
 import { getGameStats } from "@/lib/game-stats";
+import { weekWindow } from "@/lib/week";
 import { settingsInput, announcementInput, manualTransferInput } from "@/lib/validation";
 import { applyDelta } from "@/lib/wallet";
 import { route, json, fail } from "@/lib/http";
@@ -52,25 +53,38 @@ export const GET = route(async (_req: Request, ctx: Ctx) => {
   if (seg[0] === "content") return json({ text: await getSiteText() });
 
   if (seg[0] === "stats") {
-    const [s, t, l, games, playMoney, fees] = await Promise.all([
-      getSettings(), getTreasury(), getLiability(), getGameStats(), getPlayMoney(), getFeeTotals(),
+    // Balances (gold on hand, owed) are all time. Profit is reported per UTC week, Sunday 00:00 to Sunday 00:00.
+    const thisWeek = weekWindow();
+    const lastWeek = { start: new Date(thisWeek.start.getTime() - 7 * 86_400_000), end: thisWeek.start };
+    const [s, t, l, games, lastGames, playMoney, feesAll, fees, lastFees] = await Promise.all([
+      getSettings(), getTreasury(), getLiability(), getGameStats(thisWeek), getGameStats(lastWeek), getPlayMoney(),
+      getFeeTotals(), getFeeTotals(thisWeek), getFeeTotals(lastWeek),
     ]);
-    const profit = t - l.total;
+    const week = (g: typeof games, f: typeof fees) => ({
+      games: g, fees: f.fees, tax: f.tax,
+      profit: g.reduce((a, x) => a + x.profit, 0) + f.fees - f.tax,
+    });
     return json({
       treasury: t,
       owed: l.owed,
       held: l.held,
-      profit,
+      allTimeProfit: t - l.total,
       shortfall: Math.max(0, l.total - t),
       stopLoss: s.stopLossLiability,
       bankroll: s.bankroll,
       paused: s.paused,
-      games,
       playMoney,
-      feesCollected: fees.fees,
-      exportTax: fees.tax,
+      feesCollected: feesAll.fees,
+      exportTax: feesAll.tax,
       depositFee: s.depositFee,
       exportTaxBps: s.exportTaxBps,
+      weekStart: thisWeek.start.toISOString(),
+      weekEnd: thisWeek.end.toISOString(),
+      thisWeek: week(games, fees),
+      lastWeek: week(lastGames, lastFees),
+      // kept for older callers: this week's figures
+      profit: week(games, fees).profit,
+      games,
     });
   }
 
