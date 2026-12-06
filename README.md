@@ -131,9 +131,10 @@ once the race is over. All of it stops for players who turn off motion in their 
 - Chips on the table are players' gold, so they count as owed on the Treasury page. The house's share appears as
   the Poker row in the per-game figures.
 - Operators sit at the same table as players and choose, between hands, how their seat is backed:
-  - **Play gold (can't win):** their own play gold. Each pot is settled twice: players' gold goes to the best hand
-    among the players still in it (less 10%), or back to them (less 10%) if none is left; an operator with the best
-    hand overall is paid the whole pot, less 10%, in play gold. Real gold never passes to the operator.
+  - **Play gold (can't win):** their own play gold, kept apart from players' gold. If a player holds the best hand in a
+    pot, they win the players' gold in it as usual and the operator's play chips simply disappear, so the house loses
+    nothing. If the operator holds the best hand, the hand doesn't count for real gold: every player gets back all the
+    gold they put into that pot, with no 10% taken, and the operator is paid in play gold.
   - **Play for the house:** the chips are the house's real gold (not from the operator's wallet). Players can win them,
     and whatever the seat wins is house profit. These chips are not counted as owed, and the Poker row in the admin
     figures includes the seat's wins and losses.
