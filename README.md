@@ -116,7 +116,7 @@ once the race is over. All of it stops for players who turn off motion in their 
 
 - Chips cost 1 gold each. Players buy in for 40–400 chips when they sit down, can add chips between hands, and get
   their chips back as gold when they leave. Blinds are 1 / 2.
-- The house takes 20% of every pot that is won. An uncalled bet is returned first and is never raked. Side pots are
+- The house takes 10% of every pot that is won. An uncalled bet is returned first and is never raked. Side pots are
   split properly when players are all in for different amounts.
 - The server deals, keeps the deck and everyone's hole cards to itself, and decides whose turn it is. Players' browsers
   check in every 1.5 seconds; each check-in also applies timeouts and starts the next hand. A player who doesn't act

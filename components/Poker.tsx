@@ -113,7 +113,7 @@ export default function Poker() {
             <p className="eyebrow">Parlamentum · Texas Hold&rsquo;em</p>
             <h1 className="text-2xl font-semibold">{text.pokerTitle ?? "Poker"}</h1>
             <p className="mt-1 max-w-xl text-sm text-neutral-400">
-              {text.pokerIntro ?? "No-limit Texas Hold'em for up to nine players. Chips cost 1 gold each, and the house takes 20% of every pot won."}
+              {text.pokerIntro ?? "No-limit Texas Hold'em for up to nine players. Chips cost 1 gold each, and the house takes 10% of every pot won."}
             </p>
           </div>
           <div className="stat text-right">
