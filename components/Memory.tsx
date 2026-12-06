@@ -30,9 +30,9 @@ const CFG: Record<Difficulty, {
   cost: number; reward: number; moveMs: number; swaps: number;
   stepMs: number; steps: number; gather: boolean; backs: boolean;
 }> = {
-  easy: { cost: 10, reward: 3, moveMs: 1100, swaps: 1, stepMs: 1300, steps: 14, gather: false, backs: false },
-  normal: { cost: 20, reward: 6, moveMs: 900, swaps: 4, stepMs: 1000, steps: 8, gather: false, backs: false },
-  hard: { cost: 30, reward: 9, moveMs: 500, swaps: 6, stepMs: 620, steps: 10, gather: true, backs: true },
+  easy: { cost: 10, reward: 2.3076, moveMs: 1100, swaps: 1, stepMs: 1300, steps: 14, gather: false, backs: false },
+  normal: { cost: 20, reward: 4.6153, moveMs: 900, swaps: 4, stepMs: 1000, steps: 8, gather: false, backs: false },
+  hard: { cost: 30, reward: 6.923, moveMs: 500, swaps: 6, stepMs: 620, steps: 10, gather: true, backs: true },
 };
 
 const LABEL: Record<Difficulty, string> = { easy: "Easy", normal: "Normal", hard: "Hard" };

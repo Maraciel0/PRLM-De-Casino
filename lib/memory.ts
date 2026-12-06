@@ -6,6 +6,7 @@ export type Difficulty = "easy" | "normal" | "hard";
 export const MEMORY_CARDS = 10;
 export const MEMORY_PAIRS = MEMORY_CARDS / 2;
 export const MEMORY_GUESSES = Math.floor(MEMORY_PAIRS * 1.4);
+const REWARD_DIVISOR = 1.3;
 
 export const DIFFICULTIES: Record<
   Difficulty,
@@ -21,9 +22,9 @@ export const DIFFICULTIES: Record<
     uniqueBacks: boolean;
   }
 > = {
-  easy: { label: "Easy", cost: 10 * SCALE, reward: 3 * SCALE, moveMs: 1100, swapsPerStep: 1, stepMs: 1300, steps: 14, gather: false, uniqueBacks: false },
-  normal: { label: "Normal", cost: 20 * SCALE, reward: 6 * SCALE, moveMs: 900, swapsPerStep: 4, stepMs: 1000, steps: 8, gather: false, uniqueBacks: false },
-  hard: { label: "Hard", cost: 30 * SCALE, reward: 9 * SCALE, moveMs: 500, swapsPerStep: 6, stepMs: 620, steps: 10, gather: true, uniqueBacks: true },
+  easy: { label: "Easy", cost: 10 * SCALE, reward: Math.floor((3 * SCALE) / REWARD_DIVISOR), moveMs: 1100, swapsPerStep: 1, stepMs: 1300, steps: 14, gather: false, uniqueBacks: false },
+  normal: { label: "Normal", cost: 20 * SCALE, reward: Math.floor((6 * SCALE) / REWARD_DIVISOR), moveMs: 900, swapsPerStep: 4, stepMs: 1000, steps: 8, gather: false, uniqueBacks: false },
+  hard: { label: "Hard", cost: 30 * SCALE, reward: Math.floor((9 * SCALE) / REWARD_DIVISOR), moveMs: 500, swapsPerStep: 6, stepMs: 620, steps: 10, gather: true, uniqueBacks: true },
 };
 
 export const maxPayout = (d: Difficulty) => MEMORY_PAIRS * DIFFICULTIES[d].reward;

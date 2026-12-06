@@ -15,11 +15,13 @@ import { limit } from "@/lib/rate-limit";
 /** Six-sided die. 1/6 expressed in basis points, rounded to the nearest bp. */
 const SIDES = 6;
 const CHANCE_BPS = Math.round(10_000 / SIDES);
+const HOUSE_EDGE_MULTIPLIER = 1.3;
 
 export const dynamic = "force-dynamic";
 
 function numberConfig(s: { houseEdgeBps: number; maxWin: number }) {
-  const multiplier = multiplierBps(CHANCE_BPS, s.houseEdgeBps);
+  const houseEdgeBps = Math.round(s.houseEdgeBps * HOUSE_EDGE_MULTIPLIER);
+  const multiplier = multiplierBps(CHANCE_BPS, houseEdgeBps);
   const maxBet = Math.min(Math.floor((s.maxWin * 10_000) / multiplier), s.maxWin);
   return { sides: SIDES, chanceBps: CHANCE_BPS, multiplierBps: multiplier, maxBet };
 }

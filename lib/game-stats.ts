@@ -123,7 +123,7 @@ async function poker(w?: Window): Promise<GameStat[]> {
   const pot = Number(r?.pot ?? 0), rake = Number(r?.rake ?? 0);
   const houseWon = Number(r?.houseWon ?? 0), houseLost = Number(r?.houseLost ?? 0);
   return [
-    stat("poker", "Poker: house cut (10%)", { rounds: r?.rounds ?? 0, wagered: pot, returned: pot - rake }),
+    stat("poker", "Poker: house cut (20%)", { rounds: r?.rounds ?? 0, wagered: pot, returned: pot - rake }),
     // "staked" = gold the house seat won from players, "paid back" = gold it lost to them
     stat("poker-house", "Poker: house seat", { rounds: r?.houseHands ?? 0, wagered: houseWon, returned: houseLost }),
   ];
@@ -144,7 +144,7 @@ export async function getGameStats(w?: Window): Promise<GameStat[]> {
   ]).then(async (games) => {
     const pokerRows = await poker(w).catch((e) => {
       console.error("game stats: poker unavailable", e);
-      return [stat("poker", "Poker: house cut (10%)", { rounds: 0, wagered: 0, returned: 0 }), stat("poker-house", "Poker: house seat", { rounds: 0, wagered: 0, returned: 0 })];
+      return [stat("poker", "Poker: house cut (20%)", { rounds: 0, wagered: 0, returned: 0 }), stat("poker-house", "Poker: house seat", { rounds: 0, wagered: 0, returned: 0 })];
     });
     return [...games, ...pokerRows];
   });

@@ -104,7 +104,7 @@ export async function getHouseProfitByUser(w?: Window): Promise<Map<string, numb
     }),
 
     // Poker: what the house made from each player.
-    //  - its 10% cut of the pots a player won counts against that player (if a house seat won, against
+    //  - its rake of the pots a player won counts against that player (if a house seat won, against
     //    the players who lost);
     //  - gold a house seat won is split across the players who lost that hand, by how much each lost,
     //    and gold a house seat lost is split across the players who won, by how much each won.
