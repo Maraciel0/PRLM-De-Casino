@@ -627,8 +627,8 @@
   header nav { gap: 0; }
   header nav a { padding-inline: 0.3rem; }
 }
-/* Very narrow phones: the brand mark alone links home. */
-@media (max-width: 380px) {
+/* Phones: the brand mark alone links home (the menu has up to eight icons). */
+@media (max-width: 430px) {
   header .brand-name { display: none; }
 }
 
@@ -1973,3 +1973,76 @@ kbd {
   fill: var(--color-gold-bright); filter: drop-shadow(0 0 6px rgb(var(--accent-rgb) / 0.9)) drop-shadow(0 2px 2px rgb(0 0 0 / 0.5));
 }
 @media (prefers-reduced-motion: reduce) { .chip3d { animation: none; } }
+
+/* ==========================================================================
+   Moderation and private messages (components/Moderation.tsx, Messages.tsx, ThreadView.tsx)
+   ========================================================================== */
+/* small status tags: role, unread count, ban */
+.tag {
+  display: inline-flex; align-items: center; padding: 0.05rem 0.5rem; border-radius: 9999px;
+  border: 1px solid var(--color-gold-dim); background: rgb(var(--accent-rgb) / 0.08);
+  font-family: var(--font-body); font-size: 0.66rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--color-gold-bright); white-space: nowrap;
+}
+.tag-house { border-color: var(--color-gold); background: rgb(var(--accent-rgb) / 0.16); }
+.tag-ban { border-color: var(--lose-border); background: rgb(240 68 56 / 0.1); color: var(--bust); }
+
+/* rows in the player search and inbox: buttons, but read as list items, not as call-to-action buttons */
+button.mod-row {
+  display: grid; gap: 0.15rem; width: 100%; padding: 0.55rem 0.7rem; text-align: left;
+  font-family: var(--font-body); font-size: 0.875rem; font-weight: 400; letter-spacing: normal; text-transform: none;
+  border-radius: 0.4rem; border-color: var(--color-line); background: var(--field-bg); color: var(--text);
+}
+button.mod-row:hover:not(:disabled) { border-color: var(--color-gold-dim); color: var(--text-strong); background: rgb(var(--accent-rgb) / 0.06); }
+button.mod-row.on { border-color: var(--color-gold); background: rgb(var(--accent-rgb) / 0.12); box-shadow: inset 3px 0 0 var(--color-gold-bright); }
+
+/* a private conversation */
+.dm-list {
+  display: flex; flex-direction: column; gap: 0.55rem; max-height: 26rem; min-height: 8rem; overflow-y: auto;
+  padding: 0.75rem; border-radius: 0.5rem; border: 1px solid var(--color-line); background: var(--inset-bg);
+  scrollbar-width: thin; scrollbar-color: var(--color-gold-dim) transparent;
+}
+.dm-msg {
+  align-self: flex-start; max-width: min(34rem, 85%); padding: 0.5rem 0.75rem;
+  border-radius: 0.2rem 0.7rem 0.7rem 0.7rem; border: 1px solid var(--color-line); background: var(--stat-bg);
+}
+.dm-msg.mine {
+  align-self: flex-end; border-radius: 0.7rem 0.2rem 0.7rem 0.7rem;
+  border-color: var(--color-gold-dim); background: rgb(var(--accent-rgb) / 0.12);
+}
+.dm-meta { display: flex; justify-content: space-between; gap: 0.75rem; font-size: 0.68rem; color: var(--muted); }
+.dm-meta > span:first-child { color: var(--color-gold-bright); font-weight: 600; }
+.dm-body { margin-top: 0.2rem; font-size: 0.88rem; line-height: 1.45; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.tag-mod { border-color: rgb(var(--bright-rgb) / 0.6); color: var(--text-strong); background: rgb(var(--bright-rgb) / 0.14); }
+.tag-verified { border-color: #1f8f5f; color: #34d399; background: rgb(16 185 129 / 0.12); }
+.tag-notfound { border-color: #3b82f6; color: #7fb2ff; background: rgb(59 130 246 / 0.12); }
+:root[data-theme="icy"] .tag-verified { color: #047857; }
+:root[data-theme="icy"] .tag-notfound { color: #1d4ed8; }
+
+/* unread count on a nav icon */
+.nav-badge {
+  position: absolute; top: 0.15rem; left: 1.45rem; display: grid; place-items: center;
+  min-width: 1rem; height: 1rem; padding: 0 0.25rem; border-radius: 9999px;
+  background: var(--bust); color: #fff; box-shadow: 0 0 0 2px var(--color-ink);
+  font-family: var(--font-body); font-size: 0.6rem; font-weight: 700; line-height: 1; letter-spacing: 0;
+}
+
+/* notices under the header: a ban, the not-found notice, unread messages */
+.statusbar {
+  position: relative; z-index: 2; /* above the theme artwork behind the page */
+  display: grid; gap: 0.5rem; max-width: 52rem; margin: 1rem auto 0; padding: 0 1.5rem;
+}
+.status {
+  padding: 0.7rem 1rem; border-radius: 0.5rem; border: 1px solid var(--color-gold-dim);
+  background: var(--card-bg); color: var(--text); font-size: 0.9rem;
+  box-shadow: inset 3px 0 0 var(--color-gold);
+}
+.status a { color: var(--color-gold-bright); }
+.status-ban { border-color: var(--lose-border); box-shadow: inset 3px 0 0 var(--bust); }
+.status-ban .font-medium { color: var(--bust); }
+.status-blue { border-color: #3b82f6; box-shadow: inset 3px 0 0 #3b82f6; }
+.status-info { box-shadow: inset 3px 0 0 var(--color-gold-bright); }
+@media (max-width: 480px) { .statusbar { padding: 0 0.75rem; } }
+/* Nav: icons only until the full menu fits on one line (it now has up to eight links). */
+@media (min-width: 1400px) { .nav-label { display: inline; } }
+@media (min-width: 641px) { .brand-name { white-space: nowrap; } }
