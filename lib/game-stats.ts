@@ -1,10 +1,14 @@
 import { db } from "./db";
 import {
-  rounds, memoryRounds, blackjackRounds, rouletteRounds,
+  rounds, memoryRounds, blackjackRounds, rouletteRounds, horseBets, horseRaces, ledger, pokerHands,
 } from "./db/schema";
-import { and, eq, inArray, sql } from "drizzle-orm";
-import { isRealMoney } from "./play-money";
+import { and, eq, gte, inArray, lt, ne, sql, type AnyColumn } from "drizzle-orm";
 import { DIFFICULTIES, type Difficulty } from "./memory";
+import { isRealMoney } from "./play-money";
+import { ensurePokerTables } from "./poker-store";
+import { ensureHorseData } from "./horse-store";
+import { ensureBlackjackTable } from "./blackjack-server";
+import { ensureRouletteTable } from "./roulette-server";
 
 export type GameStat = {
   game: string;
@@ -15,6 +19,12 @@ export type GameStat = {
   profit: number;
 };
 
+/** A time range [start, end). Profits are reported per UTC week (see lib/week.ts). */
+export type Window = { start: Date; end: Date };
+
+/** "Pick a number" dice rounds are stored at this chance (1 in 6); over/under never uses it. */
+const PICK_CHANCE_BPS = Math.round(10_000 / 6);
+
 type Totals = { rounds: number; wagered: number; returned: number };
 
 function stat(game: string, label: string, t: Totals): GameStat {
@@ -24,33 +34,36 @@ function stat(game: string, label: string, t: Totals): GameStat {
   return { game, label, rounds: played, wagered, returned, profit: wagered - returned };
 }
 
-async function dice(): Promise<GameStat> {
+const within = (col: AnyColumn, w?: Window) => (w ? and(gte(col, w.start), lt(col, w.end)) : undefined);
+
+async function dice(w: Window | undefined, pick: boolean): Promise<GameStat> {
   const [r] = await db.select({
     rounds: sql<number>`count(*)::int`,
     wagered: sql<number>`coalesce(sum(${rounds.bet}), 0)::bigint`,
     returned: sql<number>`coalesce(sum(${rounds.payout}), 0)::bigint`,
-  }).from(rounds).where(and(eq(rounds.game, "dice"), isRealMoney(rounds.userId)));
-  return stat("dice", "Dice", {
-    rounds: r?.rounds ?? 0, wagered: r?.wagered ?? 0, returned: r?.returned ?? 0,
-  });
+  }).from(rounds).where(and(
+    eq(rounds.game, "dice"),
+    pick ? eq(rounds.chanceBps, PICK_CHANCE_BPS) : ne(rounds.chanceBps, PICK_CHANCE_BPS),
+    isRealMoney(rounds.userId), within(rounds.createdAt, w),
+  ));
+  return pick
+    ? stat("dice-pick", "Dice: pick a number", { rounds: r?.rounds ?? 0, wagered: r?.wagered ?? 0, returned: r?.returned ?? 0 })
+    : stat("dice-range", "Dice: over / under", { rounds: r?.rounds ?? 0, wagered: r?.wagered ?? 0, returned: r?.returned ?? 0 });
 }
 
-async function memory(): Promise<GameStat> {
+async function memory(w?: Window): Promise<GameStat> {
   const rows = await db.select({
     difficulty: memoryRounds.difficulty,
     rounds: sql<number>`count(*)::int`,
     returned: sql<number>`coalesce(sum(${memoryRounds.payout}), 0)::bigint`,
   }).from(memoryRounds)
-    .where(and(inArray(memoryRounds.status, ["won", "lost"]), isRealMoney(memoryRounds.userId)))
+    .where(and(inArray(memoryRounds.status, ["won", "lost"]), isRealMoney(memoryRounds.userId), within(memoryRounds.createdAt, w)))
     .groupBy(memoryRounds.difficulty);
 
-  let played = 0;
-  let wagered = 0;
-  let returned = 0;
+  let played = 0, wagered = 0, returned = 0;
   for (const row of rows) {
     const n = Number(row.rounds ?? 0);
-    const difficulty = row.difficulty as Difficulty;
-    const config = DIFFICULTIES[difficulty] ?? DIFFICULTIES.normal;
+    const config = DIFFICULTIES[row.difficulty as Difficulty] ?? DIFFICULTIES.normal;
     played += n;
     wagered += n * config.cost;
     returned += Number(row.returned ?? 0);
@@ -58,29 +71,66 @@ async function memory(): Promise<GameStat> {
   return stat("memory", "Memory", { rounds: played, wagered, returned });
 }
 
-async function blackjack(): Promise<GameStat> {
+async function blackjack(w?: Window): Promise<GameStat> {
+  await ensureBlackjackTable().catch(() => {});
   const [r] = await db.select({
     rounds: sql<number>`count(*)::int`,
     wagered: sql<number>`coalesce(sum(${blackjackRounds.bet} + case when ${blackjackRounds.doubled} then ${blackjackRounds.bet} else 0 end), 0)::bigint`,
     returned: sql<number>`coalesce(sum(${blackjackRounds.payout}), 0)::bigint`,
-  }).from(blackjackRounds).where(and(eq(blackjackRounds.status, "settled"), isRealMoney(blackjackRounds.userId)));
-  return stat("blackjack", "Blackjack", {
-    rounds: r?.rounds ?? 0, wagered: r?.wagered ?? 0, returned: r?.returned ?? 0,
-  });
+  }).from(blackjackRounds).where(and(eq(blackjackRounds.status, "settled"), isRealMoney(blackjackRounds.userId), within(blackjackRounds.createdAt, w)));
+  return stat("blackjack", "Blackjack", { rounds: r?.rounds ?? 0, wagered: r?.wagered ?? 0, returned: r?.returned ?? 0 });
 }
 
-async function roulette(): Promise<GameStat> {
+async function roulette(w?: Window): Promise<GameStat> {
+  await ensureRouletteTable().catch(() => {});
   const [r] = await db.select({
     rounds: sql<number>`count(*)::int`,
     wagered: sql<number>`coalesce(sum(${rouletteRounds.bet}), 0)::bigint`,
     returned: sql<number>`coalesce(sum(${rouletteRounds.payout}), 0)::bigint`,
-  }).from(rouletteRounds).where(isRealMoney(rouletteRounds.userId));
-  return stat("roulette", "Roulette", {
-    rounds: r?.rounds ?? 0, wagered: r?.wagered ?? 0, returned: r?.returned ?? 0,
-  });
+  }).from(rouletteRounds).where(and(isRealMoney(rouletteRounds.userId), within(rouletteRounds.createdAt, w)));
+  return stat("roulette", "Roulette", { rounds: r?.rounds ?? 0, wagered: r?.wagered ?? 0, returned: r?.returned ?? 0 });
 }
 
+/** Horse racing: players' bets on real races that finished in the window, and what those races paid them. */
+async function horses(w?: Window): Promise<GameStat> {
+  await ensureHorseData().catch(() => {});
+  const races = and(eq(horseRaces.isTest, false), eq(horseRaces.status, "finished"), within(horseRaces.finishedAt, w));
+  const [bets] = await db.select({
+    rounds: sql<number>`count(distinct ${horseRaces.id})::int`,
+    wagered: sql<number>`coalesce(sum(${horseBets.amount}), 0)::bigint`,
+  }).from(horseBets).innerJoin(horseRaces, eq(horseRaces.id, horseBets.raceId))
+    .where(and(races, isRealMoney(horseBets.userId)));
+  const [paid] = await db.select({ returned: sql<number>`coalesce(sum(${ledger.delta}), 0)::bigint` })
+    .from(ledger).innerJoin(horseRaces, sql`${horseRaces.id}::text = ${ledger.ref}`)
+    .where(and(eq(ledger.kind, "horse_win"), races, isRealMoney(ledger.userId)));
+  return stat("horses", "Horse racing", { rounds: bets?.rounds ?? 0, wagered: bets?.wagered ?? 0, returned: paid?.returned ?? 0 });
+}
+
+/** Poker: the house's share of each pot won, plus whatever operators playing for the house won or lost. */
+async function poker(w?: Window): Promise<GameStat> {
+  await ensurePokerTables();
+  const [r] = await db.select({
+    rounds: sql<number>`count(*)::int`,
+    pot: sql<number>`coalesce(sum(${pokerHands.pot}), 0)::bigint`,
+    rake: sql<number>`coalesce(sum(${pokerHands.rake}), 0)::bigint`,
+    houseNet: sql<number>`coalesce(sum(${pokerHands.houseNet}), 0)::bigint`,
+  }).from(pokerHands).where(within(pokerHands.createdAt, w));
+  const pot = Number(r?.pot ?? 0), rake = Number(r?.rake ?? 0), houseNet = Number(r?.houseNet ?? 0);
+  return stat("poker", "Poker", { rounds: r?.rounds ?? 0, wagered: pot, returned: pot - rake - houseNet });
+}
+
+const safe = (game: string, label: string, p: Promise<GameStat>) =>
+  p.catch((e) => { console.error(`game stats: ${game} unavailable`, e); return stat(game, label, { rounds: 0, wagered: 0, returned: 0 }); });
+
 /** Finished rounds only, so profit matches gold actually paid back. Operator play-money rounds are left out. */
-export async function getGameStats(): Promise<GameStat[]> {
-  return Promise.all([dice(), memory(), blackjack(), roulette()]);
+export async function getGameStats(w?: Window): Promise<GameStat[]> {
+  return Promise.all([
+    safe("dice-pick", "Dice: pick a number", dice(w, true)),
+    safe("dice-range", "Dice: over / under", dice(w, false)),
+    safe("memory", "Memory", memory(w)),
+    safe("blackjack", "Blackjack", blackjack(w)),
+    safe("roulette", "Roulette", roulette(w)),
+    safe("horses", "Horse racing", horses(w)),
+    safe("poker", "Poker", poker(w)),
+  ]);
 }

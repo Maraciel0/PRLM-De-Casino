@@ -260,7 +260,7 @@ export default function Dice() {
 
         {mode === "pick" ? (
           <div className="mt-5 grid items-center gap-6 sm:grid-cols-[auto_1fr]">
-            <div className="flex flex-col items-center gap-3">
+            <div className="die-tray flex flex-col items-center gap-3">
               <div className="die-scene" aria-hidden="true">
                 <div
                   className="die-cube"

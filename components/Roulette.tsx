@@ -140,15 +140,26 @@ export default function Roulette() {
         <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_260px] md:items-center">
           <div className="mx-auto w-full max-w-[390px]">
             <div className="relative mx-auto aspect-square w-full">
-              <div className="absolute left-1/2 top-0 z-10 -translate-x-1/2">
-                <div className="h-0 w-0 border-l-[12px] border-r-[12px] border-t-[24px] border-l-transparent border-r-transparent border-t-gold-bright drop-shadow-lg" />
-              </div>
+              {/* deco sunburst behind the wheel */}
+              <div className="roul-burst" aria-hidden="true" />
+              {/* pointer: a four-point star */}
+              <svg className="roul-pointer" viewBox="0 0 24 34" aria-hidden="true">
+                <path d="M12 0Q13.6 9 24 10.5 13.6 12 12 34 10.4 12 0 10.5 10.4 9 12 0Z" />
+              </svg>
               <div
                 className="absolute inset-2 rounded-full border-[9px] border-[var(--wheel-rim)] bg-[var(--wheel-bg)] p-1 shadow-[0_0_35px_rgb(var(--shade-rgb)/.65)]"
                 style={{ transform: `rotate(${rotation}deg)`, transition: spinning ? `transform ${SPIN_MS}ms cubic-bezier(.08,.72,.12,1)` : "none" }}
               >
                 <svg viewBox="0 0 360 360" className="h-full w-full" role="img" aria-label="European roulette wheel with pockets zero to thirty-six">
                   <circle cx="180" cy="180" r="165" style={{ fill: "var(--wheel-rim)" }} />
+                  {/* deco rim: alternating diamonds and dots */}
+                  {Array.from({ length: 37 }, (_, i) => {
+                    const [x, y] = point(180, 180, 158, -90 + i * STEP);
+                    return i % 2 === 0
+                      ? <rect key={`s${i}`} x={x - 2.6} y={y - 2.6} width="5.2" height="5.2" transform={`rotate(${45 + i * STEP} ${x} ${y})`} style={{ fill: "var(--wheel-edge)" }} />
+                      : <circle key={`s${i}`} cx={x} cy={y} r="1.4" style={{ fill: "var(--wheel-edge)" }} opacity=".7" />;
+                  })}
+                  <circle cx="180" cy="180" r="152" fill="none" style={{ stroke: "var(--wheel-edge)" }} strokeWidth="1" opacity=".55" />
                   {ROULETTE_ORDER.map((number, index) => {
                     const mid = -90 + (index + 0.5) * STEP;
                     const [tx, ty] = point(180, 180, 116, mid);
@@ -162,7 +173,12 @@ export default function Roulette() {
                   <circle cx="180" cy="180" r="67" style={{ fill: "var(--wheel-hub)", stroke: "var(--wheel-edge)" }} strokeWidth="5" />
                   <circle cx="180" cy="180" r="48" style={{ fill: "var(--wheel-hub-2)", stroke: "var(--wheel-hub-line)" }} strokeWidth="2" />
                   <circle cx="180" cy="180" r="9" style={{ fill: "var(--wheel-dot)" }} />
-                  <path d="M180 132 L190 180 L180 228 L170 180 Z" style={{ fill: "var(--wheel-needle)" }} opacity=".7" />
+                  {Array.from({ length: 16 }, (_, i) => {
+                    const [x1, y1] = point(180, 180, 14, i * 22.5);
+                    const [x2, y2] = point(180, 180, i % 2 ? 34 : 44, i * 22.5);
+                    return <line key={`r${i}`} x1={x1} y1={y1} x2={x2} y2={y2} style={{ stroke: "var(--wheel-needle)" }} strokeWidth={i % 2 ? 1 : 1.8} opacity=".85" />;
+                  })}
+                  <path d="M180 150Q182.4 177.6 210 180 182.4 182.4 180 210 177.6 182.4 150 180 177.6 177.6 180 150Z" style={{ fill: "var(--wheel-needle)" }} />
                 </svg>
               </div>
             </div>

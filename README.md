@@ -17,6 +17,13 @@ Set `OPERATOR_HANDLES` to your own handle, then link your account — you get th
 Go to `/admin/settings` and set `bankroll` and `stopLossLiability` to your real numbers before
 opening the tables. Default is 500 gold bankroll.
 
+## Weekly profit
+
+Admin → Treasury shows profit for the current UTC week (Sunday 00:00 to Sunday 00:00), game by game: dice pick a
+number, dice over/under, memory, blackjack, roulette, horse racing and poker, plus deposit fees less export tax.
+Last week's table sits underneath. Gold on hand and owed are running balances and never reset; all-time profit is
+shown in one line. Admin → Users shows each player's house profit for this week and last week; balances don't reset.
+
 ## Numbers that govern everything
 
 - `houseEdgeBps` 300 = 3%. Dice payouts are derived from it; never edit that payout table by hand. Roulette targets a 96% long-run return (4% edge), paid as 4.8 gold back per 5 gold staked.
@@ -106,6 +113,33 @@ Runners are drawn as Art Deco horses with jockeys in their own silks (`component
 runs. Lanes take their colour from the day's track surface (grassy, sandy, snowy or concrete) and scroll under the horses.
 The leader glows under a small star, the winner gets a turning sunburst and confetti, and finishing positions only appear
 once the race is over. All of it stops for players who turn off motion in their system settings.
+
+## Poker
+
+`/games/poker` is a shared No-Limit Texas Hold'em table for up to nine players (`lib/poker.ts` for the rules,
+`lib/poker-store.ts` for the table, `components/Poker.tsx` for the screen).
+
+- Chips cost 1 gold each. Players buy in for 40–400 chips when they sit down, can add chips between hands, and get
+  their chips back as gold when they leave. Blinds are 1 / 2.
+- The house takes 10% of every pot that is won. An uncalled bet is returned first and is never raked. Side pots are
+  split properly when players are all in for different amounts.
+- The server deals, keeps the deck and everyone's hole cards to itself, and decides whose turn it is. Players' browsers
+  check in every 1.5 seconds; each check-in also applies timeouts and starts the next hand. A player who doesn't act
+  within 2 minutes checks (or folds) and is sat out. Anyone who stops checking in is sat out after 3 minutes, and
+  after 2 hours without playing a player leaves the table: their chips go back to their wallet, with a note in their
+  wallet history.
+- Chips on the table are players' gold, so they count as owed on the Treasury page. The house's share appears as
+  the Poker row in the per-game figures.
+- Operators sit at the same table as players and choose, between hands, how their seat is backed:
+  - **Play gold (can't win):** their own play gold. Each pot is settled twice: players' gold goes to the best hand
+    among the players still in it (less 10%), or back to them (less 10%) if none is left; an operator with the best
+    hand overall is paid the whole pot, less 10%, in play gold. Real gold never passes to the operator.
+  - **Play for the house:** the chips are the house's real gold (not from the operator's wallet). Players can win them,
+    and whatever the seat wins is house profit. These chips are not counted as owed, and the Poker row in the admin
+    figures includes the seat's wins and losses.
+- The poker room has its own chat (the "Poker table" tab), which only exists on the poker page and resets daily.
+- The tables (`poker_tables`, `poker_hands`, `poker_chat`) are created automatically on first use. The constants at
+  the top of `lib/poker.ts` set the blinds, buy-in range, house share and timers.
 
 ## Dice
 
