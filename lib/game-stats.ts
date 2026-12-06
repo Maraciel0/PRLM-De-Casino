@@ -106,17 +106,27 @@ async function horses(w?: Window): Promise<GameStat> {
   return stat("horses", "Horse racing", { rounds: bets?.rounds ?? 0, wagered: bets?.wagered ?? 0, returned: paid?.returned ?? 0 });
 }
 
-/** Poker: the house's share of each pot won, plus whatever operators playing for the house won or lost. */
-async function poker(w?: Window): Promise<GameStat> {
+/**
+ * Poker, as two rows: the house's 10% cut of pots won, and the result of operators playing for the house
+ * with real house gold (hands by hand: what the house seat won from players, and what it lost to them).
+ */
+async function poker(w?: Window): Promise<GameStat[]> {
   await ensurePokerTables();
   const [r] = await db.select({
     rounds: sql<number>`count(*)::int`,
     pot: sql<number>`coalesce(sum(${pokerHands.pot}), 0)::bigint`,
     rake: sql<number>`coalesce(sum(${pokerHands.rake}), 0)::bigint`,
-    houseNet: sql<number>`coalesce(sum(${pokerHands.houseNet}), 0)::bigint`,
+    houseHands: sql<number>`count(*) filter (where ${pokerHands.houseIn} > 0)::int`,
+    houseWon: sql<number>`coalesce(sum(greatest(${pokerHands.houseNet}, 0)), 0)::bigint`,
+    houseLost: sql<number>`coalesce(sum(greatest(-${pokerHands.houseNet}, 0)), 0)::bigint`,
   }).from(pokerHands).where(within(pokerHands.createdAt, w));
-  const pot = Number(r?.pot ?? 0), rake = Number(r?.rake ?? 0), houseNet = Number(r?.houseNet ?? 0);
-  return stat("poker", "Poker", { rounds: r?.rounds ?? 0, wagered: pot, returned: pot - rake - houseNet });
+  const pot = Number(r?.pot ?? 0), rake = Number(r?.rake ?? 0);
+  const houseWon = Number(r?.houseWon ?? 0), houseLost = Number(r?.houseLost ?? 0);
+  return [
+    stat("poker", "Poker: house cut (10%)", { rounds: r?.rounds ?? 0, wagered: pot, returned: pot - rake }),
+    // "staked" = gold the house seat won from players, "paid back" = gold it lost to them
+    stat("poker-house", "Poker: house seat", { rounds: r?.houseHands ?? 0, wagered: houseWon, returned: houseLost }),
+  ];
 }
 
 const safe = (game: string, label: string, p: Promise<GameStat>) =>
@@ -131,6 +141,11 @@ export async function getGameStats(w?: Window): Promise<GameStat[]> {
     safe("blackjack", "Blackjack", blackjack(w)),
     safe("roulette", "Roulette", roulette(w)),
     safe("horses", "Horse racing", horses(w)),
-    safe("poker", "Poker", poker(w)),
-  ]);
+  ]).then(async (games) => {
+    const pokerRows = await poker(w).catch((e) => {
+      console.error("game stats: poker unavailable", e);
+      return [stat("poker", "Poker: house cut (10%)", { rounds: 0, wagered: 0, returned: 0 }), stat("poker-house", "Poker: house seat", { rounds: 0, wagered: 0, returned: 0 })];
+    });
+    return [...games, ...pokerRows];
+  });
 }
