@@ -34,6 +34,8 @@ export function ensurePokerTables(): Promise<void> {
         created_at timestamptz NOT NULL DEFAULT now())`);
       await db.execute(sql`CREATE INDEX IF NOT EXISTS poker_hands_table_idx ON poker_hands (table_id, created_at)`);
       await db.execute(sql`ALTER TABLE poker_hands ADD COLUMN IF NOT EXISTS house_net bigint NOT NULL DEFAULT 0`);
+      await db.execute(sql`ALTER TABLE poker_hands ADD COLUMN IF NOT EXISTS house_in bigint NOT NULL DEFAULT 0`);
+      await db.execute(sql`ALTER TABLE poker_hands ADD COLUMN IF NOT EXISTS nets jsonb NOT NULL DEFAULT '[]'::jsonb`);
       await db.execute(sql`CREATE TABLE IF NOT EXISTS poker_chat (
         id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -98,7 +100,7 @@ async function recordHand(tx: Tx, s: Stored, tableId: TableId) {
   if (!r || (s.recordedNo ?? 0) >= r.no) return;
   s.recordedNo = r.no;
   await tx.insert(pokerHands).values({
-    tableId, handNo: r.no, pot: r.pot, rake: r.rake, houseNet: r.houseNet ?? 0,
+    tableId, handNo: r.no, pot: r.pot, rake: r.rake, houseNet: r.houseNet ?? 0, houseIn: r.houseIn ?? 0, nets: r.nets ?? [],
     winners: r.winners.map((w) => ({ userId: w.userId, handle: w.handle, amount: w.amount, label: w.label, play: !!w.play, house: !!w.house })),
     board: r.board,
   });

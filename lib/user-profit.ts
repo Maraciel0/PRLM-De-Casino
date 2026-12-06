@@ -103,21 +103,36 @@ export async function getHouseProfitByUser(w?: Window): Promise<Map<string, numb
       for (const r of bets) add(r.userId, Number(r.wagered) - (returned.get(r.userId) ?? 0));
     }),
 
-    // Poker: the house's 10% of each pot a player won counts against that player. (Wins and losses
-    // between players are not the house's money.)
+    // Poker: what the house made from each player.
+    //  - its 10% cut of the pots a player won counts against that player (if a house seat won, against
+    //    the players who lost);
+    //  - gold a house seat won is split across the players who lost that hand, by how much each lost,
+    //    and gold a house seat lost is split across the players who won, by how much each won.
+    // Gold that moved between players is not the house's money.
     collect("poker", async () => {
       await ensurePokerTables();
-      const rows = await db.select({ winners: pokerHands.winners, rake: pokerHands.rake, pot: pokerHands.pot })
+      const rows = await db.select({ winners: pokerHands.winners, rake: pokerHands.rake, houseNet: pokerHands.houseNet, nets: pokerHands.nets })
         .from(pokerHands).where(within(pokerHands.createdAt));
-      for (const r of rows) {
-        const ws = (r.winners as { userId?: string; amount: number; play?: boolean; house?: boolean }[]).filter((x) => x.userId && !x.play && !x.house);
-        const total = ws.reduce((a, x) => a + x.amount, 0);
-        let left = Number(r.rake);
-        ws.forEach((x, i) => {
-          const share = i === ws.length - 1 ? left : Math.floor((Number(r.rake) * x.amount) / Math.max(1, total));
+      const spread = (amount: number, among: { userId: string; weight: number }[]) => {
+        const total = among.reduce((a, x) => a + x.weight, 0);
+        if (!total || !amount) return;
+        let left = amount;
+        among.forEach((x, i) => {
+          const share = i === among.length - 1 ? left : Math.trunc((amount * x.weight) / total);
           left -= share;
-          add(x.userId!, share);
+          add(x.userId, share);
         });
+      };
+      for (const r of rows) {
+        const ws = (r.winners as { userId?: string; amount: number; play?: boolean; house?: boolean }[])
+          .filter((x) => x.userId && !x.play && !x.house);
+        const nets = (r.nets as { userId: string; net: number }[]) ?? [];
+        // the cut counts against the players who won the pot, or, if only a house seat won, the players who lost
+        if (ws.length) spread(Number(r.rake), ws.map((x) => ({ userId: x.userId!, weight: x.amount })));
+        else spread(Number(r.rake), nets.filter((n) => n.net < 0).map((n) => ({ userId: n.userId, weight: -n.net })));
+        const houseNet = Number(r.houseNet);
+        if (houseNet > 0) spread(houseNet, nets.filter((n) => n.net < 0).map((n) => ({ userId: n.userId, weight: -n.net })));
+        if (houseNet < 0) spread(houseNet, nets.filter((n) => n.net > 0).map((n) => ({ userId: n.userId, weight: n.net })));
       }
     }),
   ]);

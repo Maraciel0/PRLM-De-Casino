@@ -15,17 +15,17 @@ export default function WalletPanel() {
   const [moves, setMoves] = useState<T[]>([]);
   // Wallet entries that carry a note for the player, such as chips returned from an idle poker seat.
   const [notes, setNotes] = useState<{ id: string; delta: number; ref: string | null; createdAt: string }[]>([]);
-  const [depositFee, setDepositFee] = useState(0);
+  const [depositFeeBps, setDepositFeeBps] = useState(0);
   const [amount, setAmount] = useState("");
   const [txId, setTxId] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
 
   const load = () =>
-    api<{ balance: number; transfers: T[]; depositFee?: number; entries?: { id: string; kind: string; delta: number; ref: string | null; createdAt: string }[] }>("/api/wallet").then((d) => {
+    api<{ balance: number; transfers: T[]; depositFeeBps?: number; entries?: { id: string; kind: string; delta: number; ref: string | null; createdAt: string }[] }>("/api/wallet").then((d) => {
       setNotes((d.entries ?? []).filter((e) => e.kind === "poker_idle_cashout"));
       setBalance(d.balance);
       setMoves(d.transfers);
-      setDepositFee(d.depositFee ?? 0);
+      setDepositFeeBps(d.depositFeeBps ?? 0);
     });
 
   useEffect(() => {
@@ -101,12 +101,16 @@ export default function WalletPanel() {
             {text.walletWithdraw ?? "Withdraw"}
           </button>
         </div>
-        {signedIn && depositFee > 0 && !playMoney && (
+        {signedIn && depositFeeBps > 0 && !playMoney && (
           <p className="mt-3 text-xs text-neutral-400">
-            Deposit fee: <strong>{formatAmount(depositFee)} gold</strong>. Send the amount plus the fee in-game
+            Deposit fee: <strong>{depositFeeBps / 100}%</strong> of each deposit. Send the amount plus the fee in-game
             {(() => {
-              try { return amount ? <> (<strong>{formatAmount(parseAmount(amount) + depositFee)}</strong> for this deposit)</> : null; }
-              catch { return null; }
+              try {
+                if (!amount) return null;
+                const units = parseAmount(amount);
+                const fee = Math.floor((units * depositFeeBps) / 10_000);
+                return <> (<strong>{formatAmount(units + fee)}</strong> for this deposit: {formatAmount(units)} + {formatAmount(fee)} fee)</>;
+              } catch { return null; }
             })()}
             ; your balance is credited the amount.
           </p>

@@ -57,6 +57,10 @@ export type Result = {
   refunds?: { seat: number; handle: string; amount: number }[];
   /** What house-backed seats won minus what they put in, this hand. */
   houseNet?: number;
+  /** What house-backed seats put into the pot this hand. */
+  houseIn?: number;
+  /** Each player's result for the hand in real gold (won minus put in). Operators are left out. */
+  nets?: { userId: string; net: number }[];
   shown: { seat: number; handle: string; cards: number[]; label: string }[];
   returned: { seat: number; amount: number } | null;
 };
@@ -260,13 +264,15 @@ function finish(s: TableState, h: Hand, now: number) {
     for (const w of [...winners].sort(leftOfDealer)) { add(won, w.seat, each + (odd > 0 ? 1 : 0)); if (odd > 0) odd--; }
   };
 
-  // Each pot (main, then side pots) is settled twice over:
-  // House-backed seats count as real gold here, so players can win the house's chips and the house theirs.
-  //  - Real gold (players' and the house's chips) goes to the best hand among the real players still in it, less the
-  //    house's 10%. If no real player is left in it (an operator won), it goes back to the players who
-  //    put it in, less the 10%. So real gold never passes to an operator.
-  //  - Operators are paid in play gold: an operator holding the best hand overall gets the whole pot,
-  //    less 10%, as play gold. Operator chips that lose simply disappear.
+  // Each pot (main, then side pots) is settled with the best hand among everyone still in it.
+  // House-backed operator seats are real gold: they win and lose against players like anyone else.
+  // Operators playing with play gold ("play") are kept apart from real gold:
+  //  - If a player (or house seat) holds the best hand, they win the real gold in the pot as usual,
+  //    less the house's 10%. The play-gold operator's chips simply disappear, so the house loses nothing.
+  //    If the only real gold in the pot is the winner's own, it just goes back to them, untouched.
+  //  - If only a play-gold operator holds the best hand, the hand doesn't count for real gold: everyone
+  //    who put real gold into that pot gets all of it back, with nothing taken by the house. The operator
+  //    is paid in play gold (the whole pot, less 10%).
   let prev = 0, carryReal = new Map<number, number>(), carryPlay = 0, potTotal = 0, rakeTotal = 0;
   for (const level of levels) {
     const inThis = new Map(carryReal);
@@ -282,21 +288,25 @@ function finish(s: TableState, h: Hand, now: number) {
     carryReal = new Map(); carryPlay = 0;
     const realPot = [...inThis.values()].reduce((a, b) => a + b, 0);
 
-    if (realPot > 0) {
-      const realIn = eligible.filter((p) => !p.play);
-      if (realIn.length) {
-        const rake = rakeOf(realPot);
-        const best = Math.max(...realIn.map((p) => scores.get(p.seat)!.score));
-        splitTo(realIn.filter((p) => scores.get(p.seat)!.score === best), realPot - rake);
-        rakeTotal += rake;
-      } else {
-        for (const [seat, c] of inThis) { const r = rakeOf(c); add(refunded, seat, c - r); rakeTotal += r; }
-      }
-      potTotal += realPot;
-    }
-
     const best = Math.max(...eligible.map((p) => scores.get(p.seat)!.score));
     const top = eligible.filter((p) => scores.get(p.seat)!.score === best);
+    const realTop = top.filter((p) => !p.play);
+
+    if (realPot > 0) {
+      const ownOnly = [...inThis.keys()].every((seat) => realTop.some((p) => p.seat === seat));
+      if (realTop.length && ownOnly) {
+        // The only real gold here is the winners' own (they beat play gold): it simply goes back to them.
+        for (const [seat, c] of inThis) add(refunded, seat, c);
+      } else if (realTop.length) {
+        const rake = rakeOf(realPot);
+        splitTo(realTop, realPot - rake);
+        rakeTotal += rake;
+        potTotal += realPot;
+      } else {
+        for (const [seat, c] of inThis) add(refunded, seat, c); // a play-gold operator won: nobody loses real gold
+      }
+    }
+
     const opsTop = top.filter((p) => p.play);
     if (opsTop.length) {
       const whole = realPot + playPot;
@@ -306,8 +316,13 @@ function finish(s: TableState, h: Hand, now: number) {
   }
   for (const [seat, amount] of won) credit(s, player(h, seat)!, amount);
   for (const [seat, amount] of refunded) credit(s, player(h, seat)!, amount);
-  let houseNet = 0;
-  for (const p of h.players) if (p.house) houseNet += (won.get(p.seat) ?? 0) + (refunded.get(p.seat) ?? 0) - p.total;
+  let houseNet = 0, houseIn = 0;
+  const nets: { userId: string; net: number }[] = [];
+  for (const p of h.players) {
+    const back = (won.get(p.seat) ?? 0) + (refunded.get(p.seat) ?? 0);
+    if (p.house) { houseNet += back - p.total; houseIn += p.total; }
+    else if (!p.play) nets.push({ userId: p.userId, net: back - p.total });
+  }
 
   const result: Result = {
     no: h.no, board: h.board, pot: potTotal, rake: rakeTotal, endedAt: now, showdown, returned,
@@ -315,12 +330,12 @@ function finish(s: TableState, h: Hand, now: number) {
       const p = player(h, seat)!;
       return { seat, userId: p.userId, handle: p.handle, amount, label: showdown ? scores.get(seat)!.label : null, play: !!p.play, house: !!p.house };
     }),
-    houseNet,
+    houseNet, houseIn, nets,
     refunds: [...refunded.entries()].map(([seat, amount]) => ({ seat, handle: player(h, seat)!.handle, amount })),
     shown: showdown ? contenders.map((p) => ({ seat: p.seat, handle: p.handle, cards: p.hole, label: scores.get(p.seat)!.label })) : [],
   };
   for (const w of result.winners) log(s, `${w.handle} wins ${fmt(w.amount)}${w.play ? " play gold" : w.house ? " for the house" : ""}${w.label ? ` with ${w.label.toLowerCase()}` : ""}`, now);
-  for (const r of result.refunds ?? []) log(s, `${r.handle} gets ${fmt(r.amount)} back (no player left to win it)`, now);
+  for (const r of result.refunds ?? []) log(s, `${r.handle} gets ${fmt(r.amount)} back in full (play-gold hand)`, now);
   s.lastResult = result;
   s.hand = null;
   s.nextHandAt = now + (showdown ? SHOWDOWN_PAUSE_MS : FOLD_WIN_PAUSE_MS);

@@ -139,7 +139,7 @@ export default function Poker() {
             <p className="text-xs text-neutral-500">
               {(me ? me.house : mode === "house")
                 ? "Your chips are the house's real gold, not from your wallet. Players can win them, and anything you win goes to house profit."
-                : "You play with your own play gold. It's kept apart from players' gold: they can't win your chips and you can't win theirs."}
+                : "You play with your own play gold. If you win a pot, players get all their chips back; if a player wins, your play chips just disappear. Nothing moves in the house's figures."}
               {me?.inHand && " You can switch between hands."}
             </p>
           </div>
@@ -298,7 +298,7 @@ export default function Poker() {
             <li>The house takes {limits.rakeBps / 100}% of every pot won. Uncalled bets are returned in full.</li>
             <li>You have {limits.actionMs / 60_000} minutes to act, or you check (or fold) and sit out.</li>
             <li>After 2 hours without playing, you leave the table and your chips go back to your wallet.</li>
-            <li>Operators sit with you either with play gold (kept apart: neither side can win the other&rsquo;s) or for the house (real house gold you can win). Their seat shows which.</li>
+            <li>Operators sit with you either with play gold or for the house; their seat shows which. If a play-gold operator wins a pot, everyone gets their chips back in full. House chips are real: win them and they&rsquo;re yours.</li>
           </ul>
         </div>
         <div className="card">

@@ -64,8 +64,7 @@ After pulling this update run `npm run db:push` to create the `blackjack_rounds`
 
 Players pick a theme from the **Theme** button in the header: Gold (black and gold, the default), Icy (light blue and white),
 Chroma (the full colour spectrum on deep blue), Tropical Lux (turquoise, gold, marble and crimson), Sunset (orange, pink and
-golden hour), Coral (coral, blush and gold on midnight navy), Onyx VIP (black, champagne and platinum), Verdant (green, emerald
-and gold), Crimson (crimson, ruby and gold), or Nebula (deep violet and starlight). The choice is remembered per browser in `localStorage`.
+golden hour), Coral (coral, blush and gold on midnight navy), or Onyx VIP (black, champagne and platinum). The choice is remembered per browser in `localStorage`.
 
 Onyx VIP is unlocked for operators and for players sitting at rank #1 on any leaderboard. A saved VIP theme is ignored once the player no longer qualifies.
 
@@ -84,15 +83,11 @@ Every theme carries an Art Deco layer, defined in `app/globals.css` under "Art D
   - Coral: fans, arches and scales in coral, gold and blue (`blush-deco.svg`)
   - Onyx VIP: marble with a lotus, fans and gold veins (`marble-deco.svg`) over the champagne diamond lattice (`deco-vip.svg`)
   - Chroma: glowing rainbow ribbons ringed with deco pinstripes and four-point stars (`chroma-deco.svg`), drifting slowly
-  - Verdant: gold-fan artwork retuned to emerald and gold (`gold-deco.svg`)
-  - Crimson: blush/fan artwork retuned to crimson and ruby (`blush-deco.svg`)
-  - Nebula: rainbow-ribbon artwork retuned to violet and starlight (`chroma-deco.svg`)
 - **Panel patterns**: cards, stats, menus, chat and game read-outs show a faint theme pattern behind their text
   (`panel-gold.svg`, `icy-panel.svg`, `panel-tropical.svg`, `panel-sunset.svg`, `blush-panel.svg`, `marble-panel.svg`, `panel-chroma.svg`).
   It fades towards the middle of each panel so text stays readable. Tropical Lux panels also get crimson corners and keystones.
 - **Type**: Josefin Sans for buttons, nav and labels, plus one headline face per theme: Limelight (Gold), Poiret One (Icy),
-  Federo (Tropical Lux), Bodoni Moda (Sunset), Marcellus SC (Coral), Italiana (Onyx VIP), Syncopate (Chroma), Limelight (Verdant),
-  Marcellus SC (Crimson) and Syncopate (Nebula). Only the active theme's headline face is downloaded.
+  Federo (Tropical Lux), Bodoni Moda (Sunset), Marcellus SC (Coral), Italiana (Onyx VIP), and Syncopate (Chroma). Only the active theme's headline face is downloaded.
 - **Ornaments**: cards get an inner frame and stepped fan corners, the header and footer get a fan medallion, eyebrows
   get a double rule, and buttons are squarer with a bevelled edge.
 
@@ -131,9 +126,10 @@ once the race is over. All of it stops for players who turn off motion in their 
 - Chips on the table are players' gold, so they count as owed on the Treasury page. The house's share appears as
   the Poker row in the per-game figures.
 - Operators sit at the same table as players and choose, between hands, how their seat is backed:
-  - **Play gold (can't win):** their own play gold. Each pot is settled twice: players' gold goes to the best hand
-    among the players still in it (less 10%), or back to them (less 10%) if none is left; an operator with the best
-    hand overall is paid the whole pot, less 10%, in play gold. Real gold never passes to the operator.
+  - **Play gold (can't win):** their own play gold, kept apart from players' gold. If a player holds the best hand in a
+    pot, they win the players' gold in it as usual and the operator's play chips simply disappear, so the house loses
+    nothing. If the operator holds the best hand, the hand doesn't count for real gold: every player gets back all the
+    gold they put into that pot, with no 10% taken, and the operator is paid in play gold.
   - **Play for the house:** the chips are the house's real gold (not from the operator's wallet). Players can win them,
     and whatever the seat wins is house profit. These chips are not counted as owed, and the Poker row in the admin
     figures includes the seat's wins and losses.
