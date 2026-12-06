@@ -137,7 +137,8 @@ export function viewFor(s: Stored, userId: string | null, table: TableId = MAIN_
     mySeat: mySeat >= 0 ? mySeat : null,
     hand: h ? {
       no: h.no, stage: h.stage, board: h.board, dealer: h.dealer, sbSeat: h.sbSeat, bbSeat: h.bbSeat,
-      pot: h.players.reduce((a, p) => a + p.total, 0), toAct: h.toAct, deadline: h.deadline, currentBet: h.currentBet,
+      pot: h.players.reduce((a, p) => a + p.total, 0),
+      playPot: h.players.reduce((a, p) => a + (p.play ? p.total : 0), 0), toAct: h.toAct, deadline: h.deadline, currentBet: h.currentBet,
     } : null,
     you: myTurn && me ? {
       toCall: Math.min(h!.currentBet - me.bet, myStack),
