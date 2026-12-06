@@ -5,7 +5,7 @@ import { requireUser, assertCsrf } from "@/lib/auth";
 import { rollInput, memoryGuessInput, memoryStartInput } from "@/lib/validation";
 import { assertCanBet } from "@/lib/liability";
 import { rollFloat } from "@/lib/fair";
-import { multiplierBps, wins, table } from "@/lib/dice";
+import { DICE_RANGE_HOUSE_EDGE_BPS, multiplierBps, wins, table } from "@/lib/dice";
 import {
   buildDeck, buildBacks, DIFFICULTIES, MEMORY_GUESSES, MEMORY_PAIRS,
   type Difficulty,
@@ -69,7 +69,7 @@ export const POST = route(async (req: Request, ctx: Ctx) => {
     const s = await assertCanBet("dice", "range");
     if (bet < s.minBet) return fail(400, `Minimum bet is ${s.minBet / 10_000}`);
 
-    const mult = multiplierBps(chanceBps, s.houseEdgeBps);
+    const mult = multiplierBps(chanceBps, DICE_RANGE_HOUSE_EDGE_BPS);
     if (Math.floor((bet * mult) / 10_000) > s.maxWin) return fail(400, "Bet exceeds the max win cap");
 
     const result = await db.transaction(async (tx) => {

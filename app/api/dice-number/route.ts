@@ -4,8 +4,8 @@ import { eq } from "drizzle-orm";
 import { requireUser, assertCsrf } from "@/lib/auth";
 import { assertCanBet } from "@/lib/liability";
 import { rollFloat } from "@/lib/fair";
-import { multiplierBps } from "@/lib/dice";
 import { getSettings } from "@/lib/settings";
+import { DICE_PICK_MULTIPLIER_BPS } from "@/lib/dice";
 import { formatAmount, parseAmount } from "@/lib/money";
 import { invalidateLeaderboards } from "@/lib/leaderboard";
 import { applyDelta } from "@/lib/wallet";
@@ -15,15 +15,12 @@ import { limit } from "@/lib/rate-limit";
 /** Six-sided die. 1/6 expressed in basis points, rounded to the nearest bp. */
 const SIDES = 6;
 const CHANCE_BPS = Math.round(10_000 / SIDES);
-const HOUSE_EDGE_MULTIPLIER = 1.3;
 
 export const dynamic = "force-dynamic";
 
-function numberConfig(s: { houseEdgeBps: number; maxWin: number }) {
-  const houseEdgeBps = Math.round(s.houseEdgeBps * HOUSE_EDGE_MULTIPLIER);
-  const multiplier = multiplierBps(CHANCE_BPS, houseEdgeBps);
-  const maxBet = Math.min(Math.floor((s.maxWin * 10_000) / multiplier), s.maxWin);
-  return { sides: SIDES, chanceBps: CHANCE_BPS, multiplierBps: multiplier, maxBet };
+function numberConfig(s: { maxWin: number }) {
+  const maxBet = Math.min(Math.floor((s.maxWin * 10_000) / DICE_PICK_MULTIPLIER_BPS), s.maxWin);
+  return { sides: SIDES, chanceBps: CHANCE_BPS, multiplierBps: DICE_PICK_MULTIPLIER_BPS, maxBet };
 }
 
 /** Odds and limits for the pick-a-number game. */

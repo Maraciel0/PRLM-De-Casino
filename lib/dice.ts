@@ -1,6 +1,8 @@
 import { getSettings } from "./settings";
 
 export const CHANCES_BPS = [200, 500, 1000, 2000, 2500, 3300, 5000, 6600, 7500, 8000, 9000, 9500];
+export const DICE_PICK_MULTIPLIER_BPS = 50_000;
+export const DICE_RANGE_HOUSE_EDGE_BPS = 3000;
 
 export type Direction = "under" | "over";
 
@@ -17,12 +19,12 @@ export function maxBetFor(chanceBps: number, edgeBps: number, maxWin: number): n
 export async function table() {
   const s = await getSettings();
   return CHANCES_BPS.map((chanceBps) => {
-    const mult = multiplierBps(chanceBps, s.houseEdgeBps);
+    const mult = multiplierBps(chanceBps, DICE_RANGE_HOUSE_EDGE_BPS);
     return {
       chanceBps,
       multiplierBps: mult,
-      maxBet: Math.min(maxBetFor(chanceBps, s.houseEdgeBps, s.maxWin), s.maxWin),
-      edgeBps: s.houseEdgeBps,
+      maxBet: Math.min(maxBetFor(chanceBps, DICE_RANGE_HOUSE_EDGE_BPS, s.maxWin), s.maxWin),
+      edgeBps: DICE_RANGE_HOUSE_EDGE_BPS,
     };
   });
 }
