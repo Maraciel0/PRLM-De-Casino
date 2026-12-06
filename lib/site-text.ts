@@ -66,7 +66,7 @@ export const DEFAULT_TEXT: Record<string, string> = {
   walletGuideBody: [
     "## Depositing gold",
     "",
-    "1. In-game, send the gold plus the deposit fee (shown above) to **the house account**. Put your verification code (on your Profile page) in the memo.",
+    "1. In-game, send the gold to **the house account**. Put your verification code (on your Profile page) in the memo.",
     "2. Copy the in-game transaction ID.",
     "3. Here, enter the amount and the transaction ID, then press **Deposit**.",
     "4. Your deposit is credited once the house confirms the transfer. You can follow it under History.",
@@ -101,6 +101,12 @@ export const DEFAULT_TEXT: Record<string, string> = {
   chatSend: "Send",
   chatSignIn: "Sign in to chat",
   chatOperator: "House",
+  tagMod: "Mod",
+  tagVerified: "Verified",
+  tagNotFound: "Not found",
+  notFoundNotice: "Your username does not exist on Parlamentum. If you think this is a misunderstanding, please contact Maraciel.",
+  navMessages: "Messages",
+  navModeration: "Moderation",
 
   diceTitle: "Dice",
   diceRoll: "Roll",

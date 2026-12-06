@@ -1,8 +1,10 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { api, useSession } from "@/components/Client";
+import { Tags } from "@/components/Tag";
+import type { Badge } from "@/lib/tags";
 
-type Message = { id: string; handle: string; role: "player" | "operator"; body: string; createdAt: string };
+type Message = { id: string; handle: string; role: "player" | "operator"; badges?: Badge[]; body: string; createdAt: string };
 type Data = { messages: Message[]; resetAt: string };
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -107,7 +109,7 @@ export default function Chat() {
             <div className="chat-meta">
               <span className="chat-handle">
                 {m.handle}
-                {m.role === "operator" && <span className="chat-badge">{text.chatOperator ?? "House"}</span>}
+                <Tags badges={m.badges ?? (m.role === "operator" ? ["house"] : [])} text={text} />
               </span>
               <span className="tabular-nums">{clock(m.createdAt)}</span>
             </div>

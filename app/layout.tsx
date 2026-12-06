@@ -5,6 +5,7 @@ import { Oswald, Barlow, Josefin_Sans, Limelight, Poiret_One, Federo, Bodoni_Mod
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import Chat from "@/components/Chat";
+import StatusBar from "@/components/StatusBar";
 import { THEME_BOOT } from "@/lib/themes";
 
 const oswald = Oswald({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-oswald", display: "swap" });
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head><script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} /></head>
       <body>
         <header><Nav /></header>
+        <StatusBar />
         <main>{children}</main>
         <Chat />
         <Footer />

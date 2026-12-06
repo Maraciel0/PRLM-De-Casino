@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useSession } from "./Client";
 import UtcClock from "./UtcClock";
 import ThemeSwitcher from "./ThemeSwitcher";
+import { useMyStatus } from "@/lib/useMyStatus";
 
 const svg = (children: ReactNode) => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
@@ -16,6 +17,8 @@ const icons = {
   profile: svg(<><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5" /><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.4 3.5 5.2" /></>),
   admin: svg(<><path d="M12 3v18M7 21h10M5 7h14" /><path d="M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z" /></>),
   signin: svg(<><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><path d="M10 17l5-5-5-5M15 12H3" /></>),
+  mail: svg(<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></>),
+  shield: svg(<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z" />),
   leaderboard: svg(<><path d="M8 21h8M12 17v4" /><path d="M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" /></>),
 };
 
@@ -37,17 +40,20 @@ function Brand({ name }: { name: string }) {
 
 export default function Nav() {
   const { user, loading, text } = useSession();
+  const status = useMyStatus();
   const path = usePathname() ?? "/";
   const brand = text.brand ?? "Chroma Noir";
 
   if (loading) return <><Brand name={brand} /><ThemeSwitcher /></>;
 
-  const links: { href: string; label: string; icon: ReactNode }[] = [
+  const links: { href: string; label: string; icon: ReactNode; badge?: number }[] = [
     { href: "/games", label: text.navGames ?? "Games", icon: icons.games },
     { href: "/wallet", label: text.navWallet ?? "Wallet", icon: icons.wallet },
     { href: "/leaderboard", label: text.navLeaderboard ?? "Leaderboard", icon: icons.leaderboard },
+    ...(user ? [{ href: "/messages", label: text.navMessages ?? "Messages", icon: icons.mail, badge: status?.unread ?? 0 }] : []),
     ...(user ? [{ href: "/profile", label: text.navProfile ?? "Profile", icon: icons.profile }] : []),
     { href: "/about", label: text.navInfo ?? "Info", icon: icons.info },
+    ...(user && user.role !== "operator" && status?.moderator ? [{ href: "/moderation", label: text.navModeration ?? "Moderation", icon: icons.shield, badge: status?.staffUnread ?? 0 }] : []),
     ...(user?.role === "operator" ? [{ href: "/admin", label: text.navAdmin ?? "Admin", icon: icons.admin }] : []),
     ...(!user ? [{ href: "/login", label: text.navSignIn ?? "Sign in", icon: icons.signin }] : []),
   ];
@@ -70,6 +76,7 @@ export default function Nav() {
               >
                 {l.icon}
                 <span className="hidden font-[family-name:var(--font-display)] text-xs font-medium uppercase tracking-[0.12em] sm:inline">{l.label}</span>
+                {!!l.badge && <span className="nav-badge" aria-label={`${l.badge} unread`}>{l.badge > 9 ? "9+" : l.badge}</span>}
                 {active && (
                   <span className="absolute inset-x-3 -bottom-[0.8rem] h-px bg-gradient-to-r from-transparent via-gold to-transparent shadow-[0_0_10px_1px_rgb(var(--accent-rgb)/0.7)]" />
                 )}
