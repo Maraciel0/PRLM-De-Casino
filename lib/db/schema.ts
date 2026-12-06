@@ -35,8 +35,10 @@ export const settings = pgTable("settings", {
   stopLossLiability: bigint("stop_loss_liability", { mode: "number" }).notNull().default(4_000_000),
   paused: boolean("paused").notNull().default(false),
   payoutSlaMinutes: integer("payout_sla_minutes").notNull().default(30),
-  /** Flat fee, in units, that a player sends on top of every deposit. */
+  /** No longer used: the old flat deposit fee. Kept so existing databases still match. */
   depositFee: bigint("deposit_fee", { mode: "number" }).notNull().default(0),
+  /** Deposit fee as a share of each deposit, in basis points: 100 = 1%. The player sends it on top. */
+  depositFeeBps: integer("deposit_fee_bps").notNull().default(0),
   /** Export tax on (deposit + fee), in basis points: 100 = 1%. The house never receives it. */
   exportTaxBps: integer("export_tax_bps").notNull().default(0),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

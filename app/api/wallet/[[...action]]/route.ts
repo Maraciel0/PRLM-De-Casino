@@ -17,11 +17,11 @@ export const GET = route(async (_req: Request, ctx: Ctx) => {
   if ((await ctx.params).action?.length) return fail(404, "Not found");
   const u = await requireUser();
   await ensureFeeColumns();
-  const { depositFee } = await getSettings();
+  const { depositFeeBps } = await getSettings();
   const [w] = await db.select({ b: wallets.balance }).from(wallets).where(eq(wallets.userId, u.id)).limit(1);
   const entries = await db.select().from(ledger).where(eq(ledger.userId, u.id)).orderBy(desc(ledger.createdAt)).limit(40);
   const moves = await db.select().from(transfers).where(eq(transfers.userId, u.id)).orderBy(desc(transfers.createdAt)).limit(20);
-  return json({ balance: w?.b ?? 0, entries, transfers: moves, depositFee });
+  return json({ balance: w?.b ?? 0, entries, transfers: moves, depositFeeBps });
 });
 
 export const POST = route(async (req: Request, ctx: Ctx) => {

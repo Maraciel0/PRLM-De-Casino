@@ -11,9 +11,9 @@ type Row = {
 export default function Page() {
   const [rows, setRows] = useState<Row[]>([]);
   const [fee, setFee] = useState(0);
-  const load = () => api<{ rows: Row[]; depositFee?: number }>("/api/admin/deposits").then((d) => {
+  const load = () => api<{ rows: Row[]; depositFeeBps?: number }>("/api/admin/deposits").then((d) => {
     setRows(d.rows);
-    setFee(d.depositFee ?? 0);
+    setFee(d.depositFeeBps ?? 0); // fee in basis points
   }).catch(() => {});
   useEffect(() => { load(); const i = setInterval(load, 10_000); return () => clearInterval(i); }, []);
 
@@ -42,7 +42,7 @@ export default function Page() {
               )}
               {fee > 0 && r.role !== "operator" && (
                 <p className="mt-1 text-xs text-neutral-400">
-                  Expect {formatAmount(r.amount + fee)} in-game ({formatAmount(r.amount)} + {formatAmount(fee)} fee), before export tax.
+                  Expect {formatAmount(r.amount + Math.floor((r.amount * fee) / 10_000))} in-game ({formatAmount(r.amount)} + {fee / 100}% fee of {formatAmount(Math.floor((r.amount * fee) / 10_000))}), before export tax.
                 </p>
               )}
               <p className="mono mt-1 text-amber-400">code: {r.profileCode ?? "—"}</p>

@@ -3,7 +3,7 @@ import { transfers, users, audit, announcements, siteText } from "@/lib/db/schem
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { requireOperator, assertCsrf } from "@/lib/auth";
 import { getFeeTotals, getLiability, getPlayMoney, getTreasury } from "@/lib/liability";
-import { depositCharges, ensureFeeColumns } from "@/lib/fees";
+import { depositCharges, depositFeeFor, ensureFeeColumns } from "@/lib/fees";
 import { refCode } from "@/lib/ref";
 import { parseAmount } from "@/lib/money";
 import { getSettings, updateSettings } from "@/lib/settings";
@@ -31,8 +31,8 @@ export const GET = route(async (_req: Request, ctx: Ctx) => {
     }).from(transfers).innerJoin(users, eq(users.id, transfers.userId))
       .where(and(eq(transfers.direction, "deposit"), eq(transfers.status, "awaiting_operator")))
       .orderBy(asc(transfers.createdAt)).limit(100);
-    const { depositFee, exportTaxBps } = await getSettings();
-    return json({ rows, depositFee, exportTaxBps });
+    const { depositFeeBps, exportTaxBps } = await getSettings();
+    return json({ rows, depositFeeBps, exportTaxBps });
   }
 
   if (seg[0] === "withdrawals") {
@@ -76,7 +76,7 @@ export const GET = route(async (_req: Request, ctx: Ctx) => {
       playMoney,
       feesCollected: feesAll.fees,
       exportTax: feesAll.tax,
-      depositFee: s.depositFee,
+      depositFeeBps: s.depositFeeBps,
       exportTaxBps: s.exportTaxBps,
       weekStart: thisWeek.start.toISOString(),
       weekEnd: thisWeek.end.toISOString(),
@@ -138,7 +138,7 @@ export const POST = route(async (req: Request, ctx: Ctx) => {
 
     // The player is credited the deposit; the fee (less export tax) is the house's.
     const settings = await getSettings();
-    const { fee, tax } = depositCharges(t.amount, settings.depositFee, settings.exportTaxBps);
+    const { fee, tax } = depositCharges(t.amount, depositFeeFor(t.amount, settings.depositFeeBps), settings.exportTaxBps);
     await db.transaction(async (tx) => {
       await applyDelta(tx, t.userId, t.amount, "deposit", t.id);
       await tx.update(transfers).set({ status: "confirmed", fee, tax, handledBy: op.id, updatedAt: new Date() }).where(eq(transfers.id, t.id));
@@ -180,7 +180,7 @@ export const POST = route(async (req: Request, ctx: Ctx) => {
 
     if (input.kind === "deposit") {
       const settings = await getSettings();
-      let feeUnits = settings.depositFee;
+      let feeUnits = depositFeeFor(amount, settings.depositFeeBps); // the operator can type a different fee
       if (input.fee !== undefined && input.fee !== "") {
         try { feeUnits = input.fee === "0" ? 0 : parseAmount(input.fee); } catch { return fail(400, "Bad fee"); }
       }

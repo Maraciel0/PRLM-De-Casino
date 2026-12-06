@@ -4,13 +4,14 @@ import { api } from "@/components/Client";
 import { formatAmount, parseAmount } from "@/lib/money";
 
 type Kind = "deposit" | "withdraw";
-type Stats = { depositFee: number; exportTaxBps: number };
+type Stats = { depositFeeBps: number; exportTaxBps: number };
 
 /** Record gold received from, or paid out to, a player outside the request queue. */
 export default function Page() {
   const [kind, setKind] = useState<Kind>("deposit");
   const [handle, setHandle] = useState("");
   const [amount, setAmount] = useState("");
+  // Fee box: empty means "the usual percentage"; type an amount to charge something else.
   const [fee, setFee] = useState("");
   const [gameTxId, setGameTxId] = useState("");
   const [note, setNote] = useState("");
@@ -19,15 +20,13 @@ export default function Page() {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
-    api<Stats>("/api/admin/stats").then((s) => {
-      setCfg(s);
-      setFee(formatAmount(s.depositFee));
-    }).catch(() => {});
+    api<Stats>("/api/admin/stats").then(setCfg).catch(() => {});
   }, []);
 
   let amt = 0, feeAmt = 0;
   try { amt = amount ? parseAmount(amount) : 0; } catch { amt = 0; }
-  try { feeAmt = fee ? parseAmount(fee) : 0; } catch { feeAmt = 0; }
+  const defaultFee = cfg ? Math.floor((amt * cfg.depositFeeBps) / 10_000) : 0;
+  try { feeAmt = fee ? parseAmount(fee) : defaultFee; } catch { feeAmt = defaultFee; }
   const tax = cfg ? Math.floor(((amt + feeAmt) * cfg.exportTaxBps) / 10_000) : 0;
 
   async function submit() {
@@ -38,7 +37,7 @@ export default function Page() {
         method: "POST",
         body: JSON.stringify({
           handle, kind, amount, gameTxId, note, idempotencyKey: crypto.randomUUID(),
-          ...(kind === "deposit" ? { fee: fee || "0" } : {}),
+          ...(kind === "deposit" && fee ? { fee } : {}),
         }),
       });
       setMsg({
@@ -47,7 +46,7 @@ export default function Page() {
           ? `Credited ${formatAmount(amt)} gold to ${handle}.`
           : `Took ${formatAmount(amt)} gold off ${handle}'s balance as paid out.`,
       });
-      setAmount(""); setGameTxId(""); setNote("");
+      setAmount(""); setFee(""); setGameTxId(""); setNote("");
     } catch (e) {
       setMsg({ ok: false, text: (e as Error).message });
     } finally {
@@ -81,8 +80,8 @@ export default function Page() {
         </label>
         {kind === "deposit" && (
           <label className="block text-sm">
-            <span className="text-neutral-400">Fee charged</span>
-            <input value={fee} onChange={(e) => setFee(e.target.value)} inputMode="decimal" placeholder="0" />
+            <span className="text-neutral-400">Fee charged{cfg ? ` (usually ${cfg.depositFeeBps / 100}%)` : ""}</span>
+            <input value={fee} onChange={(e) => setFee(e.target.value)} inputMode="decimal" placeholder={formatAmount(defaultFee)} />
           </label>
         )}
         <label className="block text-sm">

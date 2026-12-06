@@ -32,7 +32,7 @@ export const settingsInput = z.object({
   stopLossLiability: z.number().int().min(1000).optional(),
   paused: z.boolean().optional(),
   payoutSlaMinutes: z.number().int().min(5).max(1440).optional(),
-  depositFee: z.number().int().min(0).max(1_000_000_000).optional(),
+  depositFeeBps: z.number().int().min(0).max(5000).optional(),
   exportTaxBps: z.number().int().min(0).max(5000).optional(),
 });
 
