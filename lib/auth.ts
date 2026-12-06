@@ -2,7 +2,8 @@ import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 import { db } from "./db";
 import { users } from "./db/schema";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
+import { ensurePasswordRequests } from "./password-requests";
 import { getBan, banMessage } from "./bans";
 
 const SESSION = "pc_session";
@@ -34,9 +35,16 @@ export async function getUser(): Promise<SessionUser | null> {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, key());
-    const [u] = await db.select({ id: users.id, handle: users.handle, role: users.role, linkedAt: users.linkedAt })
-      .from(users).where(eq(users.id, payload.sub as string)).limit(1);
-    return u ? { id: u.id, handle: u.handle, role: u.role, linked: !!u.linkedAt } : null;
+    await ensurePasswordRequests();
+    const [u] = await db.select({
+      id: users.id, handle: users.handle, role: users.role, linkedAt: users.linkedAt,
+      changedAt: sql<string | null>`${users}.password_changed_at`,
+    }).from(users).where(eq(users.id, payload.sub as string)).limit(1);
+    if (!u) return null;
+    // A session from before the password was last changed (an approved request) no longer counts.
+    // (Both compared in whole seconds, the precision of the session's issue time.)
+    if (u.changedAt && (payload.iat ?? 0) < Math.floor(Date.parse(u.changedAt) / 1000)) return null;
+    return { id: u.id, handle: u.handle, role: u.role, linked: !!u.linkedAt };
   } catch { return null; }
 }
 

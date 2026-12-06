@@ -180,6 +180,9 @@ export const DEFAULT_TEXT: Record<string, string> = {
   loginIntro: "Use your exact in-game name. Passwords need at least 10 characters.",
   loginSignIn: "Sign in",
   loginCreate: "Create account",
+  loginForgot: "Forgot your password?",
+  passwordRequestIntro: "Choose a new password. An operator has to approve it before you can use it.",
+  passwordRequestDone: "Save your new password somewhere safe. Then message an operator on Parlamentum (see the Info page for who to contact) and give them your request code below. Once they approve it, sign in with your new password.",
 
   profileTitle: "Your account",
   profileCodeTitle: "Verification code",
