@@ -7,6 +7,7 @@ import { depositCharges, ensureFeeColumns } from "@/lib/fees";
 import { refCode } from "@/lib/ref";
 import { parseAmount } from "@/lib/money";
 import { getSettings, updateSettings } from "@/lib/settings";
+import { PAUSE_KEYS, pausedList } from "@/lib/games";
 import { getAllAnnouncements } from "@/lib/announcements";
 import { getSiteText } from "@/lib/site-text";
 import { getGameStats } from "@/lib/game-stats";
@@ -105,6 +106,18 @@ export const PATCH = route(async (req: Request, ctx: Ctx) => {
     const { id, active } = await req.json();
     await db.update(announcements).set({ active: Boolean(active) }).where(eq(announcements.id, id));
     return json({ ok: true });
+  }
+
+  // Pause or resume a game, or one part of it: { key: "memory" | "memory:easy", paused: boolean }
+  if (seg[0] === "pause") {
+    const { key, paused } = (await req.json().catch(() => ({}))) as { key?: string; paused?: boolean };
+    if (!key || !PAUSE_KEYS.includes(key)) return fail(400, "Unknown game");
+    const now = pausedList((await getSettings()).pausedGames);
+    const next = paused ? [...new Set([...now, key])] : now.filter((k) => k !== key);
+    await updateSettings({ pausedGames: next });
+    const op = await requireOperator();
+    await db.insert(audit).values({ operatorId: op.id, action: paused ? "game.pause" : "game.resume", target: key });
+    return json({ paused: next });
   }
 
   if (seg[0] === "content") {

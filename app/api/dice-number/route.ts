@@ -50,7 +50,7 @@ export const POST = route(async (req: Request) => {
   }
   if (!/^[a-zA-Z0-9-]{8,120}$/.test(idempotencyKey)) return fail(400, "Invalid idempotency key");
 
-  const s = await assertCanBet();
+  const s = await assertCanBet("dice", "pick");
   if (bet < s.minBet) return fail(400, `Minimum bet is ${formatAmount(s.minBet)}`);
   const cfg = numberConfig(s);
   if (bet > cfg.maxBet) return fail(400, `Maximum bet is ${formatAmount(cfg.maxBet)}`);

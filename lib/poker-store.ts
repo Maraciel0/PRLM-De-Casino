@@ -3,6 +3,8 @@ import { db, type Tx } from "./db";
 import { pokerChat, pokerHands, pokerTables, users } from "./db/schema";
 import { HttpError, type SessionUser } from "./auth";
 import { applyDelta } from "./wallet";
+import { getSettings } from "./settings";
+import { isPaused, pausedList } from "./games";
 import { assertCanBet } from "./liability";
 import { utcDayStart, nextUtcReset } from "./chat";
 import {
@@ -42,7 +44,7 @@ export function ensurePokerTables(): Promise<void> {
   return ready;
 }
 
-type Stored = TableState & { recordedNo?: number };
+type Stored = TableState & { recordedNo?: number; paused?: boolean };
 
 /**
  * Load the table under a row lock, run timeouts and start hands, apply `fn`, settle any money owed,
@@ -61,7 +63,11 @@ async function withTable<T>(tableId: TableId, userId: string | null, fn: (s: Sto
     const me = userId ? s.seats.findIndex((x) => x?.userId === userId) : -1;
     if (me >= 0) s.seats[me]!.lastSeen = now;
 
-    tick(s, now);
+    // While poker is paused, hands in progress finish but no new hand is dealt.
+    const { pausedGames } = await getSettings();
+    const noNewHands = isPaused(pausedList(pausedGames), "poker");
+    s.paused = noNewHands;
+    tick(s, now, { noNewHands });
     await recordHand(tx, s, tableId);
     const out = await fn(s, tx, now);
     await recordHand(tx, s, tableId);
@@ -176,7 +182,7 @@ export async function pokerAction(user: SessionUser, req: PokerRequest, table: T
   if ((req.action === "sit" || req.action === "topup") && !operator) {
     if (!user.linked) throw new HttpError(409, "Link your account first");
   }
-  if (req.action === "sit" || req.action === "topup" || wantsHouse) await assertCanBet();
+  if (req.action === "sit" || req.action === "topup" || wantsHouse) await assertCanBet("poker");
   const { state } = await withTable(table, user.id, async (s, tx, now) => {
     const mine = s.seats.findIndex((x) => x?.userId === user.id);
     try {
@@ -192,7 +198,7 @@ export async function pokerAction(user: SessionUser, req: PokerRequest, table: T
             lastSeen: now, sitOutSince: null, play: operator && !house, house,
           };
           s.log = [...s.log, { at: now, text: `${user.handle ?? "Player"} sits down with ${req.amount / 10_000} ${house ? "chips for the house" : operator ? "play chips" : "chips"}` }].slice(-30);
-          tick(s, now); // may start a hand now that there are enough players
+          tick(s, now, { noNewHands: s.paused }); // may start a hand now that there are enough players
           return;
         }
         case "topup": {
@@ -236,7 +242,7 @@ export async function pokerAction(user: SessionUser, req: PokerRequest, table: T
           const seat = s.seats[mine]!;
           if (seat.stack < BIG_BLIND) throw new HttpError(409, "Add chips to keep playing");
           seat.sittingOut = false; seat.sitOutSince = null;
-          tick(s, now);
+          tick(s, now, { noNewHands: s.paused });
           return;
         }
         default: {

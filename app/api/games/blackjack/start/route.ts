@@ -26,7 +26,7 @@ export const POST = route(async (req: Request) => {
 // ---------- Deal ----------
   await ensureBlackjackTable();
   const { bet } = blackjackStartInput.parse(await req.json());
-  const s = await assertCanBet();
+  const s = await assertCanBet("blackjack");
   if (bet < s.minBet) return fail(400, `Minimum bet is ${formatAmount(s.minBet)}`);
   const maxBet = Math.min(maxBetFor(s.maxWin), s.maxWin);
   if (bet > maxBet) return fail(400, `Maximum bet is ${formatAmount(maxBet)}`);

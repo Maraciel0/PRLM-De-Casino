@@ -1973,3 +1973,18 @@ kbd {
   fill: var(--color-gold-bright); filter: drop-shadow(0 0 6px rgb(var(--accent-rgb) / 0.9)) drop-shadow(0 2px 2px rgb(0 0 0 / 0.5));
 }
 @media (prefers-reduced-motion: reduce) { .chip3d { animation: none; } }
+
+/* Operator pause switches on each game page (components/GamePause.tsx) */
+.pause-panel {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; padding: 0.55rem 0.9rem;
+  border-radius: 0.5rem; border: 1px dashed var(--color-gold-dim); background: var(--inset-bg);
+}
+.pause-switch { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.82rem; color: var(--text); cursor: pointer; }
+.pause-switch input { width: 1rem; height: 1rem; accent-color: var(--bust); cursor: pointer; }
+.pause-switch.muted { opacity: 0.5; }
+.game-paused {
+  margin: 0; padding: 0.7rem 1rem; border-radius: 0.5rem; font-size: 0.9rem;
+  border: 1px solid var(--lose-border); background: var(--card-bg); color: var(--text);
+  box-shadow: inset 3px 0 0 var(--bust);
+}
+.game-paused .font-medium { color: var(--bust); }
