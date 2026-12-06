@@ -6,7 +6,7 @@ type S = Record<string, number | boolean>;
 
 /** Plain-language help for settings whose raw value is not obvious. Gold amounts are stored in units of 1/10,000. */
 const HELP: Record<string, (v: number) => string> = {
-  depositFee: (v) => `Flat fee a player sends on top of each deposit, in units (10,000 = 1 gold). Now ${(v / 10_000).toLocaleString()} gold.`,
+  depositFeeBps: (v) => `Deposit fee as a percentage of each deposit, in basis points (100 = 1%), sent by the player on top. Now ${v / 100}%.`,
   exportTaxBps: (v) => `Export tax taken from (deposit + fee) when it reaches the house, in basis points (100 = 1%). Now ${v / 100}%.`,
 };
 
@@ -27,7 +27,7 @@ export default function Page() {
   return (
     <div className="card space-y-3">
       <h1 className="text-lg font-semibold">House settings</h1>
-      {Object.entries(s).filter(([k]) => k !== "id" && k !== "updatedAt").map(([k, v]) => (
+      {Object.entries(s).filter(([k]) => !["id", "updatedAt", "depositFee"].includes(k)).map(([k, v]) => (
         <label key={k} className="block text-sm">
           <span className="text-neutral-400">{k}</span>
           {typeof v === "boolean" ? (

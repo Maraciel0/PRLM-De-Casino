@@ -12,7 +12,7 @@ type Stats = {
   treasury: number; owed: number; held: number; allTimeProfit: number;
   shortfall: number; stopLoss: number; bankroll: number; paused: boolean;
   playMoney?: number;
-  depositFee?: number; exportTaxBps?: number;
+  depositFeeBps?: number; exportTaxBps?: number;
   weekStart: string; weekEnd: string;
   thisWeek: Week; lastWeek: Week;
 };
@@ -108,7 +108,7 @@ export default function Page() {
         All-time profit / loss: <span className={tone(s.allTimeProfit)}>{signed(s.allTimeProfit)}</span>.
       </p>
       <p className="text-xs text-neutral-500">
-        Deposit fee {formatAmount(s.depositFee ?? 0)} gold, export tax {(s.exportTaxBps ?? 0) / 100}% (change these in{" "}
+        Deposit fee {(s.depositFeeBps ?? 0) / 100}% of each deposit, export tax {(s.exportTaxBps ?? 0) / 100}% (change these in{" "}
         <a href="/admin/settings" className="underline">Settings</a>). Players&rsquo; gold only: operator play gold is left out
         {(s.playMoney ?? 0) > 0 && <> (operators currently hold {formatAmount(s.playMoney ?? 0)} play gold)</>}.
       </p>
