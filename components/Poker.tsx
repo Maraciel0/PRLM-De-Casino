@@ -158,7 +158,11 @@ export default function Poker() {
                 })}
               </div>
               {hand && potShown > 0 && (
-                <div className="poker-pot"><ChipStack amount={potShown} size="lg" /><span className="sr-only">Pot {formatAmount(potShown)}</span></div>
+                <div className="poker-pot">
+                  <ChipStack amount={potShown} size="lg" /><span className="sr-only">Pot {formatAmount(potShown)}</span>
+                  {/* play-gold operators' chips are in the pot but are never real gold: say so */}
+                  {(hand.playPot ?? 0) > 0 && <span className="poker-rake block">incl. {formatAmount(hand.playPot)} operator play gold</span>}
+                </div>
               )}
               {!hand && lastResult && (
                 <div className="poker-result" role="status">
@@ -166,9 +170,14 @@ export default function Poker() {
                     <p key={w.seat}><strong>{w.handle}</strong> wins {formatAmount(w.amount)}{w.play ? " play gold" : w.house ? " for the house" : ""}{w.label ? ` · ${w.label}` : ""}</p>
                   ))}
                   {(lastResult.refunds ?? []).map((r) => (
-                    <p key={`r${r.seat}`} className="poker-rake">{r.handle} gets {formatAmount(r.amount)} back</p>
+                    <p key={`r${r.seat}`} className="poker-rake">{r.handle} gets {formatAmount(r.amount)} back{lastResult.split ? " (their share of the split pot)" : " (nothing lost to operator play gold)"}</p>
                   ))}
-                  <p className="poker-rake">Pot {formatAmount(lastResult.pot)} · house {limits.rakeBps / 100}% {formatAmount(lastResult.rake)}</p>
+                  <p className="poker-rake">
+                    {lastResult.split && <strong className="text-gold-bright">Split pot · </strong>}
+                    Pot {formatAmount((lastResult.realIn ?? lastResult.pot) + (lastResult.playIn ?? 0))}
+                    {(lastResult.playIn ?? 0) > 0 && <> (incl. {formatAmount(lastResult.playIn ?? 0)} operator play gold, which isn&rsquo;t real and is never paid out)</>}
+                    {" "}· house {limits.rakeBps / 100}% {formatAmount(lastResult.rake)}
+                  </p>
                 </div>
               )}
             </div>

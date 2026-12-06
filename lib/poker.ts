@@ -52,6 +52,12 @@ export type Hand = {
 
 export type Result = {
   no: number; board: number[]; pot: number; rake: number; endedAt: number; showdown: boolean;
+  /** Play-gold operators' chips that were in this hand: never real, so not part of `pot`. */
+  playIn?: number;
+  /** All real gold put into this hand (players' and house seats'). */
+  realIn?: number;
+  /** More than one player shared the best hand. */
+  split?: boolean;
   winners: { seat: number; userId: string; handle: string; amount: number; label: string | null; play?: boolean; house?: boolean }[];
   /** Real players' gold handed back when no real player was left in a pot (an operator won it). */
   refunds?: { seat: number; handle: string; amount: number }[];
@@ -267,6 +273,8 @@ function finish(s: TableState, h: Hand, now: number) {
   // Each pot (main, then side pots) is settled with the best hand among everyone still in it.
   // House-backed operator seats are real gold: they win and lose against players like anyone else.
   // Operators playing with play gold ("play") are kept apart from real gold:
+  //  - If a player ties with a play-gold operator, the real gold is split one share per winner: the
+  //    players keep theirs (less 10%) and the operator's shares go back to whoever put the gold in.
   //  - If a player (or house seat) holds the best hand, they win the real gold in the pot as usual,
   //    less the house's rake. The play-gold operator's chips simply disappear, so the house loses nothing.
   //    If the only real gold in the pot is the winner's own, it just goes back to them, untouched.
@@ -297,11 +305,29 @@ function finish(s: TableState, h: Hand, now: number) {
       if (realTop.length && ownOnly) {
         // The only real gold here is the winners' own (they beat play gold): it simply goes back to them.
         for (const [seat, c] of inThis) add(refunded, seat, c);
-      } else if (realTop.length) {
+      } else if (realTop.length && realTop.length === top.length) {
         const rake = rakeOf(realPot);
         splitTo(realTop, realPot - rake);
         rakeTotal += rake;
         potTotal += realPot;
+      } else if (realTop.length) {
+        // A tie between players and a play-gold operator. The real gold is split as in any tie, one share
+        // per winner. The players' shares are theirs (less the house's 10%). The operator's shares go back
+        // to the players who put the gold in, untouched, so nobody loses real gold to the operator.
+        const perWinner = Math.floor(realPot / top.length);
+        const playersPart = perWinner * realTop.length + (realPot - perWinner * top.length); // odd units to players
+        const opsPart = realPot - playersPart;
+        const rake = rakeOf(playersPart);
+        splitTo(realTop, playersPart - rake);
+        rakeTotal += rake;
+        potTotal += playersPart;
+        let left = opsPart;
+        const contributors = [...inThis.entries()];
+        contributors.forEach(([seat, c], i) => {
+          const back = i === contributors.length - 1 ? left : Math.floor((opsPart * c) / realPot);
+          left -= back;
+          add(refunded, seat, back);
+        });
       } else {
         for (const [seat, c] of inThis) add(refunded, seat, c); // a play-gold operator won: nobody loses real gold
       }
@@ -326,6 +352,12 @@ function finish(s: TableState, h: Hand, now: number) {
 
   const result: Result = {
     no: h.no, board: h.board, pot: potTotal, rake: rakeTotal, endedAt: now, showdown, returned,
+    playIn: h.players.reduce((a, p) => a + (p.play ? p.total : 0), 0),
+    realIn: h.players.reduce((a, p) => a + (p.play ? 0 : p.total), 0),
+    split: showdown && (() => {
+      const best = Math.max(...contenders.map((p) => scores.get(p.seat)!.score));
+      return contenders.filter((p) => scores.get(p.seat)!.score === best).length > 1;
+    })(),
     winners: [...won.entries()].map(([seat, amount]) => {
       const p = player(h, seat)!;
       return { seat, userId: p.userId, handle: p.handle, amount, label: showdown ? scores.get(seat)!.label : null, play: !!p.play, house: !!p.house };
