@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { transfers, users, audit, announcements, siteText } from "@/lib/db/schema";
+import { transfers, users, audit, announcements, siteText, ledger, wallets } from "@/lib/db/schema";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { requireOperator, assertCsrf } from "@/lib/auth";
 import { getFeeTotals, getLiability, getPlayMoney, getTreasury } from "@/lib/liability";
@@ -37,14 +37,24 @@ export const GET = route(async (_req: Request, ctx: Ctx) => {
   }
 
   if (seg[0] === "withdrawals") {
+    // A withdrawal is taken off the player's balance as soon as they ask (so it can't be spent twice).
+    // The ledger entry written at that moment gives the balance just after; before = after + amount.
     const rows = await db.select({
       id: transfers.id, amount: transfers.amount, refCode: transfers.refCode,
       status: transfers.status, createdAt: transfers.createdAt,
       handle: users.handle, profileCode: users.profileCode,
+      balanceAfterRequest: sql<number | null>`(select ${ledger.balanceAfter} from ${ledger}
+        where ${ledger.ref} = ${transfers.id}::text and ${ledger.kind} = 'withdraw_hold' limit 1)`,
+      balanceNow: sql<number | null>`(select ${wallets.balance} from ${wallets} where ${wallets.userId} = ${transfers.userId})`,
     }).from(transfers).innerJoin(users, eq(users.id, transfers.userId))
       .where(and(eq(transfers.direction, "withdraw"), inArray(transfers.status, ["held", "awaiting_operator"])))
       .orderBy(asc(transfers.createdAt)).limit(100);
-    return json({ rows });
+    return json({ rows: rows.map((r) => ({
+      ...r,
+      balanceAfterRequest: r.balanceAfterRequest === null ? null : Number(r.balanceAfterRequest),
+      balanceBeforeRequest: r.balanceAfterRequest === null ? null : Number(r.balanceAfterRequest) + r.amount,
+      balanceNow: r.balanceNow === null ? null : Number(r.balanceNow),
+    })) });
   }
 
   if (seg[0] === "settings") return json({ settings: await getSettings() });
