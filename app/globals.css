@@ -2064,3 +2064,12 @@ button.mod-row.on { border-color: var(--color-gold); background: rgb(var(--accen
 /* Signed-out password-change request: the confirmation with the request code */
 .pw-done { padding: 0.8rem 1rem; border-radius: 0.5rem; border: 1px solid var(--color-gold-dim); background: var(--inset-bg); box-shadow: inset 3px 0 0 var(--color-gold-bright); }
 .poker-pot { flex-direction: column; align-items: center; gap: 0.15rem; }
+
+/* Withdrawal queue: the player's balance before and after the request (app/admin/withdrawals) */
+.wd-balances {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; margin-top: 0.6rem; padding: 0.55rem 0.8rem;
+  border-radius: 0.4rem; border: 1px solid var(--color-line); background: var(--inset-bg);
+}
+.wd-balances > div { display: grid; }
+.wd-balances > div > span:last-child { font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-strong); }
+.wd-arrow { font-size: 0.8rem; color: var(--bust); font-variant-numeric: tabular-nums; }
