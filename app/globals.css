@@ -813,6 +813,39 @@ a:hover > .brand-mark .brand-star {
 .themeopt[aria-checked="true"] { border-color: var(--color-gold-dim); background: rgb(var(--accent-rgb) / 0.08); }
 @keyframes menuin { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
 
+/* ---------- Game covers (games page) ---------- */
+.game-card {
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 130% at 100% 0%, rgb(var(--accent-rgb) / 0.26), transparent 56%),
+    var(--card-bg);
+}
+/* Covers are deliberately plainer than other panels: no repeating theme pattern. */
+:root .game-card::after { opacity: 0; }
+.game-glow {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse 75% 110% at 100% 35%, rgb(var(--accent-rgb) / 0.12), transparent 70%);
+}
+.game-art {
+  position: absolute; right: 0.4rem; top: 0.4rem; z-index: 1;
+  width: 40%; max-width: 156px; height: auto;
+  opacity: 0.6; pointer-events: none;
+  filter: drop-shadow(0 6px 20px rgb(var(--shade-rgb) / 0.5)) drop-shadow(0 0 14px rgb(var(--accent-rgb) / 0.24));
+  transition: transform 0.25s ease, opacity 0.25s ease;
+  -webkit-mask-image: radial-gradient(125% 115% at 100% 0%, #000 38%, rgb(0 0 0 / 0.6) 62%, transparent 88%);
+  mask-image: radial-gradient(125% 115% at 100% 0%, #000 38%, rgb(0 0 0 / 0.6) 62%, transparent 88%);
+}
+.game-card:hover .game-art { transform: translateY(-2px) scale(1.03); opacity: 0.85; }
+.game-art .ga-a { fill: rgb(var(--accent-rgb) / 0.9); }
+.game-art .ga-b { fill: var(--color-gold-bright); }
+.game-art .ga-m { fill: var(--color-gold); }
+.game-art .ga-s { stroke: rgb(var(--accent-rgb)); fill: none; }
+.game-art .ga-t { stroke: var(--color-gold-bright); fill: none; }
+@media (max-width: 480px) {
+  .game-art { width: 52%; opacity: 0.5; }
+}
+
 /* ---------- Public chat window ---------- */
 .chat-fab {
   position: fixed; right: 1rem; bottom: 1rem; z-index: 55;

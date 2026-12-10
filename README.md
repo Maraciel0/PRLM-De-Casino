@@ -93,6 +93,14 @@ Every theme carries an Art Deco layer, defined in `app/globals.css` under "Art D
 
 To tune a theme, change its `--deco-*` and `--panel-*` variables.
 
+### Game covers
+
+The six tiles on `/games` carry a simple Art Deco emblem for each game (`components/GameArt.tsx`):
+dice, cards, memory pairs, a roulette wheel, poker chips and a horseshoe. The emblems are drawn from the active
+theme's CSS variables (`--accent-rgb`, `--color-gold`, `--color-gold-bright`), so they recolour with every theme and
+sit over the card's own panel pattern. They are faded into the top-right corner so the title and blurb stay readable,
+and the tile grid, size and positions are unchanged.
+
 
 ### Memory cards
 
