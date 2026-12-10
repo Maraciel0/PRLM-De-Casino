@@ -101,6 +101,22 @@ theme's CSS variables (`--accent-rgb`, `--color-gold`, `--color-gold-bright`), s
 sit over the card's own panel pattern. They are faded into the top-right corner so the title and blurb stay readable,
 and the tile grid, size and positions are unchanged.
 
+### Languages
+
+The globe button in the header switches the whole interface between English, Spanish, Turkish, Indonesian,
+Portuguese and Russian. The same picker also appears in the account settings (`/profile`). The choice is saved
+in `localStorage` (`lang`) and applied to `<html lang>`.
+
+- `lib/i18n.ts` lists the languages and holds a dictionary for each non-English language.
+- `components/LanguageProvider.tsx` stores the active language and exposes `useLang()`.
+- `components/Client.tsx` overlays the chosen dictionary on the server copy, so any key a language has not
+  translated yet falls back to English.
+- `components/LanguageMenu.tsx` is the header dropdown; `components/LanguageSelect.tsx` is the inline picker
+  used in settings.
+
+English remains the source copy: operators still edit it through the normal site-text settings, and the other
+languages sit on top of whatever English text is live.
+
 
 ### Memory cards
 

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useSession } from "./Client";
 import UtcClock from "./UtcClock";
 import ThemeSwitcher from "./ThemeSwitcher";
+import LanguageMenu from "./LanguageMenu";
 import { useMyStatus } from "@/lib/useMyStatus";
 
 const svg = (children: ReactNode) => (
@@ -44,7 +45,7 @@ export default function Nav() {
   const path = usePathname() ?? "/";
   const brand = text.brand ?? "Chroma Noir";
 
-  if (loading) return <><Brand name={brand} /><ThemeSwitcher /></>;
+  if (loading) return <><Brand name={brand} /><div className="flex items-center gap-3"><LanguageMenu /><ThemeSwitcher /></div></>;
 
   const links: { href: string; label: string; icon: ReactNode; badge?: number }[] = [
     { href: "/games", label: text.navGames ?? "Games", icon: icons.games },
@@ -86,6 +87,7 @@ export default function Nav() {
             );
           })}
         </nav>
+        <LanguageMenu />
         <ThemeSwitcher />
         <UtcClock className="hidden lg:flex" />
       </div>

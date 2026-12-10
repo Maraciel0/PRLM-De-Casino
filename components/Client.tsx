@@ -1,5 +1,7 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { DICTS } from "@/lib/i18n";
+import { useLang } from "./LanguageProvider";
 
 export function csrf() {
   return document.cookie.split("; ").find((c) => c.startsWith("pc_csrf="))?.split("=")[1] ?? "";
@@ -39,8 +41,16 @@ function loadSession(): Promise<SessionState> {
 
 export function useSession() {
   const [s, setS] = useState<SessionState>({ loading: true, user: null, balance: 0, text: {}, vip: false });
+  const { lang } = useLang();
 
   useEffect(() => { void loadSession().then(setS); }, []);
 
-  return s;
+  // The server sends the English copy (including operator edits). Other languages
+  // are overlaid from the static dictionaries; any missing key stays English.
+  const text = useMemo(
+    () => (lang === "en" ? s.text : { ...s.text, ...DICTS[lang] }),
+    [s.text, lang],
+  );
+
+  return { ...s, text };
 }

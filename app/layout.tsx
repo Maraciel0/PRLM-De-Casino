@@ -6,6 +6,7 @@ import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import Chat from "@/components/Chat";
 import StatusBar from "@/components/StatusBar";
+import LanguageProvider from "@/components/LanguageProvider";
 import { THEME_BOOT } from "@/lib/themes";
 
 const oswald = localFont({ src: [{ path: "./fonts/oswald-500-700.woff2", weight: "500 700" }], variable: "--font-oswald", display: "swap" });
@@ -31,12 +32,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={fontVars} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} /></head>
       <body>
-        <header><Nav /></header>
-        <StatusBar />
-        <main>{children}</main>
-        <Chat />
-        <Footer />
-        <Analytics />
+        <LanguageProvider>
+          <header><Nav /></header>
+          <StatusBar />
+          <main>{children}</main>
+          <Chat />
+          <Footer />
+          <Analytics />
+        </LanguageProvider>
       </body>
     </html>
   );
