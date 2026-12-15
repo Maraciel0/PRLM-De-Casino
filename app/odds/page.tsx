@@ -5,6 +5,7 @@ import {
 import { formatAmount } from "@/lib/money";
 import { BJ_DECKS } from "@/lib/blackjack";
 import { ROULETTE_HOUSE_EDGE_BPS, ROULETTE_MULTIPLIERS, ROULETTE_POCKETS } from "@/lib/roulette";
+import { PLINKO_BINS, PLINKO_MULTIPLIERS_BPS, PLINKO_ROWS, RISKS, plinkoRtpBps } from "@/lib/plinko";
 
 export default function Odds() {
   const tiers: Difficulty[] = ["easy", "normal", "hard"];
@@ -70,6 +71,25 @@ export default function Odds() {
         <p className="text-xs text-neutral-500">
           Payouts are rounded down to the smallest gold unit (0.0001), so the real return sits a touch under 96% on
           some bets.
+        </p>
+      </div>
+
+      <div className="card space-y-2">
+        <h2 className="font-medium">Plinko</h2>
+        <ul className="space-y-1 text-sm text-neutral-400">
+          <li>{PLINKO_ROWS} rows of pegs and {PLINKO_BINS} bins. Each row sends the ball left or right with equal chance.</li>
+          <li>The ball starts above the centre, so the middle bins are likeliest and the edges are rare.</li>
+          <li>Low, medium and high risk use different pay tables; the biggest multipliers sit at the edges.</li>
+          {RISKS.map((risk) => (
+            <li key={risk}>
+              {risk[0].toUpperCase() + risk.slice(1)} risk: {PLINKO_MULTIPLIERS_BPS[risk][0] / 10_000}× at the edge,{" "}
+              {(plinkoRtpBps(risk) / 100).toFixed(1)}% long-run return.
+            </li>
+          ))}
+        </ul>
+        <p className="text-xs text-neutral-500">
+          Each drop is twelve left/right bits from the same seed stream as the dice, so it can be replayed once
+          the server seed is revealed.
         </p>
       </div>
 

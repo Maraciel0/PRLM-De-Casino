@@ -29,6 +29,13 @@
       "when": 1795940642047,
       "tag": "0003_royal_horse_races",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796500000000,
+      "tag": "0004_plinko",
+      "breakpoints": true
     }
   ]
 }

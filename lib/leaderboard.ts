@@ -1,6 +1,6 @@
 import { db } from "./db";
 import {
-  users, rounds, memoryRounds, blackjackRounds, rouletteRounds,
+  users, rounds, memoryRounds, blackjackRounds, rouletteRounds, plinkoRounds,
   horseBets, horseRaces, ledger,
 } from "./db/schema";
 import { weekWindow, type WeekWindow } from "./week";
@@ -119,6 +119,24 @@ async function roulette(window: WeekWindow): Promise<Group[]> {
     gte(rouletteRounds.createdAt, window.start),
     lt(rouletteRounds.createdAt, window.end),
   )).groupBy(rouletteRounds.userId);
+  return rows.map((r) => ({ userId: r.userId, totals: {
+    wagered: Number(r.wagered), returned: Number(r.returned), wins: Number(r.wins),
+    rounds: Number(r.count), best: Number(r.best),
+  } }));
+}
+
+async function plinko(window: WeekWindow): Promise<Group[]> {
+  const rows = await db.select({
+    userId: plinkoRounds.userId,
+    count: sql<number>`count(*)::int`,
+    wagered: sql<number>`coalesce(sum(${plinkoRounds.bet}), 0)::bigint`,
+    returned: sql<number>`coalesce(sum(${plinkoRounds.payout}), 0)::bigint`,
+    wins: sql<number>`coalesce(sum(case when ${plinkoRounds.payout} > ${plinkoRounds.bet} then 1 else 0 end), 0)::int`,
+    best: sql<number>`coalesce(max(${plinkoRounds.payout}), 0)::bigint`,
+  }).from(plinkoRounds).where(and(
+    gte(plinkoRounds.createdAt, window.start),
+    lt(plinkoRounds.createdAt, window.end),
+  )).groupBy(plinkoRounds.userId);
   return rows.map((r) => ({ userId: r.userId, totals: {
     wagered: Number(r.wagered), returned: Number(r.returned), wins: Number(r.wins),
     rounds: Number(r.count), best: Number(r.best),
@@ -271,16 +289,17 @@ async function compute(): Promise<Leaderboards> {
   const window = weekWindow();
   const warnings: string[] = [];
 
-  const [diceRows, memoryRows, bjRows, rouletteRows, horseRows, everyone, showOperators] = await Promise.all([
+  const [diceRows, memoryRows, bjRows, rouletteRows, plinkoRows, horseRows, everyone, showOperators] = await Promise.all([
     settle("dice", () => dice(window), warnings), settle("memory", () => memory(window), warnings),
     settle("blackjack", () => blackjack(window), warnings), settle("roulette", () => roulette(window), warnings),
+    settle("plinko", () => plinko(window), warnings),
     settle("horses", () => horses(window), warnings),
     db.select({ id: users.id, handle: users.handle, role: users.role }).from(users)
       .where(isNotNull(users.handle)),
     getFlag(LEADERBOARD_SHOW_OPERATORS),
   ]);
 
-  const groups = [diceRows, memoryRows, bjRows, rouletteRows, horseRows];
+  const groups = [diceRows, memoryRows, bjRows, rouletteRows, plinkoRows, horseRows];
   const set = buildBoardSet(groups, everyone, showOperators);
 
   return {

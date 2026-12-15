@@ -63,6 +63,15 @@ export default function Page() {
                 {text.horseIntro ?? "One three-minute race a day. Pick a runner before 17:00 UTC."}
               </p>
             </a>
+            <a href="/games/plinko" className="card card-link block game-card">
+              <span className="game-glow" aria-hidden="true" />
+              <GameArt game="plinko" />
+              <span className="pill relative z-10">Live</span>
+              <h2 className="relative z-10 mt-3 text-xl font-semibold">{text.plinkoTitle ?? "Plinko"}</h2>
+              <p className="relative z-10 mt-1 text-sm text-neutral-400">
+                Drop the ball and ride the pegs to a multiplier.
+              </p>
+            </a>
           </div>
         </>
       )}

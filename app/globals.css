@@ -1523,6 +1523,103 @@ kbd {
 
 
 /* ==========================================================================
+   Plinko: a peg board, a falling ball and the multiplier bins.
+   ========================================================================== */
+.plinko-tabs {
+  display: inline-flex;
+  gap: 0.35rem;
+  padding: 0.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.7rem;
+  background: rgb(var(--shade-rgb) / 0.35);
+}
+.plinko-tab {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: 0.55rem;
+  background: transparent;
+  color: var(--muted);
+  box-shadow: none;
+  font-size: 0.78rem;
+}
+.plinko-tab[aria-pressed="true"] {
+  color: var(--color-gold-bright);
+  border-color: rgb(var(--bright-rgb) / 0.35);
+  background: rgb(var(--accent-rgb) / 0.12);
+}
+
+.plinko-board {
+  position: relative;
+  width: 100%;
+  height: 24rem;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 0.85rem;
+  background:
+    radial-gradient(85% 90% at 50% 0%, rgb(var(--accent-rgb) / 0.12), transparent 70%),
+    rgb(var(--shade-rgb) / 0.3);
+}
+.plinko-peg {
+  position: absolute;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: rgb(var(--bright-rgb) / 0.8);
+  box-shadow: 0 0 8px -1px rgb(var(--bright-rgb) / 0.55), inset 0 1px 1px rgb(255 255 255 / 0.5);
+}
+.plinko-ball {
+  position: absolute;
+  z-index: 3;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 32% 28%, #fff8e1, var(--color-gold-bright) 48%, #8a5a12 100%);
+  box-shadow: 0 0 14px 1px rgb(var(--bright-rgb) / 0.8), 0 2px 5px rgb(0 0 0 / 0.5);
+  transition: left 0.1s linear, top 0.1s linear;
+}
+.plinko-bins {
+  position: absolute;
+  left: 0.4rem;
+  right: 0.4rem;
+  bottom: 0.45rem;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 2px;
+}
+.plinko-bin {
+  display: grid;
+  place-items: center;
+  padding: 0.5rem 0;
+  border: 1px solid var(--color-line);
+  border-radius: 0.3rem;
+  background: rgb(var(--shade-rgb) / 0.55);
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: clamp(0.46rem, 1.15vw, 0.72rem);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: background 0.18s, border-color 0.18s, color 0.18s, transform 0.18s;
+}
+.plinko-bin.is-hit {
+  border-color: var(--color-gold-bright);
+  background: rgb(var(--accent-rgb) / 0.22);
+  color: var(--color-gold-bright);
+  box-shadow: 0 0 16px -3px rgb(var(--bright-rgb) / 0.85);
+  transform: translateY(-2px);
+}
+@media (max-width: 480px) {
+  .plinko-board { height: 19rem; }
+  .plinko-bin { padding: 0.38rem 0; border-radius: 0.22rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plinko-ball, .plinko-bin { transition: none; }
+}
+
+
+/* ==========================================================================
    Art Deco components (every theme). Kept in the components
    layer so Tailwind utilities on an element still win.
    ========================================================================== */

@@ -44,7 +44,7 @@ shown in one line. Admin → Users shows each player's house profit for this wee
 
 ## Not built yet
 
-- Games live: dice, memory (three difficulty tiers), blackjack, European roulette and daily horse racing. Coin flip is next.
+- Games live: dice, memory (three difficulty tiers), blackjack, European roulette, plinko and daily horse racing. Coin flip is next.
 - The link handshake is trust-based (no profile scrape). Add one in `link/verify` when volume justifies it.
 - Rate limiting is per-instance. Move to Upstash before you promote publicly.
 
@@ -59,6 +59,21 @@ Table rules: 6 decks, dealer stands on all 17s, blackjack pays 3:2, double on an
 The shoe is shuffled from the player's server seed, client seed and nonce (see `lib/blackjack-server.ts`), and only the
 first 52 cards are stored in `blackjack_rounds`. The browser never sees the shoe or the dealer's hole card until the hand ends.
 After pulling this update run `npm run db:push` to create the `blackjack_rounds` table.
+
+## Plinko
+
+Twelve rows of pegs leave thirteen bins. The ball starts above the centre, so middle bins are likeliest and the
+edges are rare. Each row sends it left or right with equal chance; low, medium and high risk use different pay
+tables (`lib/plinko.ts`), all returning about 99% of stakes over the 12-row binomial. Per-risk max bets are derived
+from `maxWin`.
+
+A drop is the first twelve low bits of `HMAC-SHA256(serverSeed, "${clientSeed}:${nonce}")` — one bit per row, so
+0 means left and 1 means right. That is the same digest stream the dice use, and the round stores the path, bin,
+nonce, client seed and server seed hash so it can be replayed once the seed is revealed.
+
+After pulling this update run `npm run db:push` (or `npm run db:migrate`) to create the `plinko_rounds` table.
+Players can pause the whole game or any one risk level from `/games/plinko`, and plinko rounds count towards the
+weekly leaderboard and the operator's per-game figures.
 
 ## Themes
 
@@ -95,8 +110,8 @@ To tune a theme, change its `--deco-*` and `--panel-*` variables.
 
 ### Game covers
 
-The six tiles on `/games` carry a simple Art Deco emblem for each game (`components/GameArt.tsx`):
-dice, cards, memory pairs, a roulette wheel, poker chips and a horseshoe. The emblems are drawn from the active
+The seven tiles on `/games` carry a simple Art Deco emblem for each game (`components/GameArt.tsx`):
+dice, cards, memory pairs, a roulette wheel, poker chips, a horseshoe and a plinko peg board. The emblems are drawn from the active
 theme's CSS variables (`--accent-rgb`, `--color-gold`, `--color-gold-bright`), so they recolour with every theme and
 sit over the card's own panel pattern. They are faded into the top-right corner so the title and blurb stay readable,
 and the tile grid, size and positions are unchanged.

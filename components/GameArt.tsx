@@ -94,6 +94,33 @@ export default function GameArt({ game }: { game: GameId }) {
         </>
       )}
 
+      {game === "plinko" && (
+        <>
+          <g className="ga-b">
+            {Array.from({ length: 7 }, (_, row) => {
+              const count = row + 3;
+              const gap = 11 + row * 1.2;
+              return Array.from({ length: count }, (_, peg) => (
+                <circle
+                  key={`${row}-${peg}`}
+                  cx={100 + (peg - (count - 1) / 2) * gap}
+                  cy={18 + row * 11.5}
+                  r={2.4}
+                />
+              ));
+            })}
+          </g>
+          <path className="ga-t" d="M100 8L110 26L98 37L111 49L99 60L112 72L101 83L112 94L104 103" strokeWidth="2.2" />
+          <circle className="ga-m" cx="104" cy="101" r="5.5" />
+          <g className="ga-a">
+            {Array.from({ length: 11 }, (_, i) => (
+              <rect key={i} x={35.8 + i * 12.6} y={108} width={11} height={24} rx={2.5} />
+            ))}
+          </g>
+          <path className="ga-s" d="M31 108h138" strokeWidth="1.4" />
+        </>
+      )}
+
       {game === "horses" && (
         <>
           <path

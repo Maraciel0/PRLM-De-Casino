@@ -123,6 +123,17 @@ export const DEFAULT_TEXT: Record<string, string> = {
   diceResult: "Result",
   dicePickPrompt: "Pick a face and roll",
 
+  plinkoTitle: "Plinko",
+  plinkoIntro: "Drop a ball through the pegs. Every row sends it left or right; the bin it lands in pays the multiplier.",
+  plinkoRiskLow: "Low risk",
+  plinkoRiskMedium: "Medium risk",
+  plinkoRiskHigh: "High risk",
+  plinkoDrop: "Drop",
+  plinkoDropping: "Dropping…",
+  plinkoHint: "Pick a risk level and a stake, then drop. The biggest multipliers sit at the edges.",
+  plinkoLastDrops: "Last drops",
+  plinkoNoDrops: "No drops yet.",
+
   memoryTitle: "Memory",
   memoryIntro: "Memorise the board, then match the pairs before your guesses run out.",
   memoryStart: "Start round",

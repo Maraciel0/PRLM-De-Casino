@@ -141,6 +141,22 @@ export const rouletteRounds = pgTable("roulette_rounds", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("roulette_user_idx").on(t.userId, t.createdAt)]);
 
+export const plinkoRounds = pgTable("plinko_rounds", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  bet: bigint("bet", { mode: "number" }).notNull(),
+  risk: text("risk").notNull(),
+  /** Twelve left/right choices (0 = left, 1 = right), kept so the drop can be replayed. */
+  path: jsonb("path").notNull(),
+  bin: integer("bin").notNull(),
+  multiplierBps: integer("multiplier_bps").notNull(),
+  payout: bigint("payout", { mode: "number" }).notNull().default(0),
+  nonce: integer("nonce").notNull(),
+  clientSeed: text("client_seed").notNull(),
+  serverSeedHash: text("server_seed_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("plinko_user_idx").on(t.userId, t.createdAt)]);
+
 export const ledger = pgTable("ledger", {
   id: uuid("id").primaryKey().defaultRandom(),
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),

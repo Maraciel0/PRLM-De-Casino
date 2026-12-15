@@ -83,6 +83,11 @@ export const blackjackActInput = z.object({
   action: z.enum(["hit", "stand", "double"]),
 });
 
+export const plinkoDropInput = z.object({
+  bet: amount,
+  risk: z.enum(["low", "medium", "high"]),
+});
+
 export const rouletteSpinInput = z.object({
   bet: amount,
   betType: z.enum(["number", "red", "black", "odd", "even", "low", "high"]),

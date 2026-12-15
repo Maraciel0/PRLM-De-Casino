@@ -3,11 +3,12 @@
  * (a memory difficulty, a dice mode, a kind of roulette bet). Stored in settings.paused_games as
  * keys like "memory" (the whole game) or "memory:easy" (one part).
  */
-export const GAMES = ["dice", "memory", "blackjack", "roulette", "horses", "poker"] as const;
+export const GAMES = ["dice", "memory", "blackjack", "roulette", "horses", "poker", "plinko"] as const;
 export type GameId = (typeof GAMES)[number];
 
 export const GAME_NAMES: Record<GameId, string> = {
   dice: "Dice", memory: "Memory", blackjack: "Blackjack", roulette: "Roulette", horses: "Horse racing", poker: "Poker",
+  plinko: "Plinko",
 };
 
 /** The parts of each game that can be paused on their own. */
@@ -21,6 +22,7 @@ export const GAME_PARTS: Record<GameId, { id: string; name: string }[]> = {
   ],
   horses: [],
   poker: [],
+  plinko: [{ id: "low", name: "Low risk" }, { id: "medium", name: "Medium risk" }, { id: "high", name: "High risk" }],
 };
 
 /** Which roulette part a bet type belongs to. */

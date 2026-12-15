@@ -1,6 +1,6 @@
 import { db } from "./db";
 import {
-  rounds, memoryRounds, blackjackRounds, rouletteRounds, horseBets, horseRaces, ledger, pokerHands,
+  rounds, memoryRounds, blackjackRounds, rouletteRounds, plinkoRounds, horseBets, horseRaces, ledger, pokerHands,
 } from "./db/schema";
 import { and, eq, gte, inArray, lt, ne, sql, type AnyColumn } from "drizzle-orm";
 import { DIFFICULTIES, type Difficulty } from "./memory";
@@ -91,6 +91,15 @@ async function roulette(w?: Window): Promise<GameStat> {
   return stat("roulette", "Roulette", { rounds: r?.rounds ?? 0, wagered: r?.wagered ?? 0, returned: r?.returned ?? 0 });
 }
 
+async function plinko(w?: Window): Promise<GameStat> {
+  const [r] = await db.select({
+    rounds: sql<number>`count(*)::int`,
+    wagered: sql<number>`coalesce(sum(${plinkoRounds.bet}), 0)::bigint`,
+    returned: sql<number>`coalesce(sum(${plinkoRounds.payout}), 0)::bigint`,
+  }).from(plinkoRounds).where(and(isRealMoney(plinkoRounds.userId), within(plinkoRounds.createdAt, w)));
+  return stat("plinko", "Plinko", { rounds: r?.rounds ?? 0, wagered: r?.wagered ?? 0, returned: r?.returned ?? 0 });
+}
+
 /** Horse racing: players' bets on real races that finished in the window, and what those races paid them. */
 async function horses(w?: Window): Promise<GameStat> {
   await ensureHorseData().catch(() => {});
@@ -140,6 +149,7 @@ export async function getGameStats(w?: Window): Promise<GameStat[]> {
     safe("memory", "Memory", memory(w)),
     safe("blackjack", "Blackjack", blackjack(w)),
     safe("roulette", "Roulette", roulette(w)),
+    safe("plinko", "Plinko", plinko(w)),
     safe("horses", "Horse racing", horses(w)),
   ]).then(async (games) => {
     const pokerRows = await poker(w).catch((e) => {
