@@ -1,13 +1,13 @@
 /**
  * Blackjack rules and hand maths. Pure functions only, so the browser and the server share them.
  *
- * Table rules: 6 decks, dealer stands on all 17s, blackjack pays 3:2, double down on any first two
+ * Table rules: 6 decks, dealer hits soft 17, blackjack pays 6:5, double down on any first two
  * cards, no splitting, no insurance, no surrender. The dealer checks for blackjack before play.
  */
 
 export const BJ_DECKS = 6;
-export const BJ_BLACKJACK_NUM = 5; // payout = bet * 5 / 2 (stake back plus 3:2)
-export const BJ_BLACKJACK_DEN = 2;
+export const BJ_BLACKJACK_NUM = 11; // payout = bet * 11 / 5 (stake back plus 6:5)
+export const BJ_BLACKJACK_DEN = 5;
 
 export type BjResult = "blackjack" | "win" | "lose" | "push" | "bust";
 
@@ -42,11 +42,17 @@ export function handValue(cards: number[]): { total: number; soft: boolean } {
 
 export const isBlackjack = (cards: number[]) => cards.length === 2 && handValue(cards).total === 21;
 
-/** Largest base bet. The biggest single payout is a natural at 2.5x, which must stay under maxWin. */
-export const maxBetFor = (maxWin: number) => Math.floor((maxWin * BJ_BLACKJACK_DEN) / BJ_BLACKJACK_NUM);
+/** Largest base bet: 40% of maxWin. A natural now pays 2.2x, so it stays well under maxWin. */
+export const maxBetFor = (maxWin: number) => Math.floor((maxWin * 2) / 5);
 
 /** Doubling pays 4x the base bet on a win, so it is only offered while that fits under maxWin. */
 export const canAffordDouble = (bet: number, maxWin: number) => bet * 4 <= maxWin;
+
+/** The dealer draws to 16 and also hits a soft 17 (an ace counted as 11 making 17). */
+export function dealerMustHit(cards: number[]): boolean {
+  const { total, soft } = handValue(cards);
+  return total < 17 || (total === 17 && soft);
+}
 
 export function outcome(player: number[], dealer: number[], stake: number): { result: BjResult; payout: number } {
   const p = handValue(player).total;
