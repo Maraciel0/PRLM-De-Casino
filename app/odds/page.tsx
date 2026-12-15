@@ -47,8 +47,8 @@ export default function Odds() {
         <ul className="space-y-1 text-sm text-neutral-400">
           <li>{BJ_DECKS} decks, shuffled fresh for every hand.</li>
           <li>Closest to 21 without going over beats the dealer. Aces count 11 or 1, face cards 10.</li>
-          <li>Blackjack (an ace and a ten-value card) pays 3 to 2.</li>
-          <li>The dealer checks for blackjack first, then draws to 16 and stands on every 17, soft 17 included.</li>
+          <li>Blackjack (an ace and a ten-value card) pays 6 to 5.</li>
+          <li>The dealer checks for blackjack first, then draws to 16 and also hits a soft 17 (ace plus six, for example). It stands on hard 17 and above.</li>
           <li>You may hit, stand, or double down on your first two cards (one card only, stake doubled).</li>
           <li>No splitting, no insurance, no surrender. A push returns your bet.</li>
         </ul>

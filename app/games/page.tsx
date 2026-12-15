@@ -26,7 +26,7 @@ export default function Page() {
             <a href="/games/blackjack" className="card card-link block">
               <span className="pill">Live</span>
               <h2 className="mt-3 text-xl font-semibold">{text.blackjackTitle ?? "Blackjack"}</h2>
-              <p className="mt-1 text-sm text-neutral-400">Beat the dealer to 21. Blackjack pays 3 to 2.</p>
+              <p className="mt-1 text-sm text-neutral-400">Beat the dealer to 21. Blackjack pays 6 to 5.</p>
             </a>
             <a href="/games/memory" className="card card-link block">
               <span className="pill">Live</span>

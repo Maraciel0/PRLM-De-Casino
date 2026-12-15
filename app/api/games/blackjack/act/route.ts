@@ -11,7 +11,7 @@ import { formatAmount } from "@/lib/money";
 import { route, json, fail } from "@/lib/http";
 import { limit } from "@/lib/rate-limit";
 import {
-  handValue, isBlackjack, outcome, naturalPayout, maxBetFor, canAffordDouble, type BjResult,
+  handValue, dealerMustHit, isBlackjack, outcome, naturalPayout, maxBetFor, canAffordDouble, type BjResult,
 } from "@/lib/blackjack";
 import { buildShoe, publicView, ensureBlackjackTable } from "@/lib/blackjack-server";
 
@@ -67,9 +67,9 @@ export const POST = route(async (req: Request) => {
         .where(eq(blackjackRounds.id, r.id)).returning();
     } else {
       const stake = doubled ? r.bet * 2 : r.bet;
-      // The dealer only plays if the player is still in. Dealer stands on all 17s.
+      // The dealer only plays if the player is still in. Dealer hits soft 17.
       if (handValue(player).total <= 21) {
-        while (handValue(dealer).total < 17) dealer.push(draw());
+        while (dealerMustHit(dealer)) dealer.push(draw());
       }
       const { result, payout } = outcome(player, dealer, stake);
       [updated] = await tx.update(blackjackRounds)

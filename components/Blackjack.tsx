@@ -49,7 +49,7 @@ function Total({ cards }: { cards: number[] }) {
 }
 
 const RESULT_TEXT: Record<BjResult, string> = {
-  blackjack: "Blackjack! Pays 3 to 2.",
+  blackjack: "Blackjack! Pays 6 to 5.",
   win: "You win.",
   push: "Push — your bet is returned.",
   lose: "Dealer wins.",
@@ -197,7 +197,7 @@ export default function Blackjack() {
           </div>
         </div>
         <p className="text-sm text-neutral-400">
-          Dealer stands on every 17. Blackjack pays 3 to 2. Double down on your first two cards. No splitting.
+          Dealer hits soft 17. Blackjack pays 6 to 5. Double down on your first two cards. No splitting.
         </p>
         {info?.paused && <p className="text-sm text-red-400">The tables are paused by the house.</p>}
       </div>
@@ -205,7 +205,7 @@ export default function Blackjack() {
       <div className="bjtable">
         <svg className="bj-arc" viewBox="0 0 400 120" aria-hidden="true">
           <path id="bjArc" d="M20 20 Q200 110 380 20" fill="none" />
-          <text><textPath href="#bjArc" startOffset="50%" textAnchor="middle">BLACKJACK PAYS 3 TO 2 · DEALER STANDS ON ALL 17s</textPath></text>
+          <text><textPath href="#bjArc" startOffset="50%" textAnchor="middle">BLACKJACK PAYS 6 TO 5 · DEALER HITS SOFT 17</textPath></text>
         </svg>
         {/* Dealer */}
         <div className="text-center">
